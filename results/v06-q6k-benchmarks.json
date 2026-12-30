@@ -1,0 +1,3110 @@
+{
+  "meta": {
+    "generated_utc": "2026-12-30T18:59:51.379714+00:00",
+    "micro_maxxer": "v0.6 Stage 1 Q6_K native decode + tensor ops",
+    "host": {
+      "cpu_model": "Intel(R) Core(TM) i5-5200U CPU @ 2.20GHz",
+      "logical_cpus": 4,
+      "mem_total_kib": 3921140,
+      "mem_available_start_kib": 1453348,
+      "swap_total_kib": 8388604,
+      "swap_free_kib": 6163904
+    },
+    "build_dir": "/home/aakaa/Projects/micromaxxer-v0.1/build-v06",
+    "model": "/home/aakaa/opt/local-2b/models/Huihui-Qwen3.5-2B-abliterated.i1-Q4_0.gguf",
+    "model_size_bytes": 1204847328,
+    "tensor": {
+      "name": "token_embd.weight",
+      "offset": 10970592,
+      "bytes": 417177600,
+      "cols": 2048,
+      "rows": 248320,
+      "type": 14
+    },
+    "avx2_available": 1,
+    "avx2_selected": 1,
+    "kernel_workspace_reserve_bytes": 512,
+    "notes": [
+      "Kernel-only timings are in-memory packed-byte microbenchmarks.",
+      "Rows/s and packed bytes/s are wall-clock rates over streamed Q6_K rows.",
+      "Cold-ish uses advisory posix_fadvise(DONTNEED) on the measured range only.",
+      "No full-model inference, no tokenizer, no tokens/second claim.",
+      "Kernel workspace is bounded by kKernelWorkspaceReserve=512 bytes per worker."
+    ]
+  },
+  "kernel_only": {
+    "block_decode_synthetic": {
+      "n_blocks": 64,
+      "repeats_per_round": 1000,
+      "description": "64 synthetic Q6_K blocks held in memory",
+      "scalar": {
+        "ns_per_block": 604.52303125,
+        "ns_per_block_range": {
+          "median": 604.52303125,
+          "min": 585.569703125,
+          "max": 640.62959375,
+          "n": 3
+        },
+        "blocks_per_s": 1654196.6944290842,
+        "elements_per_s": 423474353.77384555,
+        "packed_bytes_per_s": 347381305.8301077,
+        "rows_2048_per_s": 206774.58680363552,
+        "repeats_per_round": 1000,
+        "rounds": 3
+      },
+      "avx2": {
+        "ns_per_block": 114.931453125,
+        "ns_per_block_range": {
+          "median": 114.931453125,
+          "min": 96.6556875,
+          "max": 143.95271875,
+          "n": 3
+        },
+        "blocks_per_s": 8700838.393754538,
+        "elements_per_s": 2227414628.801162,
+        "packed_bytes_per_s": 1827176062.688453,
+        "rows_2048_per_s": 1087604.7992193173,
+        "repeats_per_round": 1000,
+        "rounds": 3
+      }
+    },
+    "row_decode_real_2048": {
+      "n_blocks": 64,
+      "n_rows": 8,
+      "row_indices": [
+        0,
+        1,
+        12345,
+        62080,
+        124160,
+        186240,
+        248046,
+        248319
+      ],
+      "repeats_per_round": 300,
+      "description": "8 real token_embd.weight rows (64 blocks), packed in memory",
+      "scalar": {
+        "ns_per_block": 634.2465104166666,
+        "ns_per_block_range": {
+          "median": 634.2465104166666,
+          "min": 611.7936458333334,
+          "max": 648.2753645833334,
+          "n": 3
+        },
+        "blocks_per_s": 1576674.0274898044,
+        "elements_per_s": 403628551.03738993,
+        "packed_bytes_per_s": 331101545.7728589,
+        "rows_2048_per_s": 197084.25343622555,
+        "repeats_per_round": 300,
+        "rounds": 3
+      },
+      "avx2": {
+        "ns_per_block": 100.96833333333333,
+        "ns_per_block_range": {
+          "median": 100.96833333333333,
+          "min": 97.12604166666667,
+          "max": 104.04182291666666,
+          "n": 3
+        },
+        "blocks_per_s": 9904095.343424506,
+        "elements_per_s": 2535448407.9166737,
+        "packed_bytes_per_s": 2079860022.1191463,
+        "rows_2048_per_s": 1238011.9179280633,
+        "repeats_per_round": 300,
+        "rounds": 3
+      }
+    },
+    "row_dot_synthetic_2048": {
+      "cols": 2048,
+      "n_rows": 64,
+      "repeats_per_round": 200,
+      "description": "64 synthetic 2048-element Q6_K rows, in-memory row dot",
+      "scalar": {
+        "ns_per_row": 7108.511875,
+        "ns_per_row_range": {
+          "median": 7108.511875,
+          "min": 6682.760625,
+          "max": 7529.060625,
+          "n": 3
+        },
+        "rows_per_s": 140676.41970422957,
+        "packed_bytes_per_s": 236336385.1031057,
+        "elements_per_s": 288105307.55426216,
+        "effective_gflops_2flop_per_elem": 0.5762106151085243,
+        "checksum": 8733695.74584961,
+        "repeats_per_round": 200,
+        "rounds": 3
+      },
+      "avx2": {
+        "ns_per_row": 1596.563125,
+        "ns_per_row_range": {
+          "median": 1596.563125,
+          "min": 1451.414375,
+          "max": 2245.2225,
+          "n": 3
+        },
+        "rows_per_s": 626345.4193206424,
+        "packed_bytes_per_s": 1052260304.4586791,
+        "elements_per_s": 1282755418.7686756,
+        "effective_gflops_2flop_per_elem": 2.5655108375373508,
+        "checksum": 8733695.74584961,
+        "repeats_per_round": 200,
+        "rounds": 3
+      }
+    },
+    "row_dot_real_2048": {
+      "cols": 2048,
+      "n_rows": 8,
+      "row_indices": [
+        0,
+        1,
+        12345,
+        62080,
+        124160,
+        186240,
+        248046,
+        248319
+      ],
+      "repeats_per_round": 300,
+      "description": "8 real 2048-element token_embd.weight rows, in-memory row dot",
+      "scalar": {
+        "ns_per_row": 7087.78875,
+        "ns_per_row_range": {
+          "median": 7087.78875,
+          "min": 7072.785,
+          "max": 7133.682083333333,
+          "n": 3
+        },
+        "rows_per_s": 141087.72640832447,
+        "packed_bytes_per_s": 237027380.3659851,
+        "elements_per_s": 288947663.6842485,
+        "effective_gflops_2flop_per_elem": 0.577895327368497,
+        "checksum": 741.2573117762804,
+        "repeats_per_round": 300,
+        "rounds": 3
+      },
+      "avx2": {
+        "ns_per_row": 1707.7504166666668,
+        "ns_per_row_range": {
+          "median": 1707.7504166666668,
+          "min": 1504.9820833333333,
+          "max": 2028.0566666666666,
+          "n": 3
+        },
+        "rows_per_s": 585565.6600874298,
+        "packed_bytes_per_s": 983750308.9468821,
+        "elements_per_s": 1199238471.8590562,
+        "effective_gflops_2flop_per_elem": 2.3984769437181126,
+        "checksum": 741.2573117762804,
+        "repeats_per_round": 300,
+        "rounds": 3
+      },
+      "checksum_abs_diff_scalar_vs_avx2": 0.0
+    }
+  },
+  "streaming": {
+    "synthetic_matvec": {
+      "description": "512 x 2048 synthetic Q6_K matrix (860,160 B), page-cache resident",
+      "tensor_bytes": 860160,
+      "cols": 2048,
+      "rows": 512,
+      "runs": [
+        {
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 65536,
+            "buffer_count": 2,
+            "workers": 1,
+            "positions": 1,
+            "range_offset": 0,
+            "range_length": null,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 5025564,
+            "min": 3844128,
+            "max": 5148321,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 4099407,
+            "min": 3540167,
+            "max": 4462545,
+            "n": 3
+          },
+          "rows_per_s_wall": 101879.11247374424,
+          "rows_per_s_compute": 124896.11302317628,
+          "packed_bytes_per_s_wall": 171156908.95589033,
+          "stats": {
+            "wall_ns": 5112006,
+            "compute_ns": 4462545,
+            "io_wait_ns": 411272,
+            "io_ns": 1021158,
+            "backpressure_wait_ns": 3476043,
+            "tiles": 14,
+            "bytes_read": 860160,
+            "rows_processed": 512,
+            "tile_size": 65536,
+            "staging_bytes_peak_sum": 131072,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 2048,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 2048,
+            "budget_peak_staging": 131072,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 2048,
+            "budget_total_peak_bytes": 137728,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 2,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 131072,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 2048
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 137728,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            0,
+            512
+          ]
+        },
+        {
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 65536,
+            "buffer_count": 2,
+            "workers": 2,
+            "positions": 1,
+            "range_offset": 0,
+            "range_length": null,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 2261239,
+            "min": 2005255,
+            "max": 3349453,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 3626184,
+            "min": 3579865,
+            "max": 3629511,
+            "n": 3
+          },
+          "rows_per_s_wall": 226424.5398208681,
+          "rows_per_s_compute": 141195.26201648897,
+          "packed_bytes_per_s_wall": 380393226.89905846,
+          "stats": {
+            "wall_ns": 1986881,
+            "compute_ns": 3579865,
+            "io_wait_ns": 76865,
+            "io_ns": 185533,
+            "backpressure_wait_ns": 2599334,
+            "tiles": 14,
+            "bytes_read": 860160,
+            "rows_processed": 512,
+            "tile_size": 65536,
+            "staging_bytes_peak_sum": 262144,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 2048,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 2048,
+            "budget_peak_staging": 262144,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 8192,
+            "budget_peak_kernel_workspace": 1024,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 2048,
+            "budget_total_peak_bytes": 273408,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 4,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 262144,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 8192,
+              "kernel_workspace": 1024,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 2048
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 273408,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            0,
+            512
+          ]
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 65536,
+            "buffer_count": 2,
+            "workers": 1,
+            "positions": 1,
+            "range_offset": 0,
+            "range_length": null,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 1187847,
+            "min": 1127682,
+            "max": 2574892,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 864243,
+            "min": 857796,
+            "max": 1218405,
+            "n": 3
+          },
+          "rows_per_s_wall": 431031.94266601675,
+          "rows_per_s_compute": 592425.972787746,
+          "packed_bytes_per_s_wall": 724133663.6789081,
+          "stats": {
+            "wall_ns": 1150284,
+            "compute_ns": 857796,
+            "io_wait_ns": 52194,
+            "io_ns": 317256,
+            "backpressure_wait_ns": 517937,
+            "tiles": 14,
+            "bytes_read": 860160,
+            "rows_processed": 512,
+            "tile_size": 65536,
+            "staging_bytes_peak_sum": 131072,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 2048,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 2048,
+            "budget_peak_staging": 131072,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 2048,
+            "budget_total_peak_bytes": 137728,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 2,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 131072,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 2048
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 137728,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            0,
+            512
+          ]
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 65536,
+            "buffer_count": 2,
+            "workers": 2,
+            "positions": 1,
+            "range_offset": 0,
+            "range_length": null,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 776539,
+            "min": 683723,
+            "max": 997283,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 944828,
+            "min": 941088,
+            "max": 1115720,
+            "n": 3
+          },
+          "rows_per_s_wall": 659335.8479097637,
+          "rows_per_s_compute": 541897.5728915739,
+          "packed_bytes_per_s_wall": 1107684224.488403,
+          "stats": {
+            "wall_ns": 760962,
+            "compute_ns": 941088,
+            "io_wait_ns": 77924,
+            "io_ns": 174058,
+            "backpressure_wait_ns": 626644,
+            "tiles": 14,
+            "bytes_read": 860160,
+            "rows_processed": 512,
+            "tile_size": 65536,
+            "staging_bytes_peak_sum": 262144,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 2048,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 2048,
+            "budget_peak_staging": 262144,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 8192,
+            "budget_peak_kernel_workspace": 1024,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 2048,
+            "budget_total_peak_bytes": 273408,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 4,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 262144,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 8192,
+              "kernel_workspace": 1024,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 2048
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 273408,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            0,
+            512
+          ]
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 65536,
+            "buffer_count": 1,
+            "workers": 2,
+            "positions": 1,
+            "range_offset": 0,
+            "range_length": null,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 770959,
+            "min": 725226,
+            "max": 2500547,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 837181,
+            "min": 833581,
+            "max": 1763411,
+            "n": 3
+          },
+          "rows_per_s_wall": 664107.9486717193,
+          "rows_per_s_compute": 611576.230229783,
+          "packed_bytes_per_s_wall": 1115701353.7684884,
+          "stats": {
+            "wall_ns": 2473848,
+            "compute_ns": 1763411,
+            "io_wait_ns": 1575226,
+            "io_ns": 1461748,
+            "backpressure_wait_ns": 1649881,
+            "tiles": 14,
+            "bytes_read": 860160,
+            "rows_processed": 512,
+            "tile_size": 65536,
+            "staging_bytes_peak_sum": 131072,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 2048,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 2048,
+            "budget_peak_staging": 131072,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 8192,
+            "budget_peak_kernel_workspace": 1024,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 2048,
+            "budget_total_peak_bytes": 142336,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 1,
+            "staging_slots_peak_sum": 2,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 131072,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 8192,
+              "kernel_workspace": 1024,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 2048
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 142336,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            0,
+            512
+          ]
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 2,
+            "positions": 1,
+            "range_offset": 0,
+            "range_length": null,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 2099726,
+            "min": 1192970,
+            "max": 2940700,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 1486705,
+            "min": 1451498,
+            "max": 1605066,
+            "n": 3
+          },
+          "rows_per_s_wall": 243841.3392985561,
+          "rows_per_s_compute": 344385.7389327405,
+          "packed_bytes_per_s_wall": 409653450.02157426,
+          "stats": {
+            "wall_ns": 1169426,
+            "compute_ns": 1486705,
+            "io_wait_ns": 136735,
+            "io_ns": 365187,
+            "backpressure_wait_ns": 1405860,
+            "tiles": 210,
+            "bytes_read": 860160,
+            "rows_processed": 512,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 16384,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 2048,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 2048,
+            "budget_peak_staging": 16384,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 8192,
+            "budget_peak_kernel_workspace": 1024,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 2048,
+            "budget_total_peak_bytes": 27648,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 4,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 16384,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 8192,
+              "kernel_workspace": 1024,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 2048
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 27648,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            0,
+            512
+          ]
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 262144,
+            "buffer_count": 2,
+            "workers": 2,
+            "positions": 1,
+            "range_offset": 0,
+            "range_length": null,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 785190,
+            "min": 720070,
+            "max": 1008116,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 874821,
+            "min": 871676,
+            "max": 886158,
+            "n": 3
+          },
+          "rows_per_s_wall": 652071.473146627,
+          "rows_per_s_compute": 585262.5851459899,
+          "packed_bytes_per_s_wall": 1095480074.8863332,
+          "stats": {
+            "wall_ns": 760655,
+            "compute_ns": 886158,
+            "io_wait_ns": 182367,
+            "io_ns": 241931,
+            "backpressure_wait_ns": 0,
+            "tiles": 4,
+            "bytes_read": 860160,
+            "rows_processed": 512,
+            "tile_size": 262144,
+            "staging_bytes_peak_sum": 860160,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 2048,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 2048,
+            "budget_peak_staging": 1048576,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 8192,
+            "budget_peak_kernel_workspace": 1024,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 2048,
+            "budget_total_peak_bytes": 1059840,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 4,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 1048576,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 8192,
+              "kernel_workspace": 1024,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 2048
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 1059840,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            0,
+            512
+          ]
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 65536,
+            "buffer_count": 2,
+            "workers": 2,
+            "positions": 4,
+            "range_offset": 0,
+            "range_length": null,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 1346023,
+            "min": 1334256,
+            "max": 1589882,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 2183158,
+            "min": 2177987,
+            "max": 2431391,
+            "n": 3
+          },
+          "rows_per_s_wall": 1521519.3202493568,
+          "rows_per_s_compute": 938090.6008635197,
+          "packed_bytes_per_s_wall": 639038114.5047299,
+          "stats": {
+            "wall_ns": 1313509,
+            "compute_ns": 2183158,
+            "io_wait_ns": 80746,
+            "io_ns": 203271,
+            "backpressure_wait_ns": 1563698,
+            "tiles": 14,
+            "bytes_read": 860160,
+            "rows_processed": 2048,
+            "tile_size": 65536,
+            "staging_bytes_peak_sum": 262144,
+            "caller_owned_input_bytes": 32768,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 8192,
+            "budget_peak_staging": 262144,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 8192,
+            "budget_peak_kernel_workspace": 1024,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 8192,
+            "budget_total_peak_bytes": 279552,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 4,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 262144,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 8192,
+              "kernel_workspace": 1024,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 8192
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 279552,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            0,
+            512
+          ]
+        }
+      ]
+    },
+    "synthetic_tied_head": {
+      "description": "256 x 2048 synthetic Q6_K reduced-vocabulary tied head (430,080 B)",
+      "tensor_bytes": 430080,
+      "cols": 2048,
+      "rows": 256,
+      "runs": [
+        {
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 65536,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 2730961,
+            "min": 2440265,
+            "max": 3564224,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 2128847,
+            "min": 2000616,
+            "max": 2373522,
+            "n": 3
+          },
+          "rows_per_s_wall": 93739.89595603892,
+          "rows_per_s_compute": 120252.88806569942,
+          "packed_bytes_per_s_wall": 157483025.20614538,
+          "stats": {
+            "wall_ns": 2590300,
+            "compute_ns": 2128847,
+            "io_wait_ns": 147019,
+            "io_ns": 131865,
+            "backpressure_wait_ns": 1866393,
+            "tiles": 7,
+            "bytes_read": 430080,
+            "rows_processed": 256,
+            "tile_size": 65536,
+            "staging_bytes_peak_sum": 131072,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 1024,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 1024,
+            "budget_peak_staging": 131072,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 1024,
+            "budget_total_peak_bytes": 136704,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 2,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 131072,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 1024
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 136704,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          }
+        },
+        {
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 65536,
+            "buffer_count": 2,
+            "workers": 2
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 1168096,
+            "min": 1106364,
+            "max": 2509281,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 1783859,
+            "min": 1767144,
+            "max": 2317416,
+            "n": 3
+          },
+          "rows_per_s_wall": 219160.06903542174,
+          "rows_per_s_compute": 143509.10021475912,
+          "packed_bytes_per_s_wall": 368188915.9795085,
+          "stats": {
+            "wall_ns": 1087792,
+            "compute_ns": 1767144,
+            "io_wait_ns": 78815,
+            "io_ns": 101160,
+            "backpressure_wait_ns": 1055774,
+            "tiles": 8,
+            "bytes_read": 430080,
+            "rows_processed": 256,
+            "tile_size": 65536,
+            "staging_bytes_peak_sum": 262144,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 1024,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 1024,
+            "budget_peak_staging": 262144,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 8192,
+            "budget_peak_kernel_workspace": 1024,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 1024,
+            "budget_total_peak_bytes": 272384,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 4,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 262144,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 8192,
+              "kernel_workspace": 1024,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 1024
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 272384,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          }
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 65536,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 768907,
+            "min": 663014,
+            "max": 1035424,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 465987,
+            "min": 396598,
+            "max": 550964,
+            "n": 3
+          },
+          "rows_per_s_wall": 332940.13450261217,
+          "rows_per_s_compute": 549371.5489917101,
+          "packed_bytes_per_s_wall": 559339425.9643884,
+          "stats": {
+            "wall_ns": 686973,
+            "compute_ns": 396598,
+            "io_wait_ns": 60532,
+            "io_ns": 125000,
+            "backpressure_wait_ns": 239309,
+            "tiles": 7,
+            "bytes_read": 430080,
+            "rows_processed": 256,
+            "tile_size": 65536,
+            "staging_bytes_peak_sum": 131072,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 1024,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 1024,
+            "budget_peak_staging": 131072,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 1024,
+            "budget_total_peak_bytes": 136704,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 2,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 131072,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 1024
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 136704,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          }
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 65536,
+            "buffer_count": 2,
+            "workers": 2
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 791117,
+            "min": 648545,
+            "max": 1012622,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 544901,
+            "min": 514002,
+            "max": 766643,
+            "n": 3
+          },
+          "rows_per_s_wall": 323593.0968491386,
+          "rows_per_s_compute": 469810.112295628,
+          "packed_bytes_per_s_wall": 543636402.7065529,
+          "stats": {
+            "wall_ns": 971102,
+            "compute_ns": 544901,
+            "io_wait_ns": 232692,
+            "io_ns": 308720,
+            "backpressure_wait_ns": 265913,
+            "tiles": 8,
+            "bytes_read": 430080,
+            "rows_processed": 256,
+            "tile_size": 65536,
+            "staging_bytes_peak_sum": 262144,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 1024,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 1024,
+            "budget_peak_staging": 262144,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 8192,
+            "budget_peak_kernel_workspace": 1024,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 1024,
+            "budget_total_peak_bytes": 272384,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 4,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 262144,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 8192,
+              "kernel_workspace": 1024,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 1024
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 272384,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          }
+        }
+      ]
+    },
+    "real_selected_rows_matvec": {
+      "description": "64 contiguous real token_embd.weight rows [124128, 124191], read via bounded TileStream; only this range is read",
+      "start_row": 124128,
+      "row_count": 64,
+      "range_offset": 208535040,
+      "range_bytes": 107520,
+      "runs": [
+        {
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1,
+            "positions": 1,
+            "range_offset": 208535040,
+            "range_length": 107520,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 1023488,
+            "min": 871332,
+            "max": 1287292,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 521647,
+            "min": 520000,
+            "max": 620462,
+            "n": 3
+          },
+          "rows_per_s_wall": 62531.26563281641,
+          "rows_per_s_compute": 122688.33138118306,
+          "packed_bytes_per_s_wall": 105052526.26313156,
+          "stats": {
+            "wall_ns": 821766,
+            "compute_ns": 520000,
+            "io_wait_ns": 55818,
+            "io_ns": 51422,
+            "backpressure_wait_ns": 519340,
+            "tiles": 27,
+            "bytes_read": 107520,
+            "rows_processed": 64,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 8192,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 993280,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 256,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 256,
+            "budget_total_peak_bytes": 13056,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 2,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 256
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 13056,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            124128,
+            64
+          ],
+          "start_row": 124128,
+          "row_count": 64,
+          "cache_mode": "warm"
+        },
+        {
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 2,
+            "positions": 1,
+            "range_offset": 208535040,
+            "range_length": 107520,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 589860,
+            "min": 561527,
+            "max": 757613,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 594363,
+            "min": 573941,
+            "max": 605383,
+            "n": 3
+          },
+          "rows_per_s_wall": 108500.32211033127,
+          "rows_per_s_compute": 107678.30433590247,
+          "packed_bytes_per_s_wall": 182280541.14535654,
+          "stats": {
+            "wall_ns": 511706,
+            "compute_ns": 573941,
+            "io_wait_ns": 58038,
+            "io_ns": 68019,
+            "backpressure_wait_ns": 508606,
+            "tiles": 28,
+            "bytes_read": 107520,
+            "rows_processed": 64,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 16384,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 993280,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 256,
+            "budget_peak_staging": 16384,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 8192,
+            "budget_peak_kernel_workspace": 1024,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 256,
+            "budget_total_peak_bytes": 25856,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 4,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 16384,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 8192,
+              "kernel_workspace": 1024,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 256
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 25856,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            124128,
+            64
+          ],
+          "start_row": 124128,
+          "row_count": 64,
+          "cache_mode": "warm"
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1,
+            "positions": 1,
+            "range_offset": 208535040,
+            "range_length": 107520,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 1179463,
+            "min": 599094,
+            "max": 1214122,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 188837,
+            "min": 108963,
+            "max": 198432,
+            "n": 3
+          },
+          "rows_per_s_wall": 54261.98193584708,
+          "rows_per_s_compute": 338916.63180414855,
+          "packed_bytes_per_s_wall": 91160129.6522231,
+          "stats": {
+            "wall_ns": 1129313,
+            "compute_ns": 198432,
+            "io_wait_ns": 664375,
+            "io_ns": 85011,
+            "backpressure_wait_ns": 708416,
+            "tiles": 27,
+            "bytes_read": 107520,
+            "rows_processed": 64,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 8192,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 993280,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 256,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 256,
+            "budget_total_peak_bytes": 13056,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 2,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 256
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 13056,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            124128,
+            64
+          ],
+          "start_row": 124128,
+          "row_count": 64,
+          "cache_mode": "warm"
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 2,
+            "positions": 1,
+            "range_offset": 208535040,
+            "range_length": 107520,
+            "cold_ish": false
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 565393,
+            "min": 443792,
+            "max": 2808652,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 190970,
+            "min": 178288,
+            "max": 217140,
+            "n": 3
+          },
+          "rows_per_s_wall": 113195.60022851362,
+          "rows_per_s_compute": 335131.1724354611,
+          "packed_bytes_per_s_wall": 190168608.38390288,
+          "stats": {
+            "wall_ns": 2676795,
+            "compute_ns": 217140,
+            "io_wait_ns": 464267,
+            "io_ns": 132783,
+            "backpressure_wait_ns": 483294,
+            "tiles": 28,
+            "bytes_read": 107520,
+            "rows_processed": 64,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 16384,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 993280,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 256,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 256,
+            "budget_total_peak_bytes": 13056,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 4,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 256
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 13056,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            124128,
+            64
+          ],
+          "start_row": 124128,
+          "row_count": 64,
+          "cache_mode": "warm"
+        },
+        {
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1,
+            "positions": 1,
+            "range_offset": 208535040,
+            "range_length": 107520,
+            "cold_ish": true
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 1465924,
+            "min": 1351333,
+            "max": 20202675,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 614016,
+            "min": 477017,
+            "max": 938824,
+            "n": 3
+          },
+          "rows_per_s_wall": 43658.47069834453,
+          "rows_per_s_compute": 104231.81154888473,
+          "packed_bytes_per_s_wall": 73346230.7732188,
+          "stats": {
+            "wall_ns": 1395523,
+            "compute_ns": 614016,
+            "io_wait_ns": 453184,
+            "io_ns": 580851,
+            "backpressure_wait_ns": 478392,
+            "tiles": 27,
+            "bytes_read": 107520,
+            "rows_processed": 64,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 8192,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 993280,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 256,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 256,
+            "budget_total_peak_bytes": 13056,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 2,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 256
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 13056,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            124128,
+            64
+          ],
+          "start_row": 124128,
+          "row_count": 64,
+          "cache_mode": "cold_ish"
+        },
+        {
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 2,
+            "positions": 1,
+            "range_offset": 208535040,
+            "range_length": 107520,
+            "cold_ish": true
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 10807937,
+            "min": 10269801,
+            "max": 210423195,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 658688,
+            "min": 647132,
+            "max": 1067225,
+            "n": 3
+          },
+          "rows_per_s_wall": 5921.574117243652,
+          "rows_per_s_compute": 97162.8449280995,
+          "packed_bytes_per_s_wall": 9948244.516969334,
+          "stats": {
+            "wall_ns": 10750388,
+            "compute_ns": 647132,
+            "io_wait_ns": 18251837,
+            "io_ns": 16846165,
+            "backpressure_wait_ns": 1663587,
+            "tiles": 28,
+            "bytes_read": 107520,
+            "rows_processed": 64,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 16384,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 993280,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 256,
+            "budget_peak_staging": 16384,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 8192,
+            "budget_peak_kernel_workspace": 1024,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 256,
+            "budget_total_peak_bytes": 25856,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 4,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 16384,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 8192,
+              "kernel_workspace": 1024,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 256
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 25856,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            124128,
+            64
+          ],
+          "start_row": 124128,
+          "row_count": 64,
+          "cache_mode": "cold_ish"
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1,
+            "positions": 1,
+            "range_offset": 208535040,
+            "range_length": 107520,
+            "cold_ish": true
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 1547116,
+            "min": 1544355,
+            "max": 19041466,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 145917,
+            "min": 124321,
+            "max": 562071,
+            "n": 3
+          },
+          "rows_per_s_wall": 41367.29243314658,
+          "rows_per_s_compute": 438605.5086110597,
+          "packed_bytes_per_s_wall": 69497051.28768624,
+          "stats": {
+            "wall_ns": 1476878,
+            "compute_ns": 124321,
+            "io_wait_ns": 1088671,
+            "io_ns": 774154,
+            "backpressure_wait_ns": 404782,
+            "tiles": 27,
+            "bytes_read": 107520,
+            "rows_processed": 64,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 8192,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 993280,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 256,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 256,
+            "budget_total_peak_bytes": 13056,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 2,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 256
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 13056,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            124128,
+            64
+          ],
+          "start_row": 124128,
+          "row_count": 64,
+          "cache_mode": "cold_ish"
+        },
+        {
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 2,
+            "positions": 1,
+            "range_offset": 208535040,
+            "range_length": 107520,
+            "cold_ish": true
+          },
+          "samples": 3,
+          "wall_ns": {
+            "median": 10875168,
+            "min": 10310714,
+            "max": 17399355,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 257931,
+            "min": 247058,
+            "max": 344386,
+            "n": 3
+          },
+          "rows_per_s_wall": 5884.96655867753,
+          "rows_per_s_compute": 248128.375418232,
+          "packed_bytes_per_s_wall": 9886743.81857825,
+          "stats": {
+            "wall_ns": 17346049,
+            "compute_ns": 344386,
+            "io_wait_ns": 31940618,
+            "io_ns": 31527982,
+            "backpressure_wait_ns": 550201,
+            "tiles": 28,
+            "bytes_read": 107520,
+            "rows_processed": 64,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 16384,
+            "caller_owned_input_bytes": 8192,
+            "caller_owned_output_bytes": 993280,
+            "embedding_output_bytes": 0,
+            "logits_staging_bytes": 256,
+            "budget_peak_staging": 16384,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 8192,
+            "budget_peak_kernel_workspace": 1024,
+            "budget_peak_activations": 0,
+            "budget_peak_hidden_io": 256,
+            "budget_total_peak_bytes": 25856,
+            "budget_rejected": 0,
+            "workers": 2,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 4,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 16384,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 8192,
+              "kernel_workspace": 1024,
+              "activations": 0,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 256
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 25856,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null,
+          "selected": [
+            124128,
+            64
+          ],
+          "start_row": 124128,
+          "row_count": 64,
+          "cache_mode": "cold_ish"
+        }
+      ]
+    },
+    "real_embed_row": {
+      "description": "single real token_embd.weight row lookups (1680 B each)",
+      "runs": [
+        {
+          "token_id": 0,
+          "cache_mode": "warm",
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 214376,
+            "min": 185087,
+            "max": 219187,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 8265,
+            "min": 7199,
+            "max": 8566,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 175806,
+            "compute_ns": 8265,
+            "io_wait_ns": 59280,
+            "io_ns": 7399,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        },
+        {
+          "token_id": 0,
+          "cache_mode": "warm",
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 515150,
+            "min": 218751,
+            "max": 702792,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 6669,
+            "min": 4388,
+            "max": 8450,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 575046,
+            "compute_ns": 6669,
+            "io_wait_ns": 116395,
+            "io_ns": 22140,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        },
+        {
+          "token_id": 0,
+          "cache_mode": "cold_ish",
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 111209,
+            "min": 92865,
+            "max": 158237,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 4972,
+            "min": 4946,
+            "max": 5387,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 79856,
+            "compute_ns": 4972,
+            "io_wait_ns": 33172,
+            "io_ns": 3240,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        },
+        {
+          "token_id": 0,
+          "cache_mode": "cold_ish",
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 1273874,
+            "min": 901640,
+            "max": 2187295,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 6684,
+            "min": 6215,
+            "max": 33401,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 630159,
+            "compute_ns": 6215,
+            "io_wait_ns": 307880,
+            "io_ns": 45681,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        },
+        {
+          "token_id": 124160,
+          "cache_mode": "warm",
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 177551,
+            "min": 164856,
+            "max": 223109,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 5452,
+            "min": 5343,
+            "max": 7275,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 195984,
+            "compute_ns": 5452,
+            "io_wait_ns": 84228,
+            "io_ns": 15298,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        },
+        {
+          "token_id": 124160,
+          "cache_mode": "warm",
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 192310,
+            "min": 179741,
+            "max": 3872350,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 3357,
+            "min": 3017,
+            "max": 5868,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 3825084,
+            "compute_ns": 5868,
+            "io_wait_ns": 3464299,
+            "io_ns": 8377,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        },
+        {
+          "token_id": 124160,
+          "cache_mode": "cold_ish",
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 615858,
+            "min": 171148,
+            "max": 1169193,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 8438,
+            "min": 5364,
+            "max": 11936,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 146480,
+            "compute_ns": 5364,
+            "io_wait_ns": 83712,
+            "io_ns": 17517,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        },
+        {
+          "token_id": 124160,
+          "cache_mode": "cold_ish",
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 152385,
+            "min": 123259,
+            "max": 180557,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 3036,
+            "min": 1426,
+            "max": 4521,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 109824,
+            "compute_ns": 1426,
+            "io_wait_ns": 66090,
+            "io_ns": 2884,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        },
+        {
+          "token_id": 248319,
+          "cache_mode": "warm",
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 453787,
+            "min": 134573,
+            "max": 1845865,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 8693,
+            "min": 5060,
+            "max": 8895,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 373285,
+            "compute_ns": 8895,
+            "io_wait_ns": 29534,
+            "io_ns": 7893,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        },
+        {
+          "token_id": 248319,
+          "cache_mode": "warm",
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 348083,
+            "min": 301881,
+            "max": 601555,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 5403,
+            "min": 4988,
+            "max": 6679,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 291593,
+            "compute_ns": 4988,
+            "io_wait_ns": 65140,
+            "io_ns": 22097,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        },
+        {
+          "token_id": 248319,
+          "cache_mode": "cold_ish",
+          "config": {
+            "scalar_forced": true,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 126806,
+            "min": 95516,
+            "max": 136089,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 8312,
+            "min": 5409,
+            "max": 8447,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 81078,
+            "compute_ns": 8312,
+            "io_wait_ns": 34009,
+            "io_ns": 2714,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        },
+        {
+          "token_id": 248319,
+          "cache_mode": "cold_ish",
+          "config": {
+            "scalar_forced": false,
+            "tile_size": 4096,
+            "buffer_count": 2,
+            "workers": 1
+          },
+          "wall_ns": {
+            "median": 129439,
+            "min": 91147,
+            "max": 456072,
+            "n": 3
+          },
+          "compute_ns": {
+            "median": 3117,
+            "min": 1460,
+            "max": 4994,
+            "n": 3
+          },
+          "bytes_read": 1680,
+          "tiles": 1,
+          "rows_processed": 1,
+          "stats": {
+            "wall_ns": 277244,
+            "compute_ns": 4994,
+            "io_wait_ns": 87741,
+            "io_ns": 6562,
+            "backpressure_wait_ns": 0,
+            "tiles": 1,
+            "bytes_read": 1680,
+            "rows_processed": 1,
+            "tile_size": 4096,
+            "staging_bytes_peak_sum": 1680,
+            "caller_owned_input_bytes": 0,
+            "caller_owned_output_bytes": 8192,
+            "embedding_output_bytes": 8192,
+            "logits_staging_bytes": 0,
+            "budget_peak_staging": 8192,
+            "budget_peak_reader_workspace": 0,
+            "budget_peak_cache": 0,
+            "budget_peak_scheduler_metadata": 4096,
+            "budget_peak_kernel_workspace": 512,
+            "budget_peak_activations": 8192,
+            "budget_peak_hidden_io": 0,
+            "budget_total_peak_bytes": 20992,
+            "budget_rejected": 0,
+            "workers": 1,
+            "buffer_count": 2,
+            "staging_slots_peak_sum": 1,
+            "error": 0
+          },
+          "budget": {
+            "peak": {
+              "staging": 8192,
+              "reader_workspace": 0,
+              "cache": 0,
+              "scheduler_metadata": 4096,
+              "kernel_workspace": 512,
+              "activations": 8192,
+              "recurrent_conv_state": 0,
+              "attention_kv": 0,
+              "hidden_io": 0
+            },
+            "limits": {
+              "staging": 4194304,
+              "reader_workspace": 1048576,
+              "cache": 1048576,
+              "scheduler_metadata": 1048576,
+              "kernel_workspace": 1048576,
+              "activations": 8388608,
+              "recurrent_conv_state": 1048576,
+              "attention_kv": 1048576,
+              "hidden_io": 8388608
+            },
+            "total_limit": 67108864,
+            "total_peak": 20992,
+            "total_current_after": 0,
+            "rejected_reservations": 0
+          },
+          "last_fadvise_rc": null
+        }
+      ]
+    }
+  },
+  "full_head": {
+    "executed": true,
+    "description": "single optional full 248,320-row tied-head smoke run; no repeats, not an inference/tokens-per-second result",
+    "rc": 0,
+    "wall_ns": 6628657094,
+    "rows_per_s_wall": 37461.58482458981,
+    "packed_bytes_per_s_wall": 62935462.505310886,
+    "sampled_logits": {
+      "0": 0.24385154247283936,
+      "1": -0.10966331511735916,
+      "12345": 0.6593706607818604,
+      "124160": -0.3663846552371979,
+      "248046": -0.45933797955513,
+      "248319": -0.09119468182325363
+    },
+    "all_finite": true,
+    "stats": {
+      "wall_ns": 6628476773,
+      "compute_ns": 767860453,
+      "io_wait_ns": 11629179820,
+      "io_ns": 12239550866,
+      "backpressure_wait_ns": 147436190,
+      "tiles": 100,
+      "bytes_read": 417177600,
+      "rows_processed": 248320,
+      "tile_size": 4194304,
+      "staging_bytes_peak_sum": 16777216,
+      "caller_owned_input_bytes": 8192,
+      "caller_owned_output_bytes": 993280,
+      "embedding_output_bytes": 0,
+      "logits_staging_bytes": 993280,
+      "budget_peak_staging": 16777216,
+      "budget_peak_reader_workspace": 0,
+      "budget_peak_cache": 0,
+      "budget_peak_scheduler_metadata": 8192,
+      "budget_peak_kernel_workspace": 1024,
+      "budget_peak_activations": 0,
+      "budget_peak_hidden_io": 993280,
+      "budget_total_peak_bytes": 17779712,
+      "budget_rejected": 0,
+      "workers": 2,
+      "buffer_count": 2,
+      "staging_slots_peak_sum": 4,
+      "error": 0
+    },
+    "budget": {
+      "peak": {
+        "staging": 16777216,
+        "reader_workspace": 0,
+        "cache": 0,
+        "scheduler_metadata": 8192,
+        "kernel_workspace": 1024,
+        "activations": 0,
+        "recurrent_conv_state": 0,
+        "attention_kv": 0,
+        "hidden_io": 993280
+      },
+      "limits": {
+        "staging": 33554432,
+        "reader_workspace": 1048576,
+        "cache": 1048576,
+        "scheduler_metadata": 1048576,
+        "kernel_workspace": 1048576,
+        "activations": 8388608,
+        "recurrent_conv_state": 1048576,
+        "attention_kv": 1048576,
+        "hidden_io": 8388608
+      },
+      "total_limit": 67108864,
+      "total_peak": 17779712,
+      "total_current_after": 0,
+      "rejected_reservations": 0
+    }
+  },
+  "memory_summary": {
+    "process_vm_hwm_kib": 54164,
+    "ru_maxrss_kib": 54164,
+    "cgroup": {
+      "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798657184-455394.service",
+      "memory_peak_bytes": 356474880,
+      "memory_max": 402653184,
+      "memory_swap_peak_bytes": 0,
+      "memory_swap_max": 0,
+      "memory_swap_current_bytes": 0
+    },
+    "mem_available_end_kib": 1521232,
+    "mem_free_end_kib": 637968,
+    "swap_free_end_kib": 6100624
+  }
+}

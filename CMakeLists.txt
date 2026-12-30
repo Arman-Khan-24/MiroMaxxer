@@ -21,6 +21,8 @@ add_library(mmx-tensor SHARED
     src/block.cpp
     src/c_api_v03.cpp
     src/c_api_v04.cpp
+    src/kernels_q6k_v06.cpp
+    src/q6k_tensor_v06.cpp
 )
 target_include_directories(mmx-tensor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(mmx-tensor PRIVATE -Wall -Wextra -Wpedantic)
@@ -29,6 +31,11 @@ target_link_libraries(mmx-tensor PRIVATE Threads::Threads)
 # Independent test-only double-precision oracle; links no engine code or ggml.
 add_library(mmx-oracle-v04 SHARED tests/oracle_v04.cpp)
 target_compile_options(mmx-oracle-v04 PRIVATE -O2 -Wall -Wextra -Wpedantic)
+add_library(mmx-oracle-q6k-v06 SHARED tests/oracle_q6k_v06.cpp)
+target_compile_options(mmx-oracle-q6k-v06 PRIVATE -O2 -Wall -Wextra -Wpedantic)
+add_library(mmx-q6k-bench-v06 SHARED tests/bench_q6k_v06.cpp)
+target_link_libraries(mmx-q6k-bench-v06 PRIVATE mmx-tensor)
+target_compile_options(mmx-q6k-bench-v06 PRIVATE -O2 -Wall -Wextra -Wpedantic)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 configure_file(python/mmx_gguf.py ${CMAKE_BINARY_DIR}/mmx-gguf-inspect COPYONLY)
@@ -37,3 +44,4 @@ enable_testing()
 add_test(NAME v02-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_v02.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so)
 add_test(NAME v03-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_v03.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so)
 add_test(NAME v04-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_v04.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v04.so)
+add_test(NAME v06-q6k-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_q6k_v06.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-q6k-v06.so)
