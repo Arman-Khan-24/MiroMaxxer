@@ -1,0 +1,8 @@
+-- Found Python3: /home/aakaa/.local/bin/python3.12 (found version "3.12.16") found components: Interpreter
+-- Configuring done (3.7s)
+-- Generating done (14.6s)
+-- Build files have been written to: /home/aakaa/Projects/micromaxxer-v0.1/build-codex
+[ 25%] Building CXX object CMakeFiles/mmx-tensor.dir/src/tensor.cpp.o
+[ 75%] Built target mmx-streambench
+[100%] Linking CXX shared library libmmx-tensor.so
+[100%] Built target mmx-tensor

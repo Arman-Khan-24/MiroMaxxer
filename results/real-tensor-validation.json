@@ -1,0 +1,31 @@
+{
+  "results": [
+    {
+      "test": "full tensor streamed through native reader",
+      "tensor": "blk.0.attn_gate.weight",
+      "bytes": 2359296,
+      "seconds": 0.05229093100024329
+    },
+    {
+      "type": "Q4_0",
+      "tensor": "blk.0.attn_gate.weight",
+      "row_dot": 0.44506001472473145,
+      "finite": true,
+      "native_reference_max_error": 0.0,
+      "native_matvec": 0.44506001472473145
+    },
+    {
+      "type": "Q4_1",
+      "tensor": "blk.0.ffn_down.weight",
+      "row_dot": -0.3262646198272705,
+      "finite": true
+    },
+    {
+      "type": "Q6_K",
+      "tensor": "token_embd.weight",
+      "row_dot": 0.21813084930181503,
+      "finite": true
+    }
+  ],
+  "peak_rss_kib": 18164
+}

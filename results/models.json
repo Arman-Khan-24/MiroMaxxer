@@ -1,0 +1,87 @@
+[
+  {
+    "path": "/home/aakaa/Projects/Thrones/models/Huihui-Qwen3.5-2B-abliterated.i1-Q4_0.gguf",
+    "size": 1204847328,
+    "parameters": 1881825088,
+    "name": "Huihui Qwen3.5 2B Abliterated",
+    "architecture": "qwen35",
+    "types": [
+      "F32",
+      "Q4_0",
+      "Q4_1",
+      "Q6_K"
+    ],
+    "tensors": 320,
+    "metadata": {
+      "general.architecture": "qwen35",
+      "general.type": "model",
+      "general.name": "Huihui Qwen3.5 2B Abliterated",
+      "general.finetune": "abliterated",
+      "general.basename": "Huihui-Qwen3.5",
+      "general.size_label": "2B",
+      "general.license": "apache-2.0",
+      "general.license.link": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/main/LICENSE",
+      "general.base_model.count": 1,
+      "general.base_model.0.name": "Qwen3.5 2B",
+      "general.base_model.0.organization": "Qwen",
+      "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen3.5-2B",
+      "general.tags": {
+        "array_type": 8,
+        "count": 3
+      },
+      "qwen35.context_length": 262144,
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.tokens": {
+        "array_type": 8,
+        "count": 248320
+      },
+      "general.quantization_version": 2,
+      "general.file_type": 2,
+      "general.url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-i1-GGUF",
+      "general.source.url": "https://huggingface.co/huihui-ai/Huihui-Qwen3.5-2B-abliterated"
+    }
+  },
+  {
+    "path": "/home/aakaa/Projects/Thrones/models/Qwen3.5-9B-abliterated.i1-IQ2_XXS.gguf",
+    "size": 2856281728,
+    "parameters": 8953803264,
+    "name": "Qwen3.5 9B Abliterated",
+    "architecture": "qwen35",
+    "types": [
+      "F32",
+      "IQ2_XXS",
+      "Q2_K",
+      "Q4_K",
+      "Q5_K"
+    ],
+    "tensors": 427,
+    "metadata": {
+      "general.architecture": "qwen35",
+      "general.type": "model",
+      "general.name": "Qwen3.5 9B Abliterated",
+      "general.finetune": "abliterated",
+      "general.basename": "Qwen3.5",
+      "general.size_label": "9B",
+      "general.license": "apache-2.0",
+      "general.license.link": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/LICENSE",
+      "general.base_model.count": 1,
+      "general.base_model.0.name": "Qwen3.5 9B",
+      "general.base_model.0.organization": "Qwen",
+      "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+      "general.tags": {
+        "array_type": 8,
+        "count": 5
+      },
+      "qwen35.context_length": 262144,
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.tokens": {
+        "array_type": 8,
+        "count": 248320
+      },
+      "general.quantization_version": 2,
+      "general.file_type": 19,
+      "general.url": "https://huggingface.co/mradermacher/Qwen3.5-9B-abliterated-i1-GGUF",
+      "general.source.url": "https://huggingface.co/wangzhang/Qwen3.5-9B-abliterated"
+    }
+  }
+]

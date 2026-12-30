@@ -1,0 +1,16 @@
+MicroMaxxer streaming prototype v0.1
+Input: /home/aakaa/.cache/micromaxxer/bench-1798630908610939221.bin
+File size: 130.00 MiB
+Block size: 8 MiB x 3 staging buffers
+Workers: 2
+Synthetic compute passes: 1
+Bounded payload buffer memory: 24 MiB
+Starting...
+
+Results
+Bytes read: 136314880
+Bytes processed: 136314880
+Elapsed: 4.58 s
+End-to-end throughput: 28.38 MiB/s
+Checksum: 0xffffffffff0aeab5
+Note: this validates bounded streaming + scheduling, not LLM tokens/s.

@@ -1,0 +1,8 @@
+17-byte tail, worker 1, independent Python checksum 0xfffffffffff310b5: PASS
+17-byte tail, worker 2, independent Python checksum 0xfffffffffff310b5: PASS
+17-byte tail, worker 4, independent Python checksum 0xfffffffffff310b5: PASS
+Invalid input ['/tmp/tmpn92ck5rk/odd', '0']: rejected
+Invalid input ['/tmp/tmpn92ck5rk/odd', '256', '16']: rejected
+Invalid input ['/nonexistent']: rejected
+Invalid input ['/tmp/tmpn92ck5rk']: rejected
+Generator reproducibility, exact size, exclusive creation: PASS

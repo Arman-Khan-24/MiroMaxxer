@@ -1,0 +1,1123 @@
+{
+  "command": [
+    "/home/aakaa/opt/local-9b/runtime/llama-b13759/llama-cli",
+    "-m",
+    "/home/aakaa/opt/local-2b/models/Huihui-Qwen3.5-2B-abliterated.i1-Q4_0.gguf",
+    "-c",
+    "128",
+    "-n",
+    "32",
+    "-t",
+    "1",
+    "-tb",
+    "1",
+    "-ngl",
+    "0",
+    "-b",
+    "16",
+    "-ub",
+    "16",
+    "--fit",
+    "off",
+    "--load-mode",
+    "mmap",
+    "--no-repack",
+    "--no-warmup",
+    "--cache-ram",
+    "0",
+    "--single-turn",
+    "--reasoning",
+    "off",
+    "-p",
+    "Reply with one short sentence: what is two plus two?"
+  ],
+  "exit": 0,
+  "stop_reason": null,
+  "wall_seconds": 27.01829407600053,
+  "peak_rss_kib": 1352764,
+  "cpu_seconds": 4.9783360000000005,
+  "stdout_events": [
+    {
+      "seconds": 0.3401990530001058,
+      "bytes": 20
+    },
+    {
+      "seconds": 0.4403891840011056,
+      "bytes": 2
+    },
+    {
+      "seconds": 0.5404257230002258,
+      "bytes": 2
+    },
+    {
+      "seconds": 0.6405734529998881,
+      "bytes": 2
+    },
+    {
+      "seconds": 0.7406289220016333,
+      "bytes": 2
+    },
+    {
+      "seconds": 0.8407804240014229,
+      "bytes": 2
+    },
+    {
+      "seconds": 0.9408654140006547,
+      "bytes": 2
+    },
+    {
+      "seconds": 1.0409293760003493,
+      "bytes": 2
+    },
+    {
+      "seconds": 1.1418164770002477,
+      "bytes": 2
+    },
+    {
+      "seconds": 1.2417954170014127,
+      "bytes": 2
+    },
+    {
+      "seconds": 1.3418626380007481,
+      "bytes": 2
+    },
+    {
+      "seconds": 1.4421741890000703,
+      "bytes": 2
+    },
+    {
+      "seconds": 1.5421767330008151,
+      "bytes": 2
+    },
+    {
+      "seconds": 1.6422614809998777,
+      "bytes": 2
+    },
+    {
+      "seconds": 1.7423820930016518,
+      "bytes": 2
+    },
+    {
+      "seconds": 1.8424825070014776,
+      "bytes": 2
+    },
+    {
+      "seconds": 1.94258778800031,
+      "bytes": 2
+    },
+    {
+      "seconds": 2.0427527660012856,
+      "bytes": 2
+    },
+    {
+      "seconds": 2.1429099400011182,
+      "bytes": 2
+    },
+    {
+      "seconds": 2.2430703310001263,
+      "bytes": 2
+    },
+    {
+      "seconds": 2.3431824120016245,
+      "bytes": 2
+    },
+    {
+      "seconds": 2.4432900070005417,
+      "bytes": 2
+    },
+    {
+      "seconds": 2.54338731900134,
+      "bytes": 2
+    },
+    {
+      "seconds": 2.6434597490006126,
+      "bytes": 2
+    },
+    {
+      "seconds": 2.7436243910015037,
+      "bytes": 2
+    },
+    {
+      "seconds": 2.8437442730009934,
+      "bytes": 2
+    },
+    {
+      "seconds": 2.943826192000415,
+      "bytes": 2
+    },
+    {
+      "seconds": 3.0439811310006917,
+      "bytes": 2
+    },
+    {
+      "seconds": 3.1441381340009684,
+      "bytes": 2
+    },
+    {
+      "seconds": 3.244256349000352,
+      "bytes": 2
+    },
+    {
+      "seconds": 3.3444554090001475,
+      "bytes": 2
+    },
+    {
+      "seconds": 3.4445953920003376,
+      "bytes": 2
+    },
+    {
+      "seconds": 3.5447769910006173,
+      "bytes": 2
+    },
+    {
+      "seconds": 3.6448248520009656,
+      "bytes": 2
+    },
+    {
+      "seconds": 3.744867023000552,
+      "bytes": 2
+    },
+    {
+      "seconds": 3.8449416359999304,
+      "bytes": 2
+    },
+    {
+      "seconds": 3.945039727001131,
+      "bytes": 2
+    },
+    {
+      "seconds": 4.045134169000448,
+      "bytes": 2
+    },
+    {
+      "seconds": 4.145231447000697,
+      "bytes": 2
+    },
+    {
+      "seconds": 4.2453256839999085,
+      "bytes": 2
+    },
+    {
+      "seconds": 4.345427482001469,
+      "bytes": 2
+    },
+    {
+      "seconds": 4.445546134000324,
+      "bytes": 2
+    },
+    {
+      "seconds": 4.545703267000135,
+      "bytes": 2
+    },
+    {
+      "seconds": 4.645748688000822,
+      "bytes": 2
+    },
+    {
+      "seconds": 4.7458710850005446,
+      "bytes": 2
+    },
+    {
+      "seconds": 4.846033915000589,
+      "bytes": 2
+    },
+    {
+      "seconds": 4.946498842000437,
+      "bytes": 2
+    },
+    {
+      "seconds": 5.0470040350010095,
+      "bytes": 2
+    },
+    {
+      "seconds": 5.147035419000531,
+      "bytes": 2
+    },
+    {
+      "seconds": 5.247008473001188,
+      "bytes": 2
+    },
+    {
+      "seconds": 5.347109977999935,
+      "bytes": 2
+    },
+    {
+      "seconds": 5.447205987000416,
+      "bytes": 2
+    },
+    {
+      "seconds": 5.547333119000541,
+      "bytes": 2
+    },
+    {
+      "seconds": 5.647426761001043,
+      "bytes": 2
+    },
+    {
+      "seconds": 5.747515360000762,
+      "bytes": 2
+    },
+    {
+      "seconds": 5.847651805001078,
+      "bytes": 2
+    },
+    {
+      "seconds": 5.947842962001232,
+      "bytes": 2
+    },
+    {
+      "seconds": 6.047998140000345,
+      "bytes": 2
+    },
+    {
+      "seconds": 6.148149677001129,
+      "bytes": 2
+    },
+    {
+      "seconds": 6.248177979001412,
+      "bytes": 2
+    },
+    {
+      "seconds": 6.348295660000076,
+      "bytes": 2
+    },
+    {
+      "seconds": 6.448363891000554,
+      "bytes": 2
+    },
+    {
+      "seconds": 6.548429192000185,
+      "bytes": 2
+    },
+    {
+      "seconds": 6.648504658000093,
+      "bytes": 2
+    },
+    {
+      "seconds": 6.748566816000675,
+      "bytes": 2
+    },
+    {
+      "seconds": 6.848665524001262,
+      "bytes": 2
+    },
+    {
+      "seconds": 6.948734725001486,
+      "bytes": 2
+    },
+    {
+      "seconds": 7.048827094000444,
+      "bytes": 2
+    },
+    {
+      "seconds": 7.148892764000266,
+      "bytes": 2
+    },
+    {
+      "seconds": 7.248979149000661,
+      "bytes": 2
+    },
+    {
+      "seconds": 7.349128104000556,
+      "bytes": 2
+    },
+    {
+      "seconds": 7.4492862970000715,
+      "bytes": 2
+    },
+    {
+      "seconds": 7.549305364000247,
+      "bytes": 2
+    },
+    {
+      "seconds": 7.649457354000333,
+      "bytes": 2
+    },
+    {
+      "seconds": 7.749511536001592,
+      "bytes": 2
+    },
+    {
+      "seconds": 7.84962482300034,
+      "bytes": 2
+    },
+    {
+      "seconds": 7.949912476000463,
+      "bytes": 2
+    },
+    {
+      "seconds": 8.049908237000636,
+      "bytes": 2
+    },
+    {
+      "seconds": 8.150091699000768,
+      "bytes": 2
+    },
+    {
+      "seconds": 8.250240507000854,
+      "bytes": 2
+    },
+    {
+      "seconds": 8.350398227001278,
+      "bytes": 2
+    },
+    {
+      "seconds": 8.4505244890006,
+      "bytes": 2
+    },
+    {
+      "seconds": 8.550600454000232,
+      "bytes": 2
+    },
+    {
+      "seconds": 8.650671904000774,
+      "bytes": 2
+    },
+    {
+      "seconds": 8.750828670999908,
+      "bytes": 2
+    },
+    {
+      "seconds": 8.850991433000672,
+      "bytes": 2
+    },
+    {
+      "seconds": 8.951217802999963,
+      "bytes": 2
+    },
+    {
+      "seconds": 9.051326811000763,
+      "bytes": 2
+    },
+    {
+      "seconds": 9.151403181000205,
+      "bytes": 2
+    },
+    {
+      "seconds": 9.251516762000392,
+      "bytes": 2
+    },
+    {
+      "seconds": 9.35161871300079,
+      "bytes": 2
+    },
+    {
+      "seconds": 9.451730673999919,
+      "bytes": 2
+    },
+    {
+      "seconds": 9.551882445000956,
+      "bytes": 2
+    },
+    {
+      "seconds": 9.651964646000124,
+      "bytes": 2
+    },
+    {
+      "seconds": 9.752069522000966,
+      "bytes": 2
+    },
+    {
+      "seconds": 9.852249303999997,
+      "bytes": 2
+    },
+    {
+      "seconds": 9.952434556000298,
+      "bytes": 2
+    },
+    {
+      "seconds": 10.052608834001148,
+      "bytes": 2
+    },
+    {
+      "seconds": 10.15266362500006,
+      "bytes": 2
+    },
+    {
+      "seconds": 10.252777706000415,
+      "bytes": 2
+    },
+    {
+      "seconds": 10.352878286001214,
+      "bytes": 2
+    },
+    {
+      "seconds": 10.4529838690014,
+      "bytes": 2
+    },
+    {
+      "seconds": 10.55321171200012,
+      "bytes": 2
+    },
+    {
+      "seconds": 10.66509926100116,
+      "bytes": 2
+    },
+    {
+      "seconds": 10.753673358000015,
+      "bytes": 2
+    },
+    {
+      "seconds": 10.853605210000751,
+      "bytes": 2
+    },
+    {
+      "seconds": 10.953765249001663,
+      "bytes": 2
+    },
+    {
+      "seconds": 11.05378217300131,
+      "bytes": 2
+    },
+    {
+      "seconds": 11.15397484300047,
+      "bytes": 2
+    },
+    {
+      "seconds": 11.25412064900047,
+      "bytes": 2
+    },
+    {
+      "seconds": 11.354236535000382,
+      "bytes": 2
+    },
+    {
+      "seconds": 11.469338883000091,
+      "bytes": 2
+    },
+    {
+      "seconds": 11.554423431000032,
+      "bytes": 2
+    },
+    {
+      "seconds": 11.654645492000782,
+      "bytes": 2
+    },
+    {
+      "seconds": 11.754671585000324,
+      "bytes": 2
+    },
+    {
+      "seconds": 11.854747876001056,
+      "bytes": 2
+    },
+    {
+      "seconds": 11.954862331000186,
+      "bytes": 2
+    },
+    {
+      "seconds": 12.055034810000507,
+      "bytes": 2
+    },
+    {
+      "seconds": 12.15523685900007,
+      "bytes": 2
+    },
+    {
+      "seconds": 12.255257446000542,
+      "bytes": 2
+    },
+    {
+      "seconds": 12.35536750600113,
+      "bytes": 2
+    },
+    {
+      "seconds": 12.45557220000046,
+      "bytes": 2
+    },
+    {
+      "seconds": 12.555668158000117,
+      "bytes": 2
+    },
+    {
+      "seconds": 12.6557490590003,
+      "bytes": 2
+    },
+    {
+      "seconds": 12.755872327999896,
+      "bytes": 2
+    },
+    {
+      "seconds": 12.85599602900038,
+      "bytes": 2
+    },
+    {
+      "seconds": 12.95612249000078,
+      "bytes": 2
+    },
+    {
+      "seconds": 13.056273064999914,
+      "bytes": 2
+    },
+    {
+      "seconds": 13.156429102000402,
+      "bytes": 2
+    },
+    {
+      "seconds": 13.256591934001335,
+      "bytes": 2
+    },
+    {
+      "seconds": 13.3567170790011,
+      "bytes": 2
+    },
+    {
+      "seconds": 13.456879631001357,
+      "bytes": 2
+    },
+    {
+      "seconds": 13.557159378000506,
+      "bytes": 2
+    },
+    {
+      "seconds": 13.657194041999901,
+      "bytes": 2
+    },
+    {
+      "seconds": 13.757355129000644,
+      "bytes": 2
+    },
+    {
+      "seconds": 13.857526239000435,
+      "bytes": 2
+    },
+    {
+      "seconds": 13.957862028000818,
+      "bytes": 2
+    },
+    {
+      "seconds": 14.057928527001422,
+      "bytes": 2
+    },
+    {
+      "seconds": 14.1581113250013,
+      "bytes": 2
+    },
+    {
+      "seconds": 14.258135072001096,
+      "bytes": 2
+    },
+    {
+      "seconds": 14.35821653200037,
+      "bytes": 2
+    },
+    {
+      "seconds": 14.458350497001447,
+      "bytes": 2
+    },
+    {
+      "seconds": 14.558545092000713,
+      "bytes": 2
+    },
+    {
+      "seconds": 14.658647879001364,
+      "bytes": 2
+    },
+    {
+      "seconds": 14.758720354000616,
+      "bytes": 2
+    },
+    {
+      "seconds": 14.858809353001561,
+      "bytes": 2
+    },
+    {
+      "seconds": 14.959024483001485,
+      "bytes": 2
+    },
+    {
+      "seconds": 15.059111115000633,
+      "bytes": 2
+    },
+    {
+      "seconds": 15.159230818000651,
+      "bytes": 2
+    },
+    {
+      "seconds": 15.25927373200102,
+      "bytes": 2
+    },
+    {
+      "seconds": 15.359464413000751,
+      "bytes": 2
+    },
+    {
+      "seconds": 15.45958706700003,
+      "bytes": 2
+    },
+    {
+      "seconds": 15.55976357200052,
+      "bytes": 2
+    },
+    {
+      "seconds": 15.659813928001313,
+      "bytes": 2
+    },
+    {
+      "seconds": 15.759910854001646,
+      "bytes": 2
+    },
+    {
+      "seconds": 15.860078504001649,
+      "bytes": 2
+    },
+    {
+      "seconds": 15.960250092000933,
+      "bytes": 2
+    },
+    {
+      "seconds": 16.060353069000485,
+      "bytes": 2
+    },
+    {
+      "seconds": 16.16062305700143,
+      "bytes": 2
+    },
+    {
+      "seconds": 16.260627538000335,
+      "bytes": 2
+    },
+    {
+      "seconds": 16.360705514000074,
+      "bytes": 2
+    },
+    {
+      "seconds": 16.460819066000113,
+      "bytes": 2
+    },
+    {
+      "seconds": 16.561132276001445,
+      "bytes": 2
+    },
+    {
+      "seconds": 16.661118867001278,
+      "bytes": 2
+    },
+    {
+      "seconds": 16.761281928000244,
+      "bytes": 2
+    },
+    {
+      "seconds": 16.861335482000868,
+      "bytes": 2
+    },
+    {
+      "seconds": 16.96142551400044,
+      "bytes": 2
+    },
+    {
+      "seconds": 17.061536668999906,
+      "bytes": 2
+    },
+    {
+      "seconds": 17.16161665800064,
+      "bytes": 2
+    },
+    {
+      "seconds": 17.261734430001525,
+      "bytes": 2
+    },
+    {
+      "seconds": 17.361832360000335,
+      "bytes": 2
+    },
+    {
+      "seconds": 17.46195437500137,
+      "bytes": 2
+    },
+    {
+      "seconds": 17.56214170900057,
+      "bytes": 2
+    },
+    {
+      "seconds": 17.662214682000922,
+      "bytes": 2
+    },
+    {
+      "seconds": 17.762336575000518,
+      "bytes": 2
+    },
+    {
+      "seconds": 17.862461397000516,
+      "bytes": 2
+    },
+    {
+      "seconds": 17.962621035001575,
+      "bytes": 2
+    },
+    {
+      "seconds": 18.062726393000048,
+      "bytes": 2
+    },
+    {
+      "seconds": 18.16295551300027,
+      "bytes": 2
+    },
+    {
+      "seconds": 18.262968515000466,
+      "bytes": 2
+    },
+    {
+      "seconds": 18.363135895000596,
+      "bytes": 2
+    },
+    {
+      "seconds": 18.503439110001636,
+      "bytes": 2
+    },
+    {
+      "seconds": 18.563431261000005,
+      "bytes": 2
+    },
+    {
+      "seconds": 18.663593776000198,
+      "bytes": 2
+    },
+    {
+      "seconds": 18.763744904001214,
+      "bytes": 2
+    },
+    {
+      "seconds": 18.863884717000474,
+      "bytes": 2
+    },
+    {
+      "seconds": 18.964107726000293,
+      "bytes": 2
+    },
+    {
+      "seconds": 19.064077667000674,
+      "bytes": 2
+    },
+    {
+      "seconds": 19.164144102000137,
+      "bytes": 2
+    },
+    {
+      "seconds": 19.26423297600013,
+      "bytes": 2
+    },
+    {
+      "seconds": 19.3644055929999,
+      "bytes": 2
+    },
+    {
+      "seconds": 19.464542719000747,
+      "bytes": 2
+    },
+    {
+      "seconds": 19.564714070000264,
+      "bytes": 2
+    },
+    {
+      "seconds": 19.664797838000595,
+      "bytes": 2
+    },
+    {
+      "seconds": 19.764883819001625,
+      "bytes": 2
+    },
+    {
+      "seconds": 19.864975536000202,
+      "bytes": 2
+    },
+    {
+      "seconds": 19.96527542900003,
+      "bytes": 2
+    },
+    {
+      "seconds": 20.06543612400128,
+      "bytes": 2
+    },
+    {
+      "seconds": 20.165559312999903,
+      "bytes": 2
+    },
+    {
+      "seconds": 20.26558428899989,
+      "bytes": 2
+    },
+    {
+      "seconds": 20.365733859000102,
+      "bytes": 2
+    },
+    {
+      "seconds": 20.465845378001177,
+      "bytes": 2
+    },
+    {
+      "seconds": 20.565976327001408,
+      "bytes": 2
+    },
+    {
+      "seconds": 20.666078827000092,
+      "bytes": 2
+    },
+    {
+      "seconds": 20.76618465499996,
+      "bytes": 2
+    },
+    {
+      "seconds": 20.86629535300017,
+      "bytes": 2
+    },
+    {
+      "seconds": 20.96643697000036,
+      "bytes": 2
+    },
+    {
+      "seconds": 21.066539880001073,
+      "bytes": 2
+    },
+    {
+      "seconds": 21.166707242000484,
+      "bytes": 2
+    },
+    {
+      "seconds": 21.266857794000316,
+      "bytes": 2
+    },
+    {
+      "seconds": 21.36698078900008,
+      "bytes": 2
+    },
+    {
+      "seconds": 21.46705885800111,
+      "bytes": 2
+    },
+    {
+      "seconds": 21.567177022001488,
+      "bytes": 2
+    },
+    {
+      "seconds": 21.667340805001004,
+      "bytes": 2
+    },
+    {
+      "seconds": 21.767495725000117,
+      "bytes": 2
+    },
+    {
+      "seconds": 21.867667918000734,
+      "bytes": 2
+    },
+    {
+      "seconds": 21.967724567000914,
+      "bytes": 2
+    },
+    {
+      "seconds": 22.067905679999967,
+      "bytes": 2
+    },
+    {
+      "seconds": 22.16802625300079,
+      "bytes": 2
+    },
+    {
+      "seconds": 22.26809561400114,
+      "bytes": 2
+    },
+    {
+      "seconds": 22.36818864400084,
+      "bytes": 2
+    },
+    {
+      "seconds": 22.468270824001593,
+      "bytes": 2
+    },
+    {
+      "seconds": 22.56834187000095,
+      "bytes": 2
+    },
+    {
+      "seconds": 22.64884659800009,
+      "bytes": 3
+    },
+    {
+      "seconds": 25.312720956000703,
+      "bytes": 948
+    },
+    {
+      "seconds": 25.585388078001415,
+      "bytes": 1
+    },
+    {
+      "seconds": 25.824395821000508,
+      "bytes": 1
+    },
+    {
+      "seconds": 26.00233797400142,
+      "bytes": 56
+    }
+  ],
+  "samples": [
+    {
+      "seconds": 0.0015262070010066964,
+      "available_kib": 2195032,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tR (running)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t   11752 kB\nVmSize:\t   11752 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t    1236 kB\nVmRSS:\t    1236 kB\nRssAnon:\t      84 kB\nRssFile:\t    1152 kB\nRssShmem:\t       0 kB\nVmData:\t     724 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t    6440 kB\nVmPTE:\t      48 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t1\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000000000\nSigCgt:\t0000000000000000\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 8972\nwchar: 0\nsyscr: 12\nsyscw: 0\nread_bytes: 0\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 1.0020711720007967,
+      "available_kib": 1781528,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t  532568 kB\nVmSize:\t  532568 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  113104 kB\nVmRSS:\t  113104 kB\nRssAnon:\t   93840 kB\nRssFile:\t   19264 kB\nRssShmem:\t       0 kB\nVmData:\t  167600 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t     376 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t38\nnonvoluntary_ctxt_switches:\t1\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 32\nsyscr: 2734\nsyscw: 7\nread_bytes: 37560320\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 2.002579636000519,
+      "available_kib": 1696924,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  203572 kB\nVmRSS:\t  203572 kB\nRssAnon:\t  102132 kB\nRssFile:\t  101440 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t     540 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t48\nnonvoluntary_ctxt_switches:\t1\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 52\nsyscr: 2734\nsyscw: 17\nread_bytes: 138223616\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 3.0033899170011864,
+      "available_kib": 1696440,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  301876 kB\nVmRSS:\t  301876 kB\nRssAnon:\t  102132 kB\nRssFile:\t  199744 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t     540 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t58\nnonvoluntary_ctxt_switches:\t1\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 72\nsyscr: 2734\nsyscw: 27\nread_bytes: 222109696\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 4.003944426000089,
+      "available_kib": 1841940,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  367576 kB\nVmRSS:\t  367356 kB\nRssAnon:\t  102132 kB\nRssFile:\t  265224 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t     584 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t67\nnonvoluntary_ctxt_switches:\t2\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 92\nsyscr: 2734\nsyscw: 37\nread_bytes: 314777600\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 5.004439925000042,
+      "available_kib": 1855612,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  432860 kB\nVmRSS:\t  432860 kB\nRssAnon:\t  102132 kB\nRssFile:\t  330728 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t     708 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t78\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 112\nsyscr: 2734\nsyscw: 47\nread_bytes: 390922240\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 6.004907534001177,
+      "available_kib": 1926900,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  514780 kB\nVmRSS:\t  514780 kB\nRssAnon:\t  102132 kB\nRssFile:\t  412648 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t     860 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t88\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 132\nsyscr: 2734\nsyscw: 57\nread_bytes: 467472384\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 7.005427621001218,
+      "available_kib": 1986328,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  563996 kB\nVmRSS:\t  563996 kB\nRssAnon:\t  102136 kB\nRssFile:\t  461860 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t     956 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t98\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 152\nsyscr: 2734\nsyscw: 67\nread_bytes: 525778944\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 8.005943916999968,
+      "available_kib": 2019860,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  645352 kB\nVmRSS:\t  645352 kB\nRssAnon:\t  102136 kB\nRssFile:\t  543216 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1116 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t108\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 172\nsyscr: 2734\nsyscw: 77\nread_bytes: 597499904\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 9.006512528001622,
+      "available_kib": 2141412,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  655848 kB\nVmRSS:\t  653396 kB\nRssAnon:\t  102136 kB\nRssFile:\t  551260 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1148 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t118\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 192\nsyscr: 2734\nsyscw: 87\nread_bytes: 628838400\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 10.007128580000426,
+      "available_kib": 2191380,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  700396 kB\nVmRSS:\t  700396 kB\nRssAnon:\t  102136 kB\nRssFile:\t  598260 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1244 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t128\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 212\nsyscr: 2734\nsyscw: 97\nread_bytes: 669048832\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 11.007502838001528,
+      "available_kib": 2196560,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tR (running)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  765932 kB\nVmRSS:\t  765932 kB\nRssAnon:\t  102136 kB\nRssFile:\t  663796 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1368 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t136\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 232\nsyscr: 2734\nsyscw: 107\nread_bytes: 740454400\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 12.007968282001457,
+      "available_kib": 2211324,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  778012 kB\nVmRSS:\t  778012 kB\nRssAnon:\t  102136 kB\nRssFile:\t  675876 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1432 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t146\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 252\nsyscr: 2734\nsyscw: 117\nread_bytes: 779243520\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 13.008420187999945,
+      "available_kib": 2221180,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  876256 kB\nVmRSS:\t  876256 kB\nRssAnon:\t  102136 kB\nRssFile:\t  774120 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1600 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t156\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 272\nsyscr: 2734\nsyscw: 127\nread_bytes: 875364352\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 14.008872319000147,
+      "available_kib": 2216260,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  925408 kB\nVmRSS:\t  925408 kB\nRssAnon:\t  102136 kB\nRssFile:\t  823272 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1648 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t166\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 292\nsyscr: 2734\nsyscw: 137\nread_bytes: 931987456\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 15.010091481000927,
+      "available_kib": 2223760,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  974560 kB\nVmRSS:\t  974560 kB\nRssAnon:\t  102136 kB\nRssFile:\t  872424 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1700 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t176\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 312\nsyscr: 2734\nsyscw: 147\nread_bytes: 966590464\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 16.01079193300029,
+      "available_kib": 2236764,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t  989180 kB\nVmRSS:\t  989180 kB\nRssAnon:\t  102136 kB\nRssFile:\t  887044 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1732 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t186\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 332\nsyscr: 2734\nsyscw: 157\nread_bytes: 986669056\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 17.011307744000078,
+      "available_kib": 2234136,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t 1005504 kB\nVmRSS:\t 1005504 kB\nRssAnon:\t  102136 kB\nRssFile:\t  903368 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1760 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t196\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 352\nsyscr: 2734\nsyscw: 167\nread_bytes: 1007140864\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 18.011731933000192,
+      "available_kib": 2240640,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t 1038332 kB\nVmRSS:\t 1038332 kB\nRssAnon:\t  102136 kB\nRssFile:\t  936196 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1820 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t206\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 372\nsyscr: 2734\nsyscw: 177\nread_bytes: 1033699328\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 19.012147724000897,
+      "available_kib": 2249372,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t 1087484 kB\nVmRSS:\t 1087484 kB\nRssAnon:\t  102136 kB\nRssFile:\t  985348 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    1916 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t216\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 392\nsyscr: 2734\nsyscw: 187\nread_bytes: 1082982400\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 20.01269504100128,
+      "available_kib": 2251380,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t 1153020 kB\nVmRSS:\t 1153020 kB\nRssAnon:\t  102136 kB\nRssFile:\t 1050884 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    2044 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t226\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 412\nsyscr: 2734\nsyscw: 197\nread_bytes: 1154301952\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 21.01316681300159,
+      "available_kib": 2251652,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t 1218496 kB\nVmRSS:\t 1218496 kB\nRssAnon:\t  102136 kB\nRssFile:\t 1116360 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    2164 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t236\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 432\nsyscr: 2734\nsyscw: 207\nread_bytes: 1227321344\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 22.013566654000897,
+      "available_kib": 2213248,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 1840252 kB\nVmSize:\t 1840252 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t 1249660 kB\nVmRSS:\t 1249660 kB\nRssAnon:\t  102136 kB\nRssFile:\t 1147524 kB\nRssShmem:\t       0 kB\nVmData:\t  176116 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    2220 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t246\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010413\nwchar: 452\nsyscr: 2734\nsyscw: 217\nread_bytes: 1260982272\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 23.014112726001258,
+      "available_kib": 2195708,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 2051864 kB\nVmSize:\t 2051864 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t 1313380 kB\nVmRSS:\t 1313380 kB\nRssAnon:\t  128140 kB\nRssFile:\t 1185240 kB\nRssShmem:\t       0 kB\nVmData:\t  419164 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    2292 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t261\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010871\nwchar: 467\nsyscr: 2737\nsyscw: 224\nread_bytes: 1261502464\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 24.015602997000315,
+      "available_kib": 2195828,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 2071596 kB\nVmSize:\t 2071596 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t 1333200 kB\nVmRSS:\t 1333200 kB\nRssAnon:\t  147960 kB\nRssFile:\t 1185240 kB\nRssShmem:\t       0 kB\nVmData:\t  438896 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    2328 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t271\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010871\nwchar: 467\nsyscr: 2737\nsyscw: 224\nread_bytes: 1261502464\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 25.016895321001357,
+      "available_kib": 2171028,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 2091328 kB\nVmSize:\t 2091328 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t 1352932 kB\nVmRSS:\t 1352932 kB\nRssAnon:\t  167692 kB\nRssFile:\t 1185240 kB\nRssShmem:\t       0 kB\nVmData:\t  458628 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t    2368 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t10\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t281\nnonvoluntary_ctxt_switches:\t3\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010871\nwchar: 467\nsyscr: 2737\nsyscw: 224\nread_bytes: 1261502464\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    },
+    {
+      "seconds": 26.017452198000683,
+      "available_kib": 2213908,
+      "status": "Name:\tllama-cli\nUmask:\t0022\nState:\tD (disk sleep)\nTgid:\t105541\nNgid:\t0\nPid:\t105541\nPPid:\t105530\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t998 1000 \nNStgid:\t105541\nNSpid:\t105541\nNSpgid:\t105530\nNSsid:\t105530\nKthread:\t0\nVmPeak:\t 2091328 kB\nVmSize:\t  613388 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t 1352764 kB\nVmRSS:\t  119700 kB\nRssAnon:\t   98576 kB\nRssFile:\t   21124 kB\nRssShmem:\t       0 kB\nVmData:\t  146596 kB\nVmStk:\t     132 kB\nVmExe:\t     712 kB\nVmLib:\t   26288 kB\nVmPTE:\t     384 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t2\nSigQ:\t0/14715\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001000\nSigCgt:\t0000000100004002\nCapInh:\t0000000800000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t295\nnonvoluntary_ctxt_switches:\t4\nx86_Thread_features:\t\nx86_Thread_features_locked:\t\n",
+      "io": "rchar: 11010871\nwchar: 1473\nsyscr: 2737\nsyscw: 228\nread_bytes: 1262063616\nwrite_bytes: 0\ncancelled_write_bytes: 0\n"
+    }
+  ],
+  "cgroup": {
+    "memory.peak": "1444450304\n",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+    "memory.max": "1610612736\n",
+    "memory.swap.max": "0\n"
+  }
+}

@@ -1,0 +1,96 @@
+--- original/src/main.cpp
++++ src/main.cpp
+@@ -46,7 +46,7 @@
+ 
+ [[noreturn]] void usage(const char* name) {
+     std::cerr << "Usage: " << name << " <file> [block_mib=16] [workers=2] [work_passes=1]\n"
+-              << "  Streams a file through two bounded buffers while worker threads process each block.\n"
++              << "  Streams a file through workers + 1 bounded buffers while worker threads process each block.\n"
+               << "  work_passes controls a synthetic quantized-dot-product workload; it is not model inference.\n";
+     std::exit(2);
+ }
+@@ -161,6 +161,7 @@
+         {
+             std::unique_lock lock(s.mutex);
+             s.cv.wait(lock, [&] { return s.failed || !s.ready.empty() || s.producer_done; });
++            if (s.failed) return;
+             if (s.ready.empty()) {
+                 if (s.producer_done || s.failed) return;
+                 continue;
+@@ -236,11 +237,19 @@
+                   << "Starting...\n";
+ 
+         const auto start = Clock::now();
+-        std::thread io_thread(producer, fd, file_size, block_size, std::ref(shared));
++        std::thread io_thread;
+         std::vector<std::thread> workers;
+         workers.reserve(static_cast<std::size_t>(worker_count));
+-        for (std::uint64_t i = 0; i < worker_count; ++i) {
+-            workers.emplace_back(consumer, fd, std::ref(shared), static_cast<unsigned>(passes64));
++        try {
++            io_thread = std::thread(producer, fd, file_size, block_size, std::ref(shared));
++            for (std::uint64_t i = 0; i < worker_count; ++i)
++                workers.emplace_back(consumer, fd, std::ref(shared), static_cast<unsigned>(passes64));
++        } catch (...) {
++            set_failure(shared, "thread startup failed");
++            if (io_thread.joinable()) io_thread.join();
++            for (auto& worker : workers) worker.join();
++            ::close(fd);
++            throw;
+         }
+ 
+         io_thread.join();
+--- original/scripts/make-test-file.sh
++++ scripts/make-test-file.sh
+@@ -1,21 +1,21 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
+-
+-OUT="${1:-$HOME/.cache/micromaxxer-test-512m.bin}"
+-SIZE_MIB="${2:-512}"
+-
+-if ! [[ "$SIZE_MIB" =~ ^[0-9]+$ ]] || (( SIZE_MIB < 1 || SIZE_MIB > 4096 )); then
+-  echo "Usage: $0 [output-file] [size-MiB: 1..4096]" >&2
+-  exit 2
+-fi
+-
+-mkdir -p "$(dirname "$OUT")"
+-echo "Creating ${SIZE_MIB} MiB sequential test file at: $OUT"
+-echo "This writes a new file. It will not overwrite an existing file."
+-if [[ -e "$OUT" ]]; then
+-  echo "Refusing to overwrite existing file: $OUT" >&2
+-  exit 1
+-fi
+-dd if=/dev/zero of="$OUT" bs=1M count="$SIZE_MIB" conv=fsync status=progress
+-echo "Created: $OUT"
+-echo "Delete it after testing with: rm -- '$OUT'"
++python3 - "${1:-$HOME/.cache/micromaxxer-test-512m.bin}" "${2:-512}" "${3:-20261230}" <<'PYGEN'
++import sys, random, os, hashlib
++from pathlib import Path
++out=Path(sys.argv[1]); size=int(sys.argv[2]); seed=int(sys.argv[3])
++if not 1 <= size <= 4096: raise SystemExit('size-MiB must be 1..4096')
++out.parent.mkdir(parents=True, exist_ok=True)
++rng=random.Random(seed); digest=hashlib.sha256(); nonzero=positive=negative=0
++with out.open('xb') as f:
++    for _ in range(size):
++        data=rng.randbytes(1024*1024)
++        f.write(data); digest.update(data)
++        nonzero += len(data)-data.count(0)
++        positive += sum(data.count(i) for i in range(1,128))
++        negative += sum(data.count(i) for i in range(128,256))
++    f.flush(); os.fsync(f.fileno())
++assert out.stat().st_size == size*1024*1024
++assert nonzero > size*1024*1024*0.99 and positive and negative
++print(f'Created: {out}; bytes={out.stat().st_size}; seed={seed}; nonzero={nonzero}; positive={positive}; negative={negative}; SHA256={digest.hexdigest()}')
++PYGEN
+--- original/README.md
++++ README.md
+@@ -70,3 +70,8 @@
+ - Blood: https://github.com/anomalyco/blood
+ - Blood FFI guide: https://github.com/anomalyco/blood/blob/dev/docs/guide/ffi.md
+ - GGUF format reference: https://github.com/ggml-org/ggml/blob/master/docs/gguf.md
++
++## Reproducible input
++The helper requires Python 3.9+ and writes deterministic pseudorandom bytes in 1 MiB chunks (default seed 20261230; optional third argument). It uses exclusive creation, refuses existing paths, writes exactly the requested integer MiB size, and fsyncs before returning. It verifies size, over 99% nonzero bytes, both signed-byte polarities, and prints SHA256. This is synthetic input, not model weights.
++
++Fresh audited build: `cmake -S . -B build-codex -DCMAKE_BUILD_TYPE=Release`, then `cmake --build build-codex -j2`. See results/benchmark-report.md for measurements and limitations.
