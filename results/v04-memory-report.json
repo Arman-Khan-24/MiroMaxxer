@@ -1,0 +1,213 @@
+{
+  "schema": "micromaxxer-v04-memory-report-v1",
+  "generated_at": "2026-12-30T19:40:42+0530",
+  "scope": "one Qwen3.5 2B block-0 execution (P=4) on the real GGUF; not full-model memory",
+  "managed_memory": {
+    "accounted_by": "MemoryBudget v0.4 (MicroMaxxer-owned, 9 categories)",
+    "formula": {
+      "staging": "workers * buffer_count * tile_size (each worker owns its TileStream)",
+      "scheduler_metadata": "4096 * workers (fixed bookkeeping reserve)",
+      "kernel_workspace": "512 * workers (kernel carry/state reserve)",
+      "reader_workspace": "0 (pread writes directly into staging slots)",
+      "cache": "small F32 weights cache 115,328 B, loaded via TileStream into runtime-owned memory",
+      "activations": "P * 55,328 floats = 885,248 B at P=4 (runtime-owned intermediate buffers)",
+      "recurrent_conv_state": "conv working copies 3*6144 floats + recurrent working copies 16*128*128 floats = 1,122,304 B (runtime-owned)",
+      "attention_kv": "0 for block 0 (recurrent linear-attention layer; no KV cache)",
+      "hidden_io": "0 (caller-owned x/output/state buffers are outside the budget)"
+    },
+    "measured_peak_bytes": {
+      "staging": 4194304,
+      "reader_workspace": 0,
+      "cache": 115328,
+      "scheduler_metadata": 8192,
+      "kernel_workspace": 1024,
+      "activations": 885248,
+      "recurrent_conv_state": 1122304,
+      "attention_kv": 0,
+      "hidden_io": 0,
+      "total": 6326400,
+      "total_at_config": {
+        "workers": 2,
+        "buffer_count": 2,
+        "tile_size_bytes": 1048576
+      }
+    },
+    "category_limits_at_max_config": {
+      "staging": 4194304,
+      "reader_workspace": 1048576,
+      "cache": 1048576,
+      "scheduler_metadata": 1048576,
+      "kernel_workspace": 1048576,
+      "activations": 8388608,
+      "recurrent_conv_state": 8388608,
+      "attention_kv": 1048576,
+      "hidden_io": 1048576
+    },
+    "total_limit_bytes": 67108864,
+    "budget_enforced": true,
+    "runtime_owned_vs_caller_owned": {
+      "runtime_owned_activation_bytes": 885248,
+      "runtime_owned_state_bytes": 1122304,
+      "runtime_owned_small_weight_cache_bytes": 115328,
+      "caller_owned_input_bytes": 32768,
+      "caller_owned_output_bytes": 32768,
+      "caller_owned_initial_state_bytes": 1122304,
+      "caller_owned_final_state_bytes": 1122304,
+      "caller_owned_trace_bytes": 0,
+      "note": "Caller-owned input/output/state/trace buffers are deliberately excluded from MemoryBudget accounting and are reported separately by BlockStats."
+    }
+  },
+  "measured_process": {
+    "method": "fresh Python+ctypes subprocess per run; ru_maxrss/VmHWM of the whole process",
+    "rss_peak_kib": {
+      "median": 36466.0,
+      "min": 35880.0,
+      "max": 42192.0,
+      "n": 120
+    },
+    "rss_peak_mib": {
+      "median": 35.611328125,
+      "min": 35.0390625,
+      "max": 41.203125,
+      "n": 120
+    },
+    "parent_sampled_peak_rss_kib": {
+      "median": 36446.0,
+      "min": 35864.0,
+      "max": 42192.0,
+      "n": 120
+    },
+    "physical_read_bytes_delta": {
+      "median": 16961536.0,
+      "min": 0.0,
+      "max": 65798144.0,
+      "n": 120
+    },
+    "cgroup_limited_run": {
+      "rc": 0,
+      "error": 0,
+      "wall_ns": 598421924,
+      "harness_call_ns": 598591843,
+      "phase_ns": {
+        "input_norm": 11260607,
+        "projections": 342476384,
+        "conv": 248561,
+        "gdn": 3495331,
+        "out_proj": 33821526,
+        "residual_postnorm": 24023,
+        "ffn_proj": 164923259,
+        "ffn_down": 39881693
+      },
+      "io_ns": 657879225,
+      "io_wait_ns": 562471153,
+      "compute_ns": 334333101,
+      "backpressure_ns": 130456568,
+      "stream_calls": 22,
+      "matvec_calls": 8,
+      "tiles": 50,
+      "weight_bytes_read": 33968768,
+      "matrix_bytes_read": 33853440,
+      "small_weight_bytes_read": 115328,
+      "rows_processed": 98432,
+      "staging_slots_peak": 4,
+      "staging_bytes_peak": 4194304,
+      "caller_owned": {
+        "input_bytes": 32768,
+        "output_bytes": 32768,
+        "initial_state_bytes": 1122304,
+        "final_state_bytes": 1122304,
+        "trace_bytes": 0
+      },
+      "runtime_owned": {
+        "activation_bytes": 885248,
+        "state_bytes": 1122304,
+        "small_weight_cache_bytes": 115328
+      },
+      "runtime_total_peak_bytes": 6326400,
+      "runtime_budget_rejected": 0,
+      "tile_size": 1048576,
+      "n_positions": 4,
+      "workers": 2,
+      "buffer_count": 2,
+      "budget_peak": {
+        "staging": 4194304,
+        "reader_workspace": 0,
+        "cache": 115328,
+        "scheduler_metadata": 8192,
+        "kernel_workspace": 1024,
+        "activations": 885248,
+        "recurrent_conv_state": 1122304,
+        "attention_kv": 0,
+        "hidden_io": 0,
+        "total": 6326400,
+        "limit_total": 67108864,
+        "limit_categories": {
+          "staging": 4194304,
+          "reader_workspace": 1048576,
+          "cache": 1048576,
+          "scheduler_metadata": 1048576,
+          "kernel_workspace": 1048576,
+          "activations": 8388608,
+          "recurrent_conv_state": 8388608,
+          "attention_kv": 1048576,
+          "hidden_io": 1048576
+        },
+        "current_after": 0,
+        "rejected_reservations": 0
+      },
+      "processor_read_bytes_delta": 33923072,
+      "rss_peak_kib": 40140,
+      "ru_maxrss_kib": 39948,
+      "cache_mode": "cold_ish",
+      "trace_enabled": false,
+      "fadvise_dontneed_rc": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "fadvise_is_advisory_only": true,
+      "cgroup": {
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p206293-i206294.scope",
+        "memory_peak_bytes": 65007616,
+        "memory_max": 134217728,
+        "memory_swap_peak_bytes": 0,
+        "memory_swap_max": 0,
+        "memory_swap_current_bytes": 0
+      }
+    },
+    "cgroup_limited_run_note": "One representative run (workers=2, buffers=2, tile=1 MiB, cold-ish) under systemd-run --user --scope with MemoryMax=128M and MemorySwapMax=0; cgroup memory.peak includes charged page cache and interpreter runtime."
+  },
+  "memory_safety": {
+    "min_mem_available_headroom_kib": 1048576,
+    "headroom_checked_before_each_child": true,
+    "aborted_low_memory": null,
+    "cgroup_memory_max": "128M",
+    "cgroup_memory_swap_max": "0",
+    "cgroup_supported": true
+  },
+  "system_memory": {
+    "mem_total_kib_at_end": 3921140,
+    "mem_available_kib_at_end": 1527872,
+    "min_mem_available_kib_sampled": 1432804,
+    "sampling_interval_ms": 10.0,
+    "note": "Sampled from /proc/meminfo by the benchmark parent while each child ran."
+  },
+  "caveats": [
+    "Total process memory is NOT claimed bounded by staging buffers alone; managed budget covers the nine named categories only.",
+    "Python interpreter, ctypes, page cache, thread stacks, libc allocator overhead and caller-owned buffers are outside the managed budget.",
+    "posix_fadvise(DONTNEED) is advisory; cold-ish reads are not proven cache-cold.",
+    "No privileged cache-drop commands or llama.cpp inference were used.",
+    "Block-0 has no KV cache; attention_kv is accounted in the budget schema but remains zero for this layer."
+  ]
+}

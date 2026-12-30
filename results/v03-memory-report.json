@@ -1,0 +1,116 @@
+{
+  "schema": "micromaxxer-v03-memory-report-v1",
+  "generated_at": "2026-12-30T18:33:19+0530",
+  "managed_memory": {
+    "accounted_by": "MemoryBudget (MicroMaxxer-owned)",
+    "formula": {
+      "staging": "workers * buffer_count * tile_size",
+      "scheduler_metadata": "4096 * workers (fixed bookkeeping reserve)",
+      "kernel_workspace": "512 * workers (carry + state reserve)",
+      "reader_workspace": "0 (pread writes directly into staging)",
+      "cache": "0 (no tensor cache in v0.3)"
+    },
+    "measured_peak_bytes": {
+      "staging": 4194304,
+      "scheduler_metadata": 8192,
+      "kernel_workspace": 1024,
+      "reader_workspace": 0,
+      "cache": 0,
+      "total": 4203520,
+      "total_at_config": {
+        "workers": 2,
+        "buffer_count": 2,
+        "tile_size_bytes": 1048576
+      }
+    },
+    "budget_enforced": true,
+    "caller_owned_outside_budget": {
+      "x_bytes": 8192,
+      "y_bytes": 24576,
+      "note": "x/y activations/results are caller-owned and deliberately excluded from MemoryBudget accounting."
+    }
+  },
+  "measured_process": {
+    "method": "fresh Python+ctypes subprocess per run; ru_maxrss/VmHWM of the whole process",
+    "rss_peak_kib": {
+      "median": 18842.0,
+      "min": 18392.0,
+      "max": 22496.0,
+      "n": 120
+    },
+    "rss_peak_mib": {
+      "median": 18.400390625,
+      "min": 17.9609375,
+      "max": 21.96875,
+      "n": 120
+    },
+    "physical_read_bytes_delta": {
+      "median": 3536896.0,
+      "min": 0.0,
+      "max": 14979072.0,
+      "n": 120
+    },
+    "cgroup_limited_run": {
+      "rc": 0,
+      "error": 0,
+      "wall_ns": 121166201,
+      "harness_call_ns": 121673459,
+      "compute_ns": 34404124,
+      "io_wait_ns": 160428761,
+      "io_ns": 188373039,
+      "backpressure_wait_ns": 0,
+      "tiles": 8,
+      "bytes_read": 7077888,
+      "rows_processed": 6144,
+      "tile_size": 1048576,
+      "workers": 2,
+      "buffer_count": 2,
+      "staging_slots_peak_sum": 4,
+      "staging_bytes_peak_sum": 4194304,
+      "budget_peak": {
+        "staging": 4194304,
+        "reader_workspace": 0,
+        "cache": 0,
+        "scheduler_metadata": 8192,
+        "kernel_workspace": 1024,
+        "total": 4203520,
+        "limit_total": 4203520,
+        "current_after": 0,
+        "rejected_reservations": 0
+      },
+      "processor_read_bytes_delta": 7073792,
+      "rss_peak_kib": 22320,
+      "ru_maxrss_kib": 22320,
+      "cache_mode": "cold_ish",
+      "fadvise_dontneed_rc": null,
+      "fadvise_is_advisory_only": true,
+      "caller_owned_x_bytes": 8192,
+      "caller_owned_y_bytes": 24576,
+      "cgroup": {
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p139273-i139274.scope",
+        "memory_peak_bytes": 20398080,
+        "memory_max": "67108864"
+      }
+    },
+    "cgroup_limited_run_note": "One representative run (workers=2, buffers=2, tile=1 MiB, cold-ish) under systemd-run --user --scope with MemoryMax=64M and MemorySwapMax=0; cgroup memory.peak includes charged page cache and interpreter runtime. Observed cgroup memory.peak=20398080 bytes, memory.max=67108864.",
+    "cgroup_limited_run_summary": {
+      "cgroup_memory_peak_bytes": 20398080,
+      "cgroup_memory_max": "67108864",
+      "process_rss_peak_kib": 22320,
+      "budget_total_peak_bytes": 4203520,
+      "wall_ms": 121.166201
+    }
+  },
+  "system_memory": {
+    "mem_total_kib_at_end": 3921140,
+    "min_mem_available_kib_sampled": 1691688,
+    "sampling_interval_ms": 10.0,
+    "note": "Sampled from /proc/meminfo by the benchmark parent while each child ran."
+  },
+  "caveats": [
+    "Total process memory is NOT claimed bounded by staging buffers alone; managed budget covers staging + metadata + kernel workspace only.",
+    "Python interpreter, ctypes, page cache, thread stacks, libc allocator overhead and caller-owned x/y are outside the managed budget.",
+    "posix_fadvise(DONTNEED) is advisory; cold-ish reads are not proven cache-cold.",
+    "No privileged cache-drop commands or llama.cpp inference were used."
+  ]
+}

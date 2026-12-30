@@ -1,0 +1,24 @@
+=== Release build + ctest ===
+2026-12-30T18:33:41+05:30
+Test project /home/aakaa/Projects/micromaxxer-v0.1/build-codex
+    Start 1: v02-correctness
+1/2 Test #1: v02-correctness ..................   Passed    0.62 sec
+    Start 2: v03-correctness
+2/2 Test #2: v03-correctness ..................   Passed    4.91 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   5.58 sec
+
+=== ASan/UBSan v0.3 run (summary) ===
+build: cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -g"
+run: LD_PRELOAD=/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libasan.so ASAN_OPTIONS=detect_leaks=0:abort_on_error=0 UBSAN_OPTIONS=print_stacktrace=1 python3 tests/test_v03.py build-asan/libmmx-tensor.so
+test_real_unsupported_formats_not_routed_through_ggml (__main__.ReferenceRealModelTests.test_real_unsupported_formats_not_routed_through_ggml) ... 
+[THIRD-PARTY REFERENCE: ggml dequantize_row_q4_0] vs [MicroMaxxer-OWNED stream+Q4_0 kernel] __main__.ReferenceRealModelTests.test_real_unsupported_formats_not_routed_through_ggml
+ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 8.990s
+
+OK
+sanitizer_errors=0

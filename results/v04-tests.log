@@ -1,0 +1,133 @@
+=== Release build + ctest ===
+2026-12-30T19:41:08+0530
+Test project /home/aakaa/Projects/micromaxxer-v0.1/build-codex
+    Start 1: v02-correctness
+1/3 Test #1: v02-correctness ..................   Passed    0.38 sec
+    Start 2: v03-correctness
+2/3 Test #2: v03-correctness ..................   Passed    4.28 sec
+    Start 3: v04-correctness
+3/3 Test #3: v04-correctness ..................   Passed   15.96 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =  20.68 sec
+
+=== Release detailed v0.4 suite (15 tests) ===
+test_batch_cancellation_and_fault_cleanup (__main__.OwnedV04BatchMatvecTests.test_batch_cancellation_and_fault_cleanup) ... 
+[MicroMaxxer-OWNED] batch matvec cancellation, I/O and thread-start fault cleanup
+ok
+test_batch_validation_unsupported_and_budget (__main__.OwnedV04BatchMatvecTests.test_batch_validation_unsupported_and_budget) ... 
+[MicroMaxxer-OWNED] batch matvec validation, unsupported formats, budget cleanup
+ok
+test_f32_and_q4_0_batch_paths (__main__.OwnedV04BatchMatvecTests.test_f32_and_q4_0_batch_paths) ... 
+[MicroMaxxer-OWNED] F32/Q4_0 multi-position batch path
+ok
+test_q4_1_batch_all_tile_worker_buffer_configs (__main__.OwnedV04BatchMatvecTests.test_q4_1_batch_all_tile_worker_buffer_configs) ... 
+[MicroMaxxer-OWNED] native Q4_1 + multi-position batch matvec vs double ref
+ok
+test_v04_budget_9_categories_and_legacy_compat (__main__.OwnedV04BudgetTests.test_v04_budget_9_categories_and_legacy_compat) ... 
+[MicroMaxxer-OWNED] 9-category MemoryBudget ABI
+ok
+test_v04_kernel_registry_and_row_bytes (__main__.OwnedV04KernelTests.test_v04_kernel_registry_and_row_bytes) ... 
+[MicroMaxxer-OWNED] v0.4 native kernel registry (F32/Q4_0/Q4_1)
+ok
+test_block_4pos_every_intermediate_vs_oracle (__main__.ReferenceBlockTests.test_block_4pos_every_intermediate_vs_oracle) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_4pos_every_intermediate_vs_oracle
+
+[MicroMaxxer-OWNED] real GGUF block-0, P=4, nonzero state, all traces
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+ok
+test_block_budget_enforcement_and_output_untouched (__main__.ReferenceBlockTests.test_block_budget_enforcement_and_output_untouched) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_budget_enforcement_and_output_untouched
+
+[MicroMaxxer-OWNED] exact budget peak, one-byte-short rejection, untouched outputs
+ok
+test_block_cancellation_and_cleanup (__main__.ReferenceBlockTests.test_block_cancellation_and_cleanup) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_cancellation_and_cleanup
+
+[MicroMaxxer-OWNED] external cancel flag: pre-cancel and mid-run cancel
+ok
+test_block_failure_injection_cleanup_and_retry (__main__.ReferenceBlockTests.test_block_failure_injection_cleanup_and_retry) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_failure_injection_cleanup_and_retry
+
+[MicroMaxxer-OWNED] I/O fault, producer/worker thread fault cleanup, retry
+ok
+test_block_multiple_configs_deterministic (__main__.ReferenceBlockTests.test_block_multiple_configs_deterministic) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_multiple_configs_deterministic
+
+[MicroMaxxer-OWNED] tile sizes x worker counts x buffers, bitwise deterministic
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+ok
+test_block_repeated_runs_no_fd_thread_leak (__main__.ReferenceBlockTests.test_block_repeated_runs_no_fd_thread_leak) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_repeated_runs_no_fd_thread_leak
+
+[MicroMaxxer-OWNED] repeated block execution, leak check, determinism
+ok
+test_block_schema_validation_unsupported_and_missing_file (__main__.ReferenceBlockTests.test_block_schema_validation_unsupported_and_missing_file) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_schema_validation_unsupported_and_missing_file
+
+[MicroMaxxer-OWNED] block schema validation, unsupported type, bad inputs
+ok
+test_block_state_updates_incremental_chain_bitwise (__main__.ReferenceBlockTests.test_block_state_updates_incremental_chain_bitwise) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_state_updates_incremental_chain_bitwise
+
+[MicroMaxxer-OWNED] state updates: P=4 vs chained P=1 and P=2+2
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+ok
+test_block_zero_initial_state_and_partial_trace (__main__.ReferenceBlockTests.test_block_zero_initial_state_and_partial_trace) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_zero_initial_state_and_partial_trace
+
+[MicroMaxxer-OWNED] NULL initial state = zeros; partial trace pointers
+  oracle comparison: max_abs=9.537e-07 max_rel=7.081e-03 P=4 atol=2e-05 rtol=0.001
+ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 15.894s
+
+OK
+
+=== Release legacy suites ===
+--- tests/test_v02.py (v0.2, preserved) ---
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.037s
+
+OK
+--- tests/test_v03.py (v0.3, preserved) ---
+ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 4.584s
+
+OK
+
+=== ASan/UBSan Debug build (v0.2 + v0.3 + v0.4) ===
+build: cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -g"
+run env: LD_PRELOAD=/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libasan.so ASAN_OPTIONS=detect_leaks=0:abort_on_error=0 UBSAN_OPTIONS=print_stacktrace=1
+--- tests/test_v02.py (ASan/UBSan) ---
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.005s
+
+OK
+--- tests/test_v03.py (ASan/UBSan) ---
+ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 8.806s
+
+OK
+--- tests/test_v04.py (ASan/UBSan) ---
+[MicroMaxxer-OWNED] NULL initial state = zeros; partial trace pointers
+  oracle comparison: max_abs=9.537e-07 max_rel=7.081e-03 P=4 atol=2e-05 rtol=0.001
+ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 94.247s
+
+OK
+sanitizer_errors=0
