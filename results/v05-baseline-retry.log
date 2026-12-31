@@ -1,0 +1,47 @@
+Safety gate: MemAvailable=1566916 KiB; MemoryMax=768M; swap disabled
+Running as unit: mmx-v05-1798644879-260117.service
+-- The CXX compiler identification is GNU 16.2.1
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /home/aakaa/.local/bin/python3.12 (found version "3.12.16") found components: Interpreter
+-- Configuring done (215.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/aakaa/Projects/micromaxxer-v0.1/build-v05
+[  7%] Building CXX object CMakeFiles/mmx-tensor.dir/src/tensor.cpp.o
+[ 15%] Building CXX object CMakeFiles/mmx-streambench.dir/src/main.cpp.o
+[ 23%] Building CXX object CMakeFiles/mmx-tensor.dir/src/budget.cpp.o
+[ 30%] Linking CXX executable mmx-streambench
+[ 30%] Built target mmx-streambench
+[ 38%] Building CXX object CMakeFiles/mmx-tensor.dir/src/kernels.cpp.o
+[ 46%] Building CXX object CMakeFiles/mmx-oracle-v04.dir/tests/oracle_v04.cpp.o
+[ 53%] Linking CXX shared library libmmx-oracle-v04.so
+[ 53%] Built target mmx-oracle-v04
+[ 61%] Building CXX object CMakeFiles/mmx-tensor.dir/src/stream.cpp.o
+[ 69%] Building CXX object CMakeFiles/mmx-tensor.dir/src/matvec.cpp.o
+[ 76%] Building CXX object CMakeFiles/mmx-tensor.dir/src/block.cpp.o
+[ 84%] Building CXX object CMakeFiles/mmx-tensor.dir/src/c_api_v03.cpp.o
+[ 92%] Building CXX object CMakeFiles/mmx-tensor.dir/src/c_api_v04.cpp.o
+[100%] Linking CXX shared library libmmx-tensor.so
+[100%] Built target mmx-tensor
+Test project /home/aakaa/Projects/micromaxxer-v0.1/build-v05
+    Start 1: v02-correctness
+1/3 Test #1: v02-correctness ..................   Passed   14.60 sec
+    Start 2: v03-correctness
+2/3 Test #2: v03-correctness ..................   Passed   20.40 sec
+    Start 3: v04-correctness
+3/3 Test #3: v04-correctness ..................   Passed   44.27 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =  79.82 sec
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 7min 40.107s
+             CPU time consumed: 47.797s
+                   Memory peak: 453.5M (swap: 0B)

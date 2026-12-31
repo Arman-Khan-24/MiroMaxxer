@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-label="Observed native greedy generation output on the 4 GB test laptop">
+  <defs>
+    <linearGradient id="term" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b1220"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="400" rx="16" fill="url(#term)" stroke="#1e3a5f" stroke-width="2"/>
+  <rect x="1" y="1" width="958" height="40" rx="15" fill="#131f36"/>
+  <rect x="1" y="28" width="958" height="13" fill="#131f36"/>
+  <circle cx="24" cy="21" r="6" fill="#f87171"/>
+  <circle cx="44" cy="21" r="6" fill="#fbbf24"/>
+  <circle cx="64" cy="21" r="6" fill="#34d399"/>
+  <text x="90" y="26" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">MicroMaxxer — native greedy generation (observed output, abbreviated)</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">
+    <text x="28" y="76" fill="#64748b">$ <!-- test host --> Qwen3.5 2B Q4_0 · 2 CPU workers · 4 GB RAM · no GPU</text>
+    <text x="28" y="112" fill="#7dd3fc">prompt</text>
+    <text x="126" y="112" fill="#e2e8f0">"The capital of France is"</text>
+    <text x="558" y="112" fill="#64748b">5 tokens</text>
+
+    <text x="28" y="148" fill="#7dd3fc">prefill</text>
+    <text x="126" y="148" fill="#e2e8f0">evaluated 5 positions in one weight pass</text>
+
+    <text x="28" y="184" fill="#7dd3fc">greedy</text>
+    <text x="126" y="184" fill="#e2e8f0">[11751, 13]</text>
+    <text x="298" y="184" fill="#34d399">→  " Paris."</text>
+
+    <text x="28" y="220" fill="#7dd3fc">stop</text>
+    <text x="126" y="220" fill="#e2e8f0">reason = MAX_NEW_TOKENS  ·  generated = 2  ·  context = 7</text>
+
+    <text x="28" y="256" fill="#7dd3fc">verify</text>
+    <text x="126" y="256" fill="#e2e8f0">workspace logits match legacy session path (all 248,320 logits)</text>
+
+    <text x="28" y="300" fill="#64748b">v0.6 full-graph single-pass measurements on the same laptop</text>
+    <text x="28" y="330" fill="#cbd5e1">managed budget peak <tspan fill="#34d399">50.5 MB</tspan>   process RSS <tspan fill="#34d399">~70.6 MiB</tspan>   weights streamed/pass <tspan fill="#34d399">1.19 GB</tspan></text>
+    <text x="28" y="362" fill="#64748b">Seconds-scale streaming on an HDD laptop — correctness and memory first, speed later.</text>
+  </g>
+</svg>

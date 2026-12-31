@@ -1,143 +1,477 @@
-# MicroMaxxer v0.1 — streaming engine prototype
+<div align="center">
+<a name="readme-top"></a>
 
-This is the first implementation slice: a bounded-memory, disk-to-compute pipeline.
-It tests the core engineering idea before introducing GGUF parsing or a real model.
+![MicroMaxxer — Native, bounded-memory LLM inference on a 4 GB laptop.](docs/assets/banner.svg)
 
-## What it does
+<img src="docs/assets/logo.svg" alt="MicroMaxxer logo" width="80">
 
-- Reads a regular file sequentially with `pread()` on a dedicated I/O thread.
-- Uses a bounded staging ring with one buffer per compute worker plus one I/O-prefetch buffer.
-- Runs a configurable number of CPU worker threads.
-- Performs a deterministic synthetic signed-8-bit dot-product workload on each block.
-- Reports end-to-end throughput, bytes read/processed, elapsed time and a checksum.
+# MicroMaxxer
 
-**This is not an LLM and its throughput is not tokens/second.** It is a controlled test of the I/O/compute overlap and bounded-buffer scheduler.
+**Run a 1.2 GB language model natively on a 4 GB laptop.**
 
-## Build on Arch Linux
+A bounded-memory, disk-backed inference runtime for quantized GGUF models.<br/>
+Native Qwen3.5 forward pass, tokenizer, sampler, and autoregressive generation — no llama.cpp, no ggml, no GPU.
 
-```bash
-sudo pacman -S --needed base-devel cmake
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j2
+[**Final goal**](#final-goal) · [**Features**](#features) · [**The runtime**](#the-runtime) · [**Benchmarks**](#benchmarks) · [**Get started**](#setup) · [**Architecture**](#architecture) · [**Report an issue**][issues-link]
+
+[![C++20][cpp-badge]](CMakeLists.txt)
+[![CMake][cmake-badge]](CMakeLists.txt)
+[![AVX2 + scalar fallback][avx2-badge]](src/kernels_avx2.cpp)
+[![GGUF v3][gguf-badge]](python/mmx_gguf.py)
+[![Qwen3.5 2B Q4_0][qwen-badge]](results/v06-model-inventory.md)
+
+</div>
+
+<br/>
+
+<div align="center">
+
+![Observed native greedy generation output on the 4 GB test laptop](docs/assets/terminal.svg)
+
+<sub>Actual runtime behavior observed on the local test host, abbreviated. Timings are seconds-scale on a 2-core HDD laptop; see <a href="#benchmarks">Benchmarks</a> and <a href="#current-boundaries">Current boundaries</a>.</sub>
+
+</div>
+
+<details>
+<summary><strong>Explore the README</strong></summary>
+
+- [Why MicroMaxxer](#why-micromaxxer)
+- [Final goal](#final-goal)
+- [Features](#features)
+- [The runtime](#the-runtime)
+- [Engineering highlights](#engineering-highlights)
+- [Benchmarks](#benchmarks)
+- [Architecture](#architecture)
+- [Technology stack](#technology-stack)
+- [Setup](#setup)
+- [Development and verification](#development-and-verification)
+- [Documentation](#documentation)
+- [Current boundaries](#current-boundaries)
+- [FAQ](#faq)
+- [Author](#author)
+
+</details>
+
+## Why MicroMaxxer
+
+A modern 2B-parameter model quantized to Q4_0 is still about 1.2 GB on disk. On a 4 GB RAM laptop with an HDD and no GPU, loading the model or dequantizing whole matrices into RAM pushes the operating system toward memory pressure and swap. MicroMaxxer takes the opposite path: it treats model weights as a read-only file-backed stream, reads bounded tiles through `pread()`, and keeps only a small, accounted working set in memory while computation runs natively on the CPU.
+
+The project is built around three commitments:
+
+- **Measured memory, not hope.** Every internal buffer is reserved through a nine-category `MemoryBudget`; the streaming path is bounded and the per-token generation hot path performs no heap allocation.
+- **Independent verification.** Every layer, state update, logit, and generation path is checked against test-only double-precision oracles written from the GGUF bytes. No llama.cpp or ggml code is linked, called, or used as an oracle.
+- **Honest performance.** This is correctness and memory discipline first on hardware that has neither spare RAM nor a GPU. On the recorded test laptop one full weight pass is tens of seconds, not milliseconds.
+
+The repository contains the complete native 24-block full-model forward engine (v0.6) plus the native tokenizer, sampler, and autoregressive generation runtime (v0.7).
+
+## Final goal
+
+**Make MicroMaxxer a complete, self-contained, bounded-memory native inference runtime for quantized GGUF language models on ordinary low-memory computers — no GPU, no llama.cpp/ggml, no swap-as-memory, and no unbounded allocation.**
+
+Concretely, the end state is:
+
+- **Native end to end:** GGUF validation → tokenizer → full transformer forward pass → sampling → generation, with real tokens/s measured on the 4 GB target laptop (Intel i5-5200U, 2 cores / 4 threads, AVX2, HDD).
+- **Hard memory discipline:** every buffer reserved in an explicit `MemoryBudget`, small managed peaks alongside a preserved OS memory reserve, page-cache-aware IO, and an allocation-free per-token hot path.
+- **Verified numerics:** layers, recurrent/KV state continuity, all 248,320 logits, and generation behavior checked against independent double-precision oracles on AVX2 and forced-scalar builds, without weakening tolerances.
+- **Storage-aware execution:** measured tile sizes, worker/buffer counts, readahead/cache behavior, and IO wait, so disk streaming is engineered rather than accidental.
+- **A stable narrow C ABI:** native kernels remain usable on their own and form a replaceable boundary for the Blood control plane once it matures.
+- **Then scale out:** sparse/MoE support and later original-architecture research on top of a verified, measured base (see [ROADMAP.md](ROADMAP.md)).
+
+## Features
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Full 24-block native forward pass</strong><br/>
+      Loads and validates the real Qwen3.5 2B Q4_0 GGUF, runs 18 recurrent and 6 attention blocks with persistent per-layer state, final RMSNorm, and the tied Q6_K LM head — all 248,320 logits.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Bounded memory by construction</strong><br/>
+      Weights stay file-backed and read-only. Nine budget categories account for staging, cache, activations, recurrent state, KV cache, hidden IO and metadata; v0.6 peaked at 50.5 MB managed memory and ~70.6 MiB process RSS.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Native tokenizer, no Python required</strong><br/>
+      GPT-2 byte-level BPE with the GGUF's <code>qwen35</code> pre-tokenizer, read directly from <code>tokenizer.ggml.*</code>: 248,320 tokens, 247,587 merges, 33 special tokens, UTF-8 safe decoding, and a C ABI.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Native autoregressive generation</strong><br/>
+      Prompt encoding and prefill reuse a preallocated workspace; sampling supports greedy, temperature, top-K, top-P and repetition penalty with a seeded SplitMix64 stream, EOS/stop/max/context/cancel stops, and in-place logits views with no per-token heap allocation.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Verified against independent oracles</strong><br/>
+      Test-only double-precision C++ oracles for Q6_K decode, recurrent and attention blocks, embedding, final norm, and LM head. Failure and cancellation are transactional and leave state and caller buffers untouched.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Measured streaming telemetry</strong><br/>
+      Logical weight bytes, per-block wall time, tile counts, I/O wait, compute time, cache residency, RSS, cgroup memory, and injectable IO/thread faults under a cgroup with swap disabled.
+    </td>
+  </tr>
+</table>
+
+## The runtime
+
+### 01 · Validate the model, then plan every tensor
+
+The model opens read-only and fails closed on wrong architecture, constants, tensor names, counts, types, dimensions, offsets or storage gaps. The real file validates to 320 tensors and 1,193,884,928 bytes of storage, with 24 blocks, 18 recurrent layers, 6 attention layers, and a tied Q6_K `token_embd.weight` reused as the LM head (no `output.weight`).
+
+### 02 · Stream bounded tiles through a small scheduler
+
+Large matrices are never materialized. `TileStream` prefetches bounded tiles on a dedicated I/O thread into staging buffers and compute workers consume them in deterministic order. Small F32 tensors are cached under a counted budget; large weights are read sequentially with `pread()` and released.
+
+### 03 · Run a transactional, persistent session
+
+`mmx_session_v06_eval` processes tokens in chunks of up to 16 positions using a shadow recurrent state and append-only KV staging. Only after all 24 blocks, the final norm, the tied head, and a final cancel check succeed does it atomically commit the new state, context length, and logits. Failure or cancellation leaves prior state untouched. v0.7 layers a reusable eval workspace over the same contract so generation can view the logits in place.
+
+### 04 · Tokenize, sample, and generate natively
+
+The v0.7 tokenizer parses the actual GGUF metadata, validates the `gpt2`/`qwen35` tokenizer, and implements the byte→Unicode alphabet, pre-tokenizer rules, greedy min-rank BPE merges, and special-token handling. The generator resets the session, prefills the prompt, samples one token at a time, commits each emitted token through the session, and decodes valid UTF-8 once generation stops. A real greedy run with `The capital of France is` produced ` Paris.` (token IDs `[11751, 13]`).
+
+<div align="right">
+
+[Back to top](#readme-top)
+
+</div>
+
+## Engineering highlights
+
+| Challenge | Implementation | Explore the source |
+| :--- | :--- | :--- |
+| Never exceed the memory envelope | Nine-category `MemoryBudget` with rejection accounting; bounded staging ring; model pages remain file-backed. | [Budget](src/budget.cpp) · [Stream](src/stream.cpp) · [Engine header](include/mmx_engine.hpp) |
+| Prove the full graph numerically | Independent double-precision oracles for Q6_K decode, embedding, recurrent/attention blocks, final norm, and tied LM head, composed into a full-graph reference. | [Full-graph oracle](tests/v06_common.py) · [Session tests](tests/test_session_v06.py) · [v0.6 report](results/v06-stage2-report.md) |
+| Keep the graph correct at every layer | Generic executors for 18 recurrent blocks (14 tensors) and 6 attention blocks (11 tensors), per-layer recurrent state and K/V caches, chunked prefill with absolute RoPE positions and causal masks. | [Model](src/model_v06.cpp) · [Session](src/session_v06.cpp) · [Recurrent layer](src/layer_recurrent_v06.cpp) · [Attention layer](src/layer_attention_v06.cpp) |
+| Stay native on CPU | AVX2 kernels for quantized matvec/Q6_K operations with a forced-scalar fallback; no llama.cpp or ggml linkage. | [AVX2 kernels](src/kernels_avx2.cpp) · [Q6_K](src/kernels_q6k_v06.cpp) · [Q6_K tensor](src/q6k_tensor_v06.cpp) |
+| Make the tokenizer faithful | GGUF metadata parser, GPT-2 byte→Unicode alphabet, `qwen35` pre-tokenization, minimum-rank BPE, 33 special tokens, incremental UTF-8 decode. | [Tokenizer](src/tokenizer_v07.cpp) · [C ABI](include/mmx_tokenizer_v07.h) · [Reference](tests/ref_tokenizer_v07.py) · [Tests](tests/test_tokenizer_v07.py) |
+| Generate without hot-path allocations | Preallocated eval workspace (shadow state, hidden ping-pong, logits) and sampler arrays; workspace logits are sampled in place. | [Generator](src/generate_v07.cpp) · [Generation ABI](include/mmx_generate_v07.h) · [Eval workspace](include/mmx_eval_v07.h) · [Tests](tests/test_generate_v07.py) |
+| Measure the real bottleneck | Single controlled full-graph benchmark that records per-block time, logical bytes, tile counts, cache residency, RSS, cgroup memory, and I/O vs compute time. | [Benchmark script](scripts/run_v06_fullgraph_bench.py) · [Results JSON](results/v06-fullgraph-benchmarks.json) |
+
+These are implementation details readers can inspect in the repository. The performance numbers below are measured on one specific 4 GB laptop; they are not a claim about other hardware.
+
+## Benchmarks
+
+All recorded measurements below were taken on the local test host: **Intel Core i5-5200U (2 cores / 4 threads, AVX2/FMA/F16C/BMI), 4 GB DDR3, HDD, Arch Linux x86_64, no GPU**, with the model file read-only and never modified. Heavy work ran serialized through `scripts/v06-safe-run.sh` under a cgroup with `MemorySwapMax=0` and `Nice=10`.
+
+### Full-graph forward pass — v0.6 baseline (recorded)
+
+Configuration: 2 tokens `[9707, 11]`, `capacity=128`, `workers=2`, `buffers=2`, default tile size, `prefill_chunk=16`, one full-model eval call. Cache regime: single run without dropping page cache (model file 21.4% resident before, 54.6% after; no cache drop).
+
+| Stage | Wall | Logical bytes | Tiles |
+|---|---:|---:|---:|
+| Embedding (2 rows) | 13.9 ms | 3,360 | 2 |
+| Recurrent blocks (18) | 9,441.2 ms | 599,641,344 | 900 |
+| Attention blocks (6) | 4,174.1 ms | 177,057,792 | 252 |
+| Final RMSNorm | 5.2 ms | 8,192 | 1 |
+| Tied LM head (Q6_K) | 9,331.5 ms | 417,177,600 | 398 |
+| **Sum of components** | **22,965.9 ms** | **1,193,888,288** | |
+| **Eval wall** | **23,007.1 ms** | measured host wall 23,009.0 ms | |
+
+Eval `io_ns` was 36,428.6 ms and `io_wait_ns` 34,912.4 ms (summed across 2 workers); compute `compute_ns` was 3,982.0 ms. Logical bytes equal 1,193,884,928 B of tensor storage plus one extra embedding row (1,680 B × 2 tokens), because the tied `token_embd.weight` is streamed again by the head rather than cached or expanded to F32. `capacity` does not change weight bytes; KV bytes are state, not weight reads.
+
+### Memory — v0.6 recorded run
+
+| Metric | Value |
+|---|---:|
+| `MemoryBudget` limit / peak | 268,435,456 B / **50,528,278 B** (48.2 MiB) |
+| Budget peak — recurrent state (persistent + shadow) | 41,525,248 B |
+| Budget peak — attention KV (capacity 128) | 3,153,920 B |
+| Budget peak — staging (2 workers × 2 buffers) | 4,194,304 B |
+| Budget peak — activations | 1,435,904 B |
+| Budget peak — hidden IO | 1,026,048 B |
+| Budget peak — cache / metadata / kernel workspace | 115,328 / 77,974 / 1,024 B |
+| Process RSS peak (`VmHWM`) | **72,264 KiB** (~70.6 MiB) |
+| Cgroup memory peak under 768 MiB cap | 805,306,368 B (capped at 768 MiB) |
+| Swap | disabled (`MemorySwapMax=0`), 0 B used |
+| Budget after session destroy / model close | 65,536 B / 0 B |
+
+**Cgroup caveat:** page cache faulted from the model file is charged to the cgroup. The recorded run reached its 768 MiB `MemoryMax`, so the kernel reclaimed page cache while streaming; there was no OOM kill and the eval returned `rc=0`. The engine's own managed peak (50.5 MB) and process RSS (~70.6 MiB) are independent of that cgroup accounting. An earlier warmer run under the same harness used 262.8 MiB cgroup peak.
+
+### Native generation — v0.7 observed run
+
+| Metric | Observed |
+|---|---:|
+| Prompt | `The capital of France is` → 5 tokens `[760, 6511, 314, 9338, 369]` |
+| Greedy output | `[11751, 13]` → **` Paris.`** |
+| Stop reason | `MAX_NEW_TOKENS` (max 2) |
+| Tokens evaluated | 7 (5 prompt + 2 generated, each token committed) |
+| Prefill time | 19.12 s |
+| Per-token eval loop | 34.85 s |
+| Total wall | 53.97 s |
+| Managed budget peak during probe | 48,472,470 B (budget limit 160 MiB) |
+
+This is a single observed run from the native generator with workspace logits parity against the legacy session path (all 248,320 logits within 1e-5). It is **not** a formal throughput benchmark: at ~54 s for 5 prompt + 2 generated tokens, this is seconds per token on the 4 GB HDD laptop. The expanded v0.7 benchmark matrix is in progress.
+
+### Verification results
+
+| Suite | Result | Time |
+|---|---|---:|
+| Release CTest (v0.2–v0.6, 12 entries, 114 Python cases) | 12/12 passed | 391.75 s |
+| Forced scalar (`MMX_FORCE_SCALAR=1`, v0.6 suites) | 5/5 passed | 301.71 s |
+| Debug ASan+UBSan group A (v0.2–v0.6 entries 1–8) | 8/8 passed, no sanitizer errors | 421.12 s |
+| Debug ASan+UBSan group B (entries 9–12) | 4/4 passed, no sanitizer errors | 1,307.18 s |
+| v0.7 tokenizer tests | 9/9 passed | 9.46 s |
+| v0.7 generator tests (sampler, validation, mock, real greedy) | 5/5 passed | — |
+
+Full-model logits against the independent double oracle: **worst absolute difference 4.53e-06** across all 248,320 logits at index 89,936 (reference −2.041124, production −2.041120; relative 2.22e-06), tolerance `1e-2 / 5e-3`. Production prefill-vs-chunked and reset equivalence uses `1e-4 / 1e-4`; forced-scalar parity `1e-6 / 1e-5`; block-level vs oracle `3e-5 / 1e-3`. Logs and artifacts: [v0.6 test log](results/v06-fullgraph-tests.log), [v0.6 Stage 2 report](results/v06-stage2-report.md).
+
+## Architecture
+
+```mermaid
+flowchart TD
+    GGUF[(Read-only GGUF model)] --> MODEL[Model validation and 24-block plan]
+    MODEL --> TOK[Native GPT-2/Qwen35 tokenizer]
+    MODEL --> SESS[Session state: 18 recurrent states + 6 KV caches]
+    TOK --> GEN[Generator: prompt, sampling, stop rules]
+    GEN --> SESS
+    SESS --> WS[Eval workspace: shadow state, hidden, logits]
+    GEN --> WS
+    WS --> LAYERS[24 block executors + final norm + tied Q6_K head]
+    LAYERS --> SAMP[Sampler: greedy, temp, top-K, top-P, repetition]
+    SAMP --> GEN
+    BUDGET[MemoryBudget: 9 categories] -.-> SESS
+    BUDGET -.-> WS
+    BUDGET -.-> STREAM[TileStream: pread, staging ring, 2 workers]
+    LAYERS --> STREAM
+    STREAM --> GGUF
+    GEN --> ABI[libmmx-tensor.so C ABI]
+    ABI -. future .-> BLOOD[Blood control plane]
 ```
 
-## Make a test file
+Model validation happens once at open and produces a descriptor plan with exact tensor storage. The session owns persistent recurrent state and attention KV cache, reserved through `MemoryBudget`. Evaluation reserves a shadow recurrent state, stages KV appends, streams layer weights through `TileStream`, and commits atomically. The v0.7 workspace preallocates the shadow state, hidden ping-pong buffers, logits and sampler arrays once; generation reuses them without per-token heap allocation, and the sampler reads the logits view in place. The public C ABI in `libmmx-tensor.so` is the boundary intended for future external control planes; the engine itself does not depend on Blood.
 
-The script creates a new file and refuses to overwrite an existing one:
+<details>
+<summary><strong>Repository structure</strong></summary>
 
-```bash
-./scripts/make-test-file.sh "$HOME/.cache/micromaxxer-test-512m.bin" 512
+```text
+micromaxxer-v0.1/
+├── include/                      # Public C ABIs and shared C++ math/IO headers
+│   ├── mmx_tensor.h               # v0.2/v0.3 tensor + stream C ABI
+│   ├── mmx_model_v06.h            # Model open/info/close and plans
+│   ├── mmx_session_v06.h          # Persistent session eval/reset/profile
+│   ├── mmx_eval_v07.h             # Allocation-free eval workspace
+│   ├── mmx_tokenizer_v07.h        # Tokenizer C ABI
+│   ├── mmx_generate_v07.h         # Sampler + generator C ABI
+│   └── mmx_unicode_v07.hpp        # Generated Unicode category/whitespace table
+├── src/                          # Native C++20 engine
+│   ├── stream.cpp, budget.cpp     # TileStream and MemoryBudget
+│   ├── kernels*.cpp, matvec.cpp   # Scalar + AVX2 quantized kernels
+│   ├── model_v06.cpp              # GGUF validation and block plan
+│   ├── layer_recurrent_v06.cpp    # 18 recurrent block executor
+│   ├── layer_attention_v06.cpp    # 6 attention block executor
+│   ├── session_v06.cpp            # Transactional session + v0.7 workspace
+│   ├── tokenizer_v07.cpp          # Native BPE tokenizer
+│   └── generate_v07.cpp           # Sampler + autoregressive generator
+├── tests/                        # Python test suites + independent C++ oracles
+│   ├── oracle_*.cpp               # Test-only double-precision references
+│   ├── v06_common.py              # ctypes harness, budget helpers, full oracle path
+│   ├── ref_tokenizer_v07.py       # Independent tokenizer reference
+│   └── test_*.py                  # v0.2–v0.7 suites
+├── scripts/                      # Benchmarks, safe runner, Unicode table generator
+├── results/                      # Recorded logs, benchmark JSON, architecture reports
+├── docs/                         # Research notes and README assets
+├── python/                       # Optional Python GGUF inspection/harness helpers
+├── CMakeLists.txt                # Builds libmmx-tensor.so, oracles and CTest entries
+├── DEVELOPMENT.md                # Version-by-version implementation record
+└── ROADMAP.md                    # Milestones from streaming proof to Blood/scale-out
 ```
 
-This writes 512 MiB to your HDD. Make sure you have enough free disk space.
+</details>
 
-## Run on the current 4GB laptop
+## Technology stack
 
-Start with a 4 MiB block, two workers, one compute pass:
+| Layer | Technologies |
+| :--- | :--- |
+| Language / build | C++20, CMake 3.20+, GCC with target attributes for AVX2 |
+| Runtime | Native shared library (`libmmx-tensor.so`) with a C ABI; pthreads for the two compute workers and I/O thread |
+| Model format | GGUF v3 metadata and tensor descriptors, read-only file I/O via `pread()` |
+| Quantization | Q6_K decode/tensor operations, Q4_0/Q4_1/F32 row kernels, scalar fallback |
+| Model | Local Qwen3.5 2B Q4_0 GGUF (`qwen35` architecture, tied Q6_K LM head, 24 blocks) |
+| Tokenizer | Native GPT-2 byte-level BPE with `qwen35` pre-tokenizer and generated Unicode tables |
+| Generation | Workspace eval, in-place logits view, preallocated sampler, SplitMix64 RNG |
+| Memory | `MemoryBudget` (nine categories), bounded staging ring, cgroup/swap-disabled safety runner |
+| Verification | Python `unittest` + `ctypes`, independent double-precision C++ oracles, ASan/UBSan builds |
 
-```bash
-./build/mmx-streambench "$HOME/.cache/micromaxxer-test-512m.bin" 4 2 1
-```
+## Setup
 
-Then compare worker counts without changing block size or compute passes:
+Build and run on Linux x86_64. The commands below assume Arch Linux (the test host) and a read-only local copy of the model GGUF; the model itself is not included in this repository.
 
-```bash
-./build/mmx-streambench "$HOME/.cache/micromaxxer-test-512m.bin" 4 1 1
-./build/mmx-streambench "$HOME/.cache/micromaxxer-test-512m.bin" 4 2 1
-```
-
-Try more compute work to see when CPU execution becomes the bottleneck:
-
-```bash
-./build/mmx-streambench "$HOME/.cache/micromaxxer-test-512m.bin" 4 2 4
-```
-
-On this machine, keep the buffers small initially. With two workers, three 4 MiB buffers consume 12 MiB of payload memory, excluding executable/runtime overhead. Do not start with 64 or 128 MiB blocks while desktop applications are open.
-
-## What this prototype does not do yet
-
-- No GGUF parser or tensor-aware scheduling.
-- No real quantization decoder or matrix multiplication kernel.
-- No model routing, MoE expert cache, KV cache or tokenizer.
-- No GPU backend.
-- No Blood control plane yet.
-
-## Architecture decision
-
-Keep the hot data path in a small native core first. Blood is intended to become the runtime/control plane (hardware governor, scheduler, memory policy, telemetry and APIs), with a narrow native FFI boundary to the measured kernels. Blood is early pre-alpha, so keep that boundary replaceable and don't make the core dependent on unstable language APIs before the streaming prototype is measured.
-
-Official references:
-- Blood: https://github.com/anomalyco/blood
-- Blood FFI guide: https://github.com/anomalyco/blood/blob/dev/docs/guide/ffi.md
-- GGUF format reference: https://github.com/ggml-org/ggml/blob/master/docs/gguf.md
-
-## Reproducible input
-The helper requires Python 3.9+ and writes deterministic pseudorandom bytes in 1 MiB chunks (default seed 20261230; optional third argument). It uses exclusive creation, refuses existing paths, writes exactly the requested integer MiB size, and fsyncs before returning. It verifies size, over 99% nonzero bytes, both signed-byte polarities, and prints SHA256. This is synthetic input, not model weights.
-
-Fresh audited build: `cmake -S . -B build-codex -DCMAKE_BUILD_TYPE=Release`, then `cmake --build build-codex -j2`. See results/benchmark-report.md for measurements and limitations.
-
-## v0.2 experimental components
-See DEVELOPMENT.md and results/v0.2-report.md. `build-codex/mmx-gguf-inspect MODEL.gguf` performs bounded metadata inspection. `libmmx-tensor.so` provides read-only bounded tensor reads, F32/Q4_0 scalar operations and a C ABI. `python/tensor_reader.py` provides an optional adapter to existing ggml decoders. These additions do not implement a full transformer or replace the original streaming scheduler. The earlier “does not do yet” list describes v0.1; GGUF descriptors and limited tensor operations now exist, but full inference remains external.
-
-## v0.3 unified adaptive tensor streaming
-`libmmx-tensor.so` now also provides bounded tensor tile streaming with async `pread` prefetch, double buffering, leases/backpressure, cancellation, explicit `MemoryBudget` accounting and native incremental F32/Q4_0 streamed matvec over a selected row/byte range. Unsupported tensor formats fail closed and are never routed to ggml. No full inference, GPU backend or Blood dependency is implemented; the v0.1 `mmx-streambench` and v0.2 reader/decode APIs remain intact.
-
-Build and test:
+### 1. Install build dependencies
 
 ```bash
-cmake -S . -B build-codex -DCMAKE_BUILD_TYPE=Release
-cmake --build build-codex -j2
-ctest --test-dir build-codex --output-on-failure
+sudo pacman -S --needed base-devel cmake python
 ```
 
-Interfaces: `include/mmx_tensor.h` (preserved v0.2 C ABI plus v0.3 C ABI) and `include/mmx_engine.hpp` (C++ interfaces). Tests: `tests/test_v02.py`, `tests/test_v03.py`. Benchmark (real 2B Q4_0 tensor; no llama.cpp inference): `python3 scripts/run_v03_bench.py`. See `results/v03-design.md`, `results/v03-report.md`, `results/v03-benchmarks.json`, `results/v03-memory-report.json` and `results/v03-tests.log`.
-
-## v0.4 first native Qwen3.5 model block
-
-`libmmx-tensor.so` now executes one complete real Qwen3.5 2B block — block 0,
-a linear-attention gated delta net followed by a SwiGLU FFN — through
-MicroMaxxer-owned GGUF descriptor handling, `TileStream`, `MemoryBudget`,
-native F32/Q4_0/Q4_1 kernels and a C++ block runtime. It reads the 14 real
-`blk.0.*` tensors (33,968,768 bytes total) from the existing local GGUF, runs
-`P = 4` deterministic positions with explicit nonzero initial conv and
-recurrent state, and returns `block_out` activations plus both final states.
-Optional trace buffers expose every intermediate for validation.
-
-This is **one block**, not token generation or full-model inference; its timing
-is never a tokens/s claim. Block 3 would be the first full-attention block and
-is outside v0.4. Unsupported tensor formats fail closed with
-`MMX_E_UNSUPPORTED`; llama.cpp/ggml are architecture references only and are
-never called by the engine or benchmark. The v0.1 `mmx-streambench`, v0.2
-reader/decode APIs and v0.3 stream/API remain intact.
-
-What was added:
-
-- Native Q4_1 (`q*d + m`) decode/row kernel and a multi-position streamed
-  matvec batch (`mmx_stream_matvec_batch`) for F32/Q4_0/Q4_1 with 1–2 workers
-  and 1–2 staging buffers.
-- Native RMSNorm, causal depthwise conv + state update, per-head L2 norm,
-  gated delta net recurrence, gated RMSNorm, SwiGLU and residual operators.
-- v0.4 C ABI (`mmx_qwen35_block_run`, block descriptors/params/inputs/outputs/
-  trace/stats) and C++ interfaces; legacy v0.2/v0.3 signatures unchanged.
-- 9-category `MemoryBudget` (the five v0.3 categories plus activations,
-  recurrent/conv state, attention/KV and hidden I/O), with caller-owned vs
-  runtime-owned bytes reported separately and all-or-nothing output/state commit.
-- Independent double-precision test oracle (`tests/oracle_v04.cpp`), 15 v0.4
-  tests (`tests/test_v04.py`), benchmark/memory harness
-  (`scripts/run_v04_bench.py`) and architecture/report artifacts.
-
-Build and test:
+### 2. Build the native library and test binaries
 
 ```bash
-cmake -S . -B build-codex -DCMAKE_BUILD_TYPE=Release
-cmake --build build-codex -j2
-ctest --test-dir build-codex --output-on-failure
-# Benchmark one real block-0 execution across tiles/workers/buffers/cache modes:
-python3 scripts/run_v04_bench.py
+git clone https://github.com/Arman-Khan-24/MiroMaxxer.git
+cd MiroMaxxer
+
+cmake -S . -B build-v06 -DCMAKE_BUILD_TYPE=Release
+cmake --build build-v06 -j2
 ```
 
-See `results/v04-architecture.md` for the verified graph, layouts, state
-formulas and tensor inventory; `results/v04-report.md` for validation, measured
-tolerances, benchmarks, memory/process telemetry and caveats; and
-`results/v04-benchmarks.json`, `results/v04-memory-report.json`,
-`results/v04-tests.log` for raw evidence.
+This builds `build-v06/libmmx-tensor.so`, the test-only oracle libraries, and the original `mmx-streambench` binary. The library has no dependency on llama.cpp, ggml, or a GPU runtime.
+
+### 3. Point the tests at your model file
+
+The validation suite expects a read-only Qwen3.5 2B Q4_0 GGUF with this repository's verified layout. By default it looks at the local path recorded in `tests/v06_common.py`; override it without editing source:
+
+```bash
+export MMX_MODEL_PATH=/path/to/your/Huihui-Qwen3.5-2B-abliterated.i1-Q4_0.gguf
+```
+
+The model is never written to or modified.
+
+### 4. Run the test suite
+
+```bash
+ctest --test-dir build-v06 --output-on-failure
+```
+
+The heavy full-model tests take several minutes and expect the model path above. On a memory-constrained host, serialize heavy work through the provided safety runner, which refuses to start unless at least 1 GiB is available and runs under a cgroup with swap disabled:
+
+```bash
+MMX_TEST_MEMORY_MAX=768M ./scripts/v06-safe-run.sh \
+  ctest --test-dir build-v06 -R v06-session-correctness --output-on-failure
+```
+
+Focused v0.7 suites:
+
+```bash
+python3 tests/test_tokenizer_v07.py build-v06/libmmx-tensor.so
+python3 tests/test_generate_v07.py build-v06/libmmx-tensor.so
+```
+
+<details>
+<summary><strong>Optional: Debug ASan + UBSan build</strong></summary>
+
+```bash
+cmake -S . -B build-v06-asan -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -g"
+cmake --build build-v06-asan -j2
+```
+
+Run individual CTests with the sanitizer preload as recorded in [DEVELOPMENT.md](DEVELOPMENT.md) and [results/v06-fullgraph-tests.log](results/v06-fullgraph-tests.log).
+
+</details>
+
+## Development and verification
+
+MicroMaxxer is developed in measured stages. Every stage preserves earlier executables, libraries, APIs, tests, and results; validation never weakens tolerances to make a run pass.
+
+```bash
+# Release build + full suite
+cmake --build build-v06 -j2
+ctest --test-dir build-v06 --output-on-failure
+
+# Forced scalar fallback (runtime switch; no rebuild required)
+MMX_FORCE_SCALAR=1 ctest --test-dir build-v06 -R "v06-(q6k|model|recurrent-full|attention-full|session)-correctness" --output-on-failure
+
+# Full-graph benchmark (records JSON)
+python3 scripts/run_v06_fullgraph_bench.py
+```
+
+The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/tensor/block foundations, v0.5 AVX2 kernels plus attention/pipeline, v0.6 Stage 1 Q6_K operations and Stage 2 full 24-block forward execution, and v0.7 native tokenizer + sampler + autoregressive generation with the allocation-free eval workspace. The expanded v0.7 full-graph verification matrix (1/2/4/8/16 tokens, continuation, chunking, failure/cancel rollback across stages, AVX2 vs forced scalar) and the expanded v0.7 memory/cache benchmark matrix are still in progress; the v0.6 results above are the recorded baseline.
+
+<details>
+<summary><strong>Validation boundaries</strong></summary>
+
+- Oracles are test-only double-precision C++ code reading the GGUF bytes directly. They are independent of the engine but live in the same repository; they are not an external reference runtime.
+- The recorded v0.6 benchmark is a single controlled full-model eval call, not a statistical benchmark across many cache states.
+- The native generation run is a single observed run on the test laptop; it is not yet a formal latency/throughput benchmark.
+- ASan+UBSan runs set `detect_leaks=0`; leak checks are covered by budget-accounting assertions and separate functional checks.
+
+</details>
+
+## Documentation
+
+| Resource | What's inside |
+| :--- | :--- |
+| [Development record](DEVELOPMENT.md) | Version-by-version implementation notes, APIs, contracts, and limitations for v0.4–v0.5 |
+| [Roadmap](ROADMAP.md) | Milestones from streaming proof through native inference, sparse/MoE, and Blood |
+| [v0.6 Stage 2 report](results/v06-stage2-report.md) | Full-model engine architecture, validation matrix, measured benchmark, memory breakdown |
+| [v0.6 benchmark JSON](results/v06-fullgraph-benchmarks.json) | Full single-run telemetry artifact (per-stage and per-block timings, budget, RSS, cache) |
+| [v0.6 test log](results/v06-fullgraph-tests.log) | Release, forced-scalar, and Debug ASan+UBSan logs |
+| [v0.6 tokenizer analysis](results/v06-tokenizer-analysis.md) | Verified GGUF tokenizer facts, special token table, byte alphabet |
+| [v0.6 full inference design](results/v06-full-inference-design.md) | Execution graph, contracts, and memory plan |
+| [External research audit](docs/external-research-integration-v06.md) | Evidence-tagged review of related projects and integration constraints |
+| [Source headers](include/) | Public C ABIs for tensor streaming, sessions, workspace eval, tokenizer, generator |
+
+## Current boundaries
+
+- **Model scope:** validated and tested against one local Qwen3.5 2B Q4_0 GGUF layout (`qwen35`, `gpt2` tokenizer metadata, 24 blocks, 18 recurrent + 6 attention, tied Q6_K LM head, 248,320 vocab). Other architectures or layouts fail closed during validation rather than guessing.
+- **Speed:** this is a 4 GB dual-core HDD laptop with no GPU. One full weight pass streamed 1.19 GB in ~23 s in the recorded v0.6 run; the observed native generation run took ~54 s for 5 prompt + 2 generated tokens. It is correctness- and memory-first, not a competitive-speed runner.
+- **No llama.cpp/ggml:** no external inference runtime is linked, executed, or used as an oracle. The runtime is MicroMaxxer-owned C++ and its test-only double-precision oracles.
+- **No GPU:** CPU-only. AVX2 kernels are used when available; `MMX_FORCE_SCALAR=1` selects the scalar fallback at runtime.
+- **Memory accounting:** the managed `MemoryBudget` excludes Python/interpreter overhead, thread stacks, caller buffers, and OS page cache. Page cache faulted from the model file is charged to the cgroup and can force reclaim; the recorded v0.6 run hit its 768 MiB cgroup cap through page cache without OOM.
+- **Generation surface:** v0.7 provides the native tokenizer, sampler, and generator through a C ABI and Python tests. There is no polished CLI/chat UI, server, or streaming chat protocol yet. Context capacity is configured on the session; long-context generation has not been benchmarked.
+- **Verification in progress:** v0.7 full-graph verification and expanded memory/cache benchmarks are ongoing; the recorded evidence in this README is v0.2–v0.6 plus the v0.7 tokenizer and generation tests.
+- **No sparse/MoE, ternary, training, or Blood integration yet:** those are later roadmap milestones, not current features.
+- **Model weights are not distributed here:** you must provide your own read-only GGUF copy; the repository ships no model files.
+
+## FAQ
+
+<details>
+<summary><strong>Why is the repository named MiroMaxxer while the project is MicroMaxxer?</strong></summary>
+
+The GitHub repository slug is `MiroMaxxer`; the engine, documents, and binaries use the project name **MicroMaxxer**. It is the same codebase.
+
+</details>
+
+<details>
+<summary><strong>Does this use llama.cpp or ggml under the hood?</strong></summary>
+
+No. MicroMaxxer parses GGUF metadata and tensor descriptors itself, streams tensors with its own `TileStream`, and implements its own quantized kernels and reference oracles. Related projects were read as architecture references only; none are linked or executed by the runtime or tests.
+
+</details>
+
+<details>
+<summary><strong>Why is it slow? Can't a 4 GB laptop run a 2B model faster?</strong></summary>
+
+MicroMaxxer streams weights through bounded buffers instead of loading or dequantizing whole matrices, on a 2-core HDD laptop with 4 GB RAM. The recorded full-graph pass is ~23 s for two tokens in one pass because the 1.19 GB file and page-cache behavior dominate. Speed work (tiling, cache policy, fused kernels) is measured and staged; the current milestone is native correctness and memory discipline.
+
+</details>
+
+<details>
+<summary><strong>Does it need a GPU or swap?</strong></summary>
+
+No GPU is used or required. The safety runner disables swap (`MemorySwapMax=0`) and the engine's working set is bounded by `MemoryBudget`; the kernel page cache is the only large file-backed memory consumer and is reclaimable.
+
+</details>
+
+<details>
+<summary><strong>What can I run today?</strong></summary>
+
+The current tree provides the native library and test harnesses: full-model session evaluation, native tokenizer encode/decode, sampling, and autoregressive generation over the verified local Qwen3.5 2B Q4_0 model. The v0.7 suites exercise the tokenizer and generator end to end, including real greedy text generation (`The capital of France is` → ` Paris.`).
+
+</details>
+
+<details>
+<summary><strong>What is the final goal?</strong></summary>
+
+A self-contained, bounded-memory native inference runtime for quantized GGUF models on low-memory machines, verified against independent oracles, measured on real hardware, and ready to serve as the native core beneath a future Blood control plane. See [Final goal](#final-goal) and [ROADMAP.md](ROADMAP.md).
+
+</details>
+
+## Author
+
+Built by **[Arman Khan](https://github.com/Arman-Khan-24)**.
+
+[Back to goal](#final-goal) · [Browse the source](src/) · [Report an issue][issues-link]
+
+<div align="right">
+
+[Back to top](#readme-top)
+
+</div>
+
+[repo-link]: https://github.com/Arman-Khan-24/MiroMaxxer
+[issues-link]: https://github.com/Arman-Khan-24/MiroMaxxer/issues
+[cpp-badge]: https://img.shields.io/badge/C%2B%2B-20-00599c?logo=cplusplus&logoColor=white
+[cmake-badge]: https://img.shields.io/badge/CMake-3.20%2B-064f8c?logo=cmake&logoColor=white
+[avx2-badge]: https://img.shields.io/badge/AVX2-sc%2Bfallback-38bdf8
+[gguf-badge]: https://img.shields.io/badge/GGUF-v3-818cf8
+[qwen-badge]: https://img.shields.io/badge/Qwen3.5-2B%20Q4__0-34d399

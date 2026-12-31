@@ -3,6 +3,7 @@
 // or element carry lives across feed() calls. No full-row decode buffer and no
 // payload copy. v0.4 adds Q4_1 and 1..16 position accumulation into one pass.
 #include "mmx_engine.hpp"
+#include "mmx_kernels_v05.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -496,6 +497,8 @@ std::unique_ptr<RowKernel> make_row_kernel(int gguf_type, uint64_t cols, uint64_
         return nullptr;
     }
     try {
+        if (mmx_kernel_avx2_selected_v05())
+            return make_avx2_row_kernel_v05(gguf_type, cols, rows, 0, rows, 1, x, y);
         if (gguf_type == 0) return std::make_unique<F32RowKernel>(cols, rows, x, y);
         if (gguf_type == 2) return std::make_unique<Q4_0RowKernel>(cols, rows, x, y);
     } catch (...) {
@@ -525,6 +528,9 @@ std::unique_ptr<RowKernel> make_batch_row_kernel(int gguf_type, uint64_t cols,
     }
     (void)row_bytes;
     try {
+        if (mmx_kernel_avx2_selected_v05())
+            return make_avx2_row_kernel_v05(gguf_type, cols, total_rows, row_offset,
+                                             row_count, n_positions, x, y);
         if (gguf_type == 0) {
             return std::make_unique<F32BatchKernel>(cols, total_rows, row_offset, row_count,
                                                     n_positions, x, y);

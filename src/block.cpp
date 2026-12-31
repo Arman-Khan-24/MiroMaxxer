@@ -2,7 +2,8 @@
 // Linear-attention gated delta net + SwiGLU FFN, real GGUF weight tensors
 // streamed once per block through TileStream and native F32/Q4_0/Q4_1 kernels.
 // No ggml/llama.cpp call, no token generation, no full-model inference.
-#include "mmx_engine.hpp"
+#include "mmx_recurrent_v05.h"
+#include "mmx_qwen35_math_v05.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -15,15 +16,7 @@
 namespace mmx {
 namespace {
 
-constexpr uint64_t kHidden = 2048;
-constexpr uint64_t kFfn = 6144;
-constexpr uint64_t kHeads = 16;
-constexpr uint64_t kHeadDim = 128;
-constexpr uint64_t kConvKernel = 4;
-constexpr uint64_t kConvChannels = 6144;
-constexpr uint64_t kConvStateCols = 3;
-constexpr uint64_t kConvStateFloats = kConvStateCols * kConvChannels; // 18432
-constexpr uint64_t kRecStateFloats = kHeads * kHeadDim * kHeadDim;     // 262144
+using namespace qwen35;
 constexpr uint64_t kActFloatsPerPos = 55328;
 constexpr uint64_t kSmallTotalFloats = 28832;
 constexpr uint64_t kSmallTotalBytes = kSmallTotalFloats * sizeof(float); // 115328
@@ -84,63 +77,6 @@ struct SmallLoadStats {
     uint64_t bytes_peak{0};
 };
 
-inline float op_sigmoid(float x) {
-    return 1.0f / (1.0f + std::exp(-x));
-}
-
-inline float op_silu(float x) {
-    return x / (1.0f + std::exp(-x));
-}
-
-inline float op_softplus(float x) {
-    return (x > 20.0f) ? x : std::log1p(std::exp(x));
-}
-
-// ggml-compatible RMSNorm: double sum of float squares, float scale, weight
-// multiply after scaling.
-void rms_norm_weighted(const float* x, const float* w, float* y, uint64_t n, float eps) {
-    double sum = 0.0;
-    for (uint64_t i = 0; i < n; ++i) {
-        sum += static_cast<double>(x[i] * x[i]);
-    }
-    const float mean = static_cast<float>(sum / static_cast<double>(n));
-    const float scale = 1.0f / std::sqrt(mean + eps);
-    for (uint64_t i = 0; i < n; ++i) {
-        const float v = x[i] * scale;
-        y[i] = v * w[i];
-    }
-}
-
-// build_gdn_l2_norm: scale(rms_norm(x, eps/n), 1/sqrt(n)), no learned weight.
-void l2_norm_head(const float* x, float* y, uint64_t n, float eps) {
-    double sum = 0.0;
-    for (uint64_t i = 0; i < n; ++i) {
-        sum += static_cast<double>(x[i] * x[i]);
-    }
-    const float mean = static_cast<float>(sum / static_cast<double>(n));
-    const float eps_n = eps / static_cast<float>(n);
-    const float scale = 1.0f / std::sqrt(mean + eps_n);
-    const float inv_sqrt_n = 1.0f / std::sqrt(static_cast<float>(n));
-    for (uint64_t i = 0; i < n; ++i) {
-        const float v = x[i] * scale;
-        y[i] = v * inv_sqrt_n;
-    }
-}
-
-void gated_rms_norm_head(const float* x, const float* w, const float* gate,
-                         float* y, uint64_t n, float eps) {
-    double sum = 0.0;
-    for (uint64_t i = 0; i < n; ++i) {
-        sum += static_cast<double>(x[i] * x[i]);
-    }
-    const float mean = static_cast<float>(sum / static_cast<double>(n));
-    const float scale = 1.0f / std::sqrt(mean + eps);
-    for (uint64_t i = 0; i < n; ++i) {
-        const float normed = (x[i] * scale) * w[i];
-        y[i] = normed * op_silu(gate[i]);
-    }
-}
-
 int load_small_tensor(const std::string& path, const mmx_qwen35_tensor_desc& desc,
                       float* dst, uint64_t tile_size, uint32_t buffer_count,
                       const int32_t* cancel_flag, MemoryBudget& budget,
@@ -198,105 +134,6 @@ int load_small_tensor(const std::string& path, const mmx_qwen35_tensor_desc& des
     return rc;
 }
 
-// conv_state and conv_new_state may alias: outputs are computed from the full
-// input window first, then the state store reads each later timeline column
-// before writing an earlier one.
-void causal_conv_and_state(const float* conv_state, const float* qkv,
-                           const float* conv_weight, float* conv_out,
-                           float* conv_new_state, uint64_t n_positions) {
-    for (uint64_t t = 0; t < n_positions; ++t) {
-        for (uint64_t c = 0; c < kConvChannels; ++c) {
-            float acc = 0.0f;
-            for (uint64_t k = 0; k < kConvKernel; ++k) {
-                const uint64_t w = t + k;
-                const float xv = (w < kConvStateCols)
-                                     ? conv_state[w * kConvChannels + c]
-                                     : qkv[(w - kConvStateCols) * kConvChannels + c];
-                acc += xv * conv_weight[c * kConvKernel + k];
-            }
-            conv_out[t * kConvChannels + c] = op_silu(acc);
-        }
-    }
-    // Keep the last three raw qkv time columns (ascending time). The timeline
-    // is [3 initial state columns, n_positions new columns].
-    for (uint64_t s = 0; s < kConvStateCols; ++s) {
-        const uint64_t timeline_col = n_positions + s;
-        for (uint64_t c = 0; c < kConvChannels; ++c) {
-            const float v = (timeline_col < kConvStateCols)
-                                ? conv_state[timeline_col * kConvChannels + c]
-                                : qkv[(timeline_col - kConvStateCols) * kConvChannels + c];
-            conv_new_state[s * kConvChannels + c] = v;
-        }
-    }
-}
-
-void split_and_l2_norm(const float* conv_out, float* q_norm, float* k_norm,
-                       float* v_out, uint64_t n_positions, float eps) {
-    for (uint64_t t = 0; t < n_positions; ++t) {
-        const float* row = conv_out + t * kConvChannels;
-        for (uint64_t h = 0; h < kHeads; ++h) {
-            const uint64_t hd = h * kHeadDim;
-            l2_norm_head(row + hd, q_norm + t * kHidden + hd, kHeadDim, eps);
-            l2_norm_head(row + kHidden + hd, k_norm + t * kHidden + hd, kHeadDim, eps);
-            std::memcpy(v_out + t * kHidden + hd,
-                        row + 2 * kHidden + hd,
-                        kHeadDim * sizeof(float));
-        }
-    }
-}
-
-void gated_delta_recurrence(const float* q, const float* k, const float* v,
-                            const float* gate, const float* beta,
-                            float* rec_state, float* gdn_out, uint64_t n_positions) {
-    const float scale = 1.0f / std::sqrt(static_cast<float>(kHeadDim));
-    for (uint64_t t = 0; t < n_positions; ++t) {
-        for (uint64_t h = 0; h < kHeads; ++h) {
-            const float* qt = q + t * kHidden + h * kHeadDim;
-            const float* kt = k + t * kHidden + h * kHeadDim;
-            const float* vt = v + t * kHidden + h * kHeadDim;
-            const float gamma = std::exp(gate[t * kHeads + h]);
-            const float beta_val = beta[t * kHeads + h];
-            float* M = rec_state + h * kHeadDim * kHeadDim;
-
-            const uint64_t state_elems = kHeadDim * kHeadDim;
-            for (uint64_t idx = 0; idx < state_elems; ++idx) {
-                M[idx] *= gamma;
-            }
-            for (uint64_t j = 0; j < kHeadDim; ++j) {
-                float* row = M + j * kHeadDim;
-                double dot_k = 0.0;
-                for (uint64_t i = 0; i < kHeadDim; ++i) {
-                    dot_k += static_cast<double>(row[i]) * static_cast<double>(kt[i]);
-                }
-                const float sum_k = static_cast<float>(dot_k);
-                const float delta = (vt[j] - sum_k) * beta_val;
-                for (uint64_t i = 0; i < kHeadDim; ++i) {
-                    row[i] = row[i] + kt[i] * delta;
-                }
-                double dot_q = 0.0;
-                for (uint64_t i = 0; i < kHeadDim; ++i) {
-                    dot_q += static_cast<double>(row[i]) * static_cast<double>(qt[i]);
-                }
-                gdn_out[t * kHidden + h * kHeadDim + j] =
-                    static_cast<float>(dot_q) * scale;
-            }
-        }
-    }
-}
-
-void gated_norm_all(const float* gdn_out, const float* norm_weight,
-                    const float* z, float* gated_norm, uint64_t n_positions,
-                    float eps) {
-    for (uint64_t t = 0; t < n_positions; ++t) {
-        for (uint64_t h = 0; h < kHeads; ++h) {
-            const uint64_t hd = h * kHeadDim;
-            gated_rms_norm_head(gdn_out + t * kHidden + hd, norm_weight,
-                                z + t * kHidden + hd,
-                                gated_norm + t * kHidden + hd, kHeadDim, eps);
-        }
-    }
-}
-
 uint64_t trace_bytes(const mmx_qwen35_trace* trace, uint64_t p) {
     if (!trace) return 0;
     const uint64_t d = p * kHidden * sizeof(float);
@@ -327,7 +164,7 @@ uint64_t trace_bytes(const mmx_qwen35_trace* trace, uint64_t p) {
 
 int validate_schema(const mmx_qwen35_block_params& params) {
     if (!params.path || params.path[0] == '\0') return MMX_E_INVALID;
-    if (params.block_index != 0) return MMX_E_INVALID;
+    if (params.block_index > 2) return MMX_E_INVALID;
     if (params.n_positions < 1 || params.n_positions > kMaxPositions) return MMX_E_INVALID;
     if (params.buffer_count < 1 || params.buffer_count > 2) return MMX_E_INVALID;
     if (params.workers < 1 || params.workers > 2) return MMX_E_INVALID;
@@ -352,12 +189,16 @@ int validate_schema(const mmx_qwen35_block_params& params) {
 
 } // namespace
 
-int run_qwen35_block(const mmx_qwen35_block_params& params,
+int validate_qwen35_recurrent(const mmx_qwen35_block_params& params) {
+    return validate_schema(params);
+}
+
+static int run_recurrent_impl(const mmx_qwen35_block_params& params,
                      const mmx_qwen35_inputs& inputs,
                      const mmx_qwen35_outputs& outputs,
                      const mmx_qwen35_trace* trace,
                      MemoryBudget& budget,
-                     mmx_qwen35_block_stats* out_stats) {
+                     mmx_qwen35_block_stats* out_stats, bool account_path) {
     const uint64_t wall_start = now_ns();
     const mmx_budget_stats_v04 budget_before = budget.stats_v04();
     mmx_qwen35_block_stats st{};
@@ -382,6 +223,11 @@ int run_qwen35_block(const mmx_qwen35_block_params& params,
     }
 
     const uint64_t p = params.n_positions;
+    BudgetHold path_hold;
+    const uint64_t path_bytes = std::strlen(params.path) + 1;
+    const int path_rc = account_path
+        ? path_hold.acquire(&budget, kSchedulerMetadata, path_bytes) : MMX_OK;
+    if (path_rc != MMX_OK) return finalize(path_rc);
     const std::string path(params.path);
     st.n_positions = static_cast<uint32_t>(p);
     st.tile_size = params.tile_size;
@@ -662,6 +508,32 @@ int run_qwen35_block(const mmx_qwen35_block_params& params,
         if (rc != MMX_OK) return finalize(rc);
     }
     return finalize(MMX_OK);
+}
+
+int run_qwen35_recurrent(const mmx_qwen35_block_params& params,
+                     const mmx_qwen35_inputs& inputs,
+                     const mmx_qwen35_outputs& outputs,
+                     const mmx_qwen35_trace* trace,
+                     MemoryBudget& budget,
+                     mmx_qwen35_block_stats* out_stats) {
+    return run_recurrent_impl(params, inputs, outputs, trace, budget, out_stats, true);
+}
+
+// Preserve the legacy C++/C entry point's block-0-only contract.
+int run_qwen35_block(const mmx_qwen35_block_params& params,
+                     const mmx_qwen35_inputs& inputs,
+                     const mmx_qwen35_outputs& outputs,
+                     const mmx_qwen35_trace* trace,
+                     MemoryBudget& budget,
+                     mmx_qwen35_block_stats* out_stats) {
+    if (params.block_index != 0) {
+        if (out_stats) {
+            *out_stats = mmx_qwen35_block_stats{};
+            out_stats->error = MMX_E_INVALID;
+        }
+        return MMX_E_INVALID;
+    }
+    return run_recurrent_impl(params, inputs, outputs, trace, budget, out_stats, false);
 }
 
 } // namespace mmx

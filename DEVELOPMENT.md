@@ -1,5 +1,80 @@
 # MicroMaxxer development
 
+## v0.5 — blocks 0→1→2→3 integration and AVX2 kernels
+
+Added `include/mmx_recurrent_v05.h`, `include/mmx_attention_v05.h`,
+`include/mmx_pipeline_v05.h`, `include/mmx_kernels_v05.hpp`,
+`src/recurrent_v05.cpp`, `src/attention_v05.cpp`, `src/pipeline_v05.cpp`,
+`src/kernels_avx2.cpp`; generalized `src/block.cpp`; added a dispatch hook to
+`src/kernels.cpp`; added independent oracles `tests/oracle_recurrent_v05.cpp`
+and `tests/oracle_attention_v05.cpp`; added tests
+`tests/test_kernels_v05.py`, `tests/test_recurrent_v05.py`,
+`tests/test_attention_v05.py`, `tests/test_pipeline_v05.py`; added harnesses
+`python/recurrent_v05.py`, `python/attention_v05.py` and harness scripts
+`scripts/bench_kernels_v05.py`, `scripts/run_v05_bench.py`,
+`scripts/v05-safe-run.sh`. `CMakeLists.txt` now builds all v0.5 sources/tests;
+every v0.1–v0.4 executable, library, API and test is preserved.
+
+- Blocks 0–2: v0.4 executor generalized to accept actual block indices 0, 1
+  and 2 using dynamic 14-tensor GGUF descriptors (`blk.<i>.*`); each block's
+  conv and recurrent states are explicit caller-owned separate buffers and are
+  never shared. `mmx_qwen35_recurrent_run` accepts indices 0–2 while legacy
+  `mmx_qwen35_block_run` still rejects nonzero indices. The chain runs
+  `0→1→2` sequentially and commits hidden output and all six states only after
+  all blocks succeed and a final cancel poll; staged hidden ping-pong and
+  state copies continue to use `kHiddenIo` / `kRecurrentConvState`.
+- Block 3: standalone full-attention layer with 11 GGUF descriptors (29,509,632
+  bytes; Q4_0 matrices including Q4_0 `ffn_down`, four small F32 weights),
+  RMSNorm input, joint `attn_q` per-head `[query 256, gate 256]`, Q/K per-head
+  RMSNorm, partial split-half RoPE over 64 dims at absolute position
+  `past_length + i`, causal GQA (8 query / 2 KV heads, scale 0.0625), separate
+  token-major K cache (post-norm/post-RoPE) and V cache (unnormalized), sigmoid
+  output gate, output projection, residual, post-attention RMSNorm, SwiGLU FFN
+  and residual. `past_length`/`cache_capacity` are explicit, cache tail stays
+  untouched, exact in-place input/output aliasing works, and every output/state
+  /trace/length write occurs only after validation, IO, budget and final cancel
+  succeed. Budget reserves activations, 18,432 B small cache, KV staging and
+  path metadata; caller/runtime ownership is reported separately.
+- AVX2: `mmx_kernel_avx2_available_v05()` uses `__builtin_cpu_supports("avx2")`;
+  `mmx_kernel_avx2_selected_v05()` is false only when `MMX_FORCE_SCALAR=1`.
+  The hook in `make_row_kernel`/`make_batch_row_kernel` runs after existing
+  validation, so unsupported types still fail closed. `Avx2RowKernel`
+  (`target("avx2,no-fma")`, no F16C/FMA dependency, double accumulation) handles
+  F32/Q4_0/Q4_1 streamed tiles, row ranges and 1–16 positions; scalar kernels
+  remain the fallback. Size is checked against `kKernelWorkspaceReserve`.
+- Pipeline (`mmx_pipeline_v05_run`): validates three recurrent blocks (indices
+  0/1/2, equal positions), block 3 (index 3, same positions, cache constraints)
+  and disjoint outputs before work; stages hidden, six final states and final
+  KV in budgeted buffers; runs chain then block 3; polls cancel; commits all
+  outputs and length together. Failure/cancel/budget/IO leaves caller outputs
+  untouched.
+- Verification: Release CTest has 7 entries / 59 test cases (v02 4, v03 17,
+  v04 15, v05 kernels 3, recurrent 8, attention 8, pipeline 4). All pass in
+  Release with AVX2 default, with `MMX_FORCE_SCALAR=1`, and in Debug
+  ASan+UBSan (`-fsanitize=address,undefined -fno-omit-frame-pointer -g`) with
+  zero sanitizer log lines. Independent double oracles are test-only and link
+  neither engine code nor ggml; measured max absolute deviations are ≤1.907e-06
+  (block 3) and ≤9.537e-07 (recurrent/trace/integrated). Full log:
+  `results/v05-tests.log`.
+- Benchmarks/memory: `scripts/run_v05_bench.py` runs fresh subprocesses for
+  pipeline, chain and block-3 cases (warm and advisory cold-ish, plus forced
+  scalar controls), checks `MemAvailable >= 1 GiB` per child and records
+  managed budget peaks, process RSS and a nested 128M/swap-0 cgroup run.
+  `scripts/bench_kernels_v05.py` measures repeated synthetic scalar vs auto
+  trials. Results are fixed-position per-call latencies, **not full-model
+  inference and not tokens/s**. At P=4, 2w/2b/1MiB warm, pipeline median
+  480.53 ms (forced scalar 787.54 ms), managed peak 13,174,987 B, process RSS
+  median 61,888 KiB, cgroup 128M run rc=0 with swap peak 0; details and
+  caveats are in `results/v05-integration-report.md`,
+  `results/v05-benchmarks.json`, `results/v05-memory-report.json` and
+  `results/agent-{a,b,c}-report.md`.
+- Limitations: fixed local Qwen3.5 2B blocks 0–3 only, P ≤ 16, small tested
+  KV prefixes; no tokenizer/sampling/LM head/cache eviction/full-context
+  claim. Managed budget excludes Python/interpreter/page cache/thread
+  stacks/caller buffers; cold-ish `fadvise(DONTNEED)` is advisory; cancellation
+  is cooperative between syscalls. Heavy work must stay serialized through
+  `scripts/v05-safe-run.sh`; v0.5 main-tree changes are uncommitted.
+
 ## v0.4 — first native Qwen3.5 model block
 
 Added `src/block.cpp` (real block-0 executor), `src/c_api_v04.cpp` (exception-safe

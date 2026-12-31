@@ -1,0 +1,872 @@
+{
+  "schema": "mmx-kernels-v05-v1",
+  "scope": "synthetic warm streamed matvec",
+  "avx2_available": true,
+  "baseline": "original v04 scalar via MMX_FORCE_SCALAR=1",
+  "cases": [
+    {
+      "type": 0,
+      "cols": 2048,
+      "rows": 64,
+      "positions": 1,
+      "samples": {
+        "scalar": [
+          {
+            "wall_ns": 755594,
+            "compute_ns": 568725,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1633654,
+            "compute_ns": 917869,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 2112714,
+            "compute_ns": 826176,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 781480,
+            "compute_ns": 539625,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 623549,
+            "compute_ns": 497697,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 711258,
+            "compute_ns": 541435,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1114147,
+            "compute_ns": 780973,
+            "avx2_selected": false
+          }
+        ],
+        "auto": [
+          {
+            "wall_ns": 332040,
+            "compute_ns": 94946,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 619903,
+            "compute_ns": 188516,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 576784,
+            "compute_ns": 209817,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 312601,
+            "compute_ns": 105119,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 305912,
+            "compute_ns": 94295,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 251557,
+            "compute_ns": 87006,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 3560385,
+            "compute_ns": 190184,
+            "avx2_selected": true
+          }
+        ]
+      },
+      "median": {
+        "scalar": {
+          "wall_ns": 781480,
+          "compute_ns": 568725
+        },
+        "auto": {
+          "wall_ns": 332040,
+          "compute_ns": 105119
+        }
+      },
+      "speedup": {
+        "wall_ns": 2.353571858812191,
+        "compute_ns": 5.410296901606751
+      }
+    },
+    {
+      "type": 0,
+      "cols": 2048,
+      "rows": 64,
+      "positions": 2,
+      "samples": {
+        "scalar": [
+          {
+            "wall_ns": 1620399,
+            "compute_ns": 1172542,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1211196,
+            "compute_ns": 855818,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 961076,
+            "compute_ns": 756841,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 919948,
+            "compute_ns": 733932,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1228513,
+            "compute_ns": 876015,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1178267,
+            "compute_ns": 692607,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 843910,
+            "compute_ns": 662747,
+            "avx2_selected": false
+          }
+        ],
+        "auto": [
+          {
+            "wall_ns": 365192,
+            "compute_ns": 133202,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 745653,
+            "compute_ns": 184900,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 936371,
+            "compute_ns": 192921,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 320044,
+            "compute_ns": 171033,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 1667687,
+            "compute_ns": 274121,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 545738,
+            "compute_ns": 188560,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 397121,
+            "compute_ns": 158635,
+            "avx2_selected": true
+          }
+        ]
+      },
+      "median": {
+        "scalar": {
+          "wall_ns": 1178267,
+          "compute_ns": 756841
+        },
+        "auto": {
+          "wall_ns": 545738,
+          "compute_ns": 184900
+        }
+      },
+      "speedup": {
+        "wall_ns": 2.159034188566675,
+        "compute_ns": 4.093244997295836
+      }
+    },
+    {
+      "type": 0,
+      "cols": 2048,
+      "rows": 64,
+      "positions": 4,
+      "samples": {
+        "scalar": [
+          {
+            "wall_ns": 1173247,
+            "compute_ns": 905578,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 3223395,
+            "compute_ns": 1320189,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 940402,
+            "compute_ns": 740770,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1384801,
+            "compute_ns": 1067562,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1040566,
+            "compute_ns": 848777,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1350374,
+            "compute_ns": 899091,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1068218,
+            "compute_ns": 854503,
+            "avx2_selected": false
+          }
+        ],
+        "auto": [
+          {
+            "wall_ns": 1096472,
+            "compute_ns": 558993,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 707314,
+            "compute_ns": 389125,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 538598,
+            "compute_ns": 314846,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 704288,
+            "compute_ns": 325089,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 1113506,
+            "compute_ns": 674284,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 899868,
+            "compute_ns": 364337,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 993575,
+            "compute_ns": 353641,
+            "avx2_selected": true
+          }
+        ]
+      },
+      "median": {
+        "scalar": {
+          "wall_ns": 1173247,
+          "compute_ns": 899091
+        },
+        "auto": {
+          "wall_ns": 899868,
+          "compute_ns": 364337
+        }
+      },
+      "speedup": {
+        "wall_ns": 1.3037990016313503,
+        "compute_ns": 2.467745521316803
+      }
+    },
+    {
+      "type": 2,
+      "cols": 2048,
+      "rows": 64,
+      "positions": 1,
+      "samples": {
+        "scalar": [
+          {
+            "wall_ns": 615684,
+            "compute_ns": 351091,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 602156,
+            "compute_ns": 323336,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 540570,
+            "compute_ns": 336070,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 569848,
+            "compute_ns": 335612,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 543576,
+            "compute_ns": 363623,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 2171578,
+            "compute_ns": 513285,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 836678,
+            "compute_ns": 360459,
+            "avx2_selected": false
+          }
+        ],
+        "auto": [
+          {
+            "wall_ns": 949841,
+            "compute_ns": 221083,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 1470914,
+            "compute_ns": 220159,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 367006,
+            "compute_ns": 140856,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 370246,
+            "compute_ns": 146982,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 371883,
+            "compute_ns": 144660,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 595432,
+            "compute_ns": 227329,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 515500,
+            "compute_ns": 142417,
+            "avx2_selected": true
+          }
+        ]
+      },
+      "median": {
+        "scalar": {
+          "wall_ns": 602156,
+          "compute_ns": 351091
+        },
+        "auto": {
+          "wall_ns": 515500,
+          "compute_ns": 146982
+        }
+      },
+      "speedup": {
+        "wall_ns": 1.1681008729388942,
+        "compute_ns": 2.38866663945245
+      }
+    },
+    {
+      "type": 2,
+      "cols": 2048,
+      "rows": 64,
+      "positions": 2,
+      "samples": {
+        "scalar": [
+          {
+            "wall_ns": 703952,
+            "compute_ns": 418452,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 639007,
+            "compute_ns": 410021,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 556756,
+            "compute_ns": 385038,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 697181,
+            "compute_ns": 432397,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 743937,
+            "compute_ns": 417138,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1095021,
+            "compute_ns": 578483,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 655867,
+            "compute_ns": 432705,
+            "avx2_selected": false
+          }
+        ],
+        "auto": [
+          {
+            "wall_ns": 1369857,
+            "compute_ns": 209177,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 635473,
+            "compute_ns": 232918,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 522198,
+            "compute_ns": 198487,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 380878,
+            "compute_ns": 195002,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 1761873,
+            "compute_ns": 378343,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 433877,
+            "compute_ns": 179081,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 380064,
+            "compute_ns": 167767,
+            "avx2_selected": true
+          }
+        ]
+      },
+      "median": {
+        "scalar": {
+          "wall_ns": 697181,
+          "compute_ns": 418452
+        },
+        "auto": {
+          "wall_ns": 522198,
+          "compute_ns": 198487
+        }
+      },
+      "speedup": {
+        "wall_ns": 1.3350893722304567,
+        "compute_ns": 2.1082085980442042
+      }
+    },
+    {
+      "type": 2,
+      "cols": 2048,
+      "rows": 64,
+      "positions": 4,
+      "samples": {
+        "scalar": [
+          {
+            "wall_ns": 1105539,
+            "compute_ns": 626574,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 799563,
+            "compute_ns": 538990,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1282629,
+            "compute_ns": 633643,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 815829,
+            "compute_ns": 579492,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1413858,
+            "compute_ns": 922815,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1627078,
+            "compute_ns": 655235,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 2417795,
+            "compute_ns": 823532,
+            "avx2_selected": false
+          }
+        ],
+        "auto": [
+          {
+            "wall_ns": 851929,
+            "compute_ns": 497784,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 511754,
+            "compute_ns": 256649,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 559387,
+            "compute_ns": 322956,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 504145,
+            "compute_ns": 253817,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 481769,
+            "compute_ns": 252457,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 511169,
+            "compute_ns": 255136,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 480923,
+            "compute_ns": 252852,
+            "avx2_selected": true
+          }
+        ]
+      },
+      "median": {
+        "scalar": {
+          "wall_ns": 1282629,
+          "compute_ns": 633643
+        },
+        "auto": {
+          "wall_ns": 511169,
+          "compute_ns": 255136
+        }
+      },
+      "speedup": {
+        "wall_ns": 2.509207326735385,
+        "compute_ns": 2.4835499498306786
+      }
+    },
+    {
+      "type": 3,
+      "cols": 2048,
+      "rows": 64,
+      "positions": 1,
+      "samples": {
+        "scalar": [
+          {
+            "wall_ns": 606907,
+            "compute_ns": 363960,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 578465,
+            "compute_ns": 363470,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 567499,
+            "compute_ns": 363615,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 950692,
+            "compute_ns": 491726,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 769280,
+            "compute_ns": 336076,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 1093054,
+            "compute_ns": 519161,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 577881,
+            "compute_ns": 377926,
+            "avx2_selected": false
+          }
+        ],
+        "auto": [
+          {
+            "wall_ns": 1085177,
+            "compute_ns": 189121,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 402529,
+            "compute_ns": 179497,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 396096,
+            "compute_ns": 177298,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 1126747,
+            "compute_ns": 288777,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 494060,
+            "compute_ns": 190838,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 426430,
+            "compute_ns": 178337,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 334136,
+            "compute_ns": 157692,
+            "avx2_selected": true
+          }
+        ]
+      },
+      "median": {
+        "scalar": {
+          "wall_ns": 606907,
+          "compute_ns": 363960
+        },
+        "auto": {
+          "wall_ns": 426430,
+          "compute_ns": 179497
+        }
+      },
+      "speedup": {
+        "wall_ns": 1.4232277278803087,
+        "compute_ns": 2.0276662005493127
+      }
+    },
+    {
+      "type": 3,
+      "cols": 2048,
+      "rows": 64,
+      "positions": 2,
+      "samples": {
+        "scalar": [
+          {
+            "wall_ns": 655668,
+            "compute_ns": 472221,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 685852,
+            "compute_ns": 462320,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 2070392,
+            "compute_ns": 1005674,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 654145,
+            "compute_ns": 391422,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 592266,
+            "compute_ns": 390552,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 2138651,
+            "compute_ns": 796638,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 674102,
+            "compute_ns": 463071,
+            "avx2_selected": false
+          }
+        ],
+        "auto": [
+          {
+            "wall_ns": 608313,
+            "compute_ns": 253640,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 365512,
+            "compute_ns": 220427,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 3060954,
+            "compute_ns": 390766,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 377079,
+            "compute_ns": 213894,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 430199,
+            "compute_ns": 199474,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 988637,
+            "compute_ns": 317423,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 701827,
+            "compute_ns": 245990,
+            "avx2_selected": true
+          }
+        ]
+      },
+      "median": {
+        "scalar": {
+          "wall_ns": 674102,
+          "compute_ns": 463071
+        },
+        "auto": {
+          "wall_ns": 608313,
+          "compute_ns": 245990
+        }
+      },
+      "speedup": {
+        "wall_ns": 1.1081499162437758,
+        "compute_ns": 1.8824789625594536
+      }
+    },
+    {
+      "type": 3,
+      "cols": 2048,
+      "rows": 64,
+      "positions": 4,
+      "samples": {
+        "scalar": [
+          {
+            "wall_ns": 796631,
+            "compute_ns": 560288,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 2132833,
+            "compute_ns": 957471,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 822690,
+            "compute_ns": 590778,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 4134935,
+            "compute_ns": 858194,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 783370,
+            "compute_ns": 558737,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 2937773,
+            "compute_ns": 1234307,
+            "avx2_selected": false
+          },
+          {
+            "wall_ns": 834755,
+            "compute_ns": 572874,
+            "avx2_selected": false
+          }
+        ],
+        "auto": [
+          {
+            "wall_ns": 552032,
+            "compute_ns": 327311,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 1670040,
+            "compute_ns": 508228,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 545657,
+            "compute_ns": 284742,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 1066605,
+            "compute_ns": 343342,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 522420,
+            "compute_ns": 284692,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 958940,
+            "compute_ns": 357639,
+            "avx2_selected": true
+          },
+          {
+            "wall_ns": 573569,
+            "compute_ns": 290388,
+            "avx2_selected": true
+          }
+        ]
+      },
+      "median": {
+        "scalar": {
+          "wall_ns": 834755,
+          "compute_ns": 590778
+        },
+        "auto": {
+          "wall_ns": 573569,
+          "compute_ns": 327311
+        }
+      },
+      "speedup": {
+        "wall_ns": 1.4553697985769802,
+        "compute_ns": 1.8049439218358074
+      }
+    }
+  ]
+}

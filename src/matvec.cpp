@@ -25,6 +25,15 @@ struct WorkerResult {
     uint64_t bytes_peak{0};
 };
 
+// Held at worker startup so every worker has acquired its kernel/stream budget
+// reservations before any worker begins streaming. Keeps the peak observed by
+// exact-fit budget tests deterministic instead of depending on thread overlap.
+struct LaunchGate {
+    std::atomic<uint32_t> arrived{0};
+    uint32_t expected{0};
+    std::atomic<bool> open{false};
+};
+
 struct WorkerCtx {
     const std::string* path{nullptr};
     uint64_t tensor_offset{0};
@@ -45,6 +54,7 @@ struct WorkerCtx {
     const int32_t* cancel_flag{nullptr};
     MemoryBudget* budget{nullptr};
     std::atomic<bool>* abort{nullptr};
+    LaunchGate* gate{nullptr};
     WorkerResult result;
 };
 
@@ -76,6 +86,7 @@ void worker_run(WorkerCtx& c, StreamRegistry& registry) {
     if (c.row_count == 0) return;
     if (c.abort->load() || cancel_requested(c.cancel_flag)) {
         r.error = MMX_E_CANCELLED;
+        c.abort->store(true);
         return;
     }
 
@@ -99,6 +110,7 @@ void worker_run(WorkerCtx& c, StreamRegistry& registry) {
     }
     if (c.abort->load() || cancel_requested(c.cancel_flag)) {
         r.error = MMX_E_CANCELLED;
+        c.abort->store(true);
         return;
     }
 
@@ -113,6 +125,18 @@ void worker_run(WorkerCtx& c, StreamRegistry& registry) {
         return;
     }
     registry.set(c.index, stream.get());
+    if (c.gate) {
+        LaunchGate& g = *c.gate;
+        const uint32_t n = g.arrived.fetch_add(1, std::memory_order_acq_rel) + 1;
+        if (n >= g.expected) {
+            g.open.store(true, std::memory_order_release);
+        } else {
+            while (!g.open.load(std::memory_order_acquire) &&
+                   !c.abort->load(std::memory_order_acquire)) {
+                std::this_thread::yield();
+            }
+        }
+    }
     if (c.abort->load() || cancel_requested(c.cancel_flag)) stream->cancel();
 
     uint64_t compute_ns = 0;
@@ -234,8 +258,13 @@ int run_matvec_core(const std::string& path, uint64_t tensor_offset, uint64_t te
     const uint64_t overhead = per_worker_overhead * workers;
     if (staging_total > std::numeric_limits<uint64_t>::max() - overhead ||
         staging_total + overhead > std::numeric_limits<uint64_t>::max() - 0x100000000ULL) {
-        // Overflow guard only; real budget enforcement and rejection counting
-        // happen in each worker's kernel/stream reservations below.
+        return fail_exec(out_stats, MMX_E_BUDGET, wall_start);
+    }
+    // Reject up front when the worst-case concurrent reservation cannot fit
+    // the total limit, so no worker starts and no bytes are read. Without
+    // this, rejection depends on whether workers overlap in time.
+    if (staging_total + overhead > budget.total_limit()) {
+        budget.note_rejected();
         return fail_exec(out_stats, MMX_E_BUDGET, wall_start);
     }
 
@@ -243,10 +272,13 @@ int run_matvec_core(const std::string& path, uint64_t tensor_offset, uint64_t te
     const uint64_t rem = rows_sel % workers;
     std::atomic<bool> abort{false};
     StreamRegistry registry;
+    LaunchGate gate;
     WorkerCtx ctx[2];
     uint64_t next_row = 0;
+    uint32_t active_workers = 0;
     for (uint32_t w = 0; w < workers; ++w) {
         const uint64_t count = base + (w < rem ? 1 : 0);
+        if (count > 0) ++active_workers;
         WorkerCtx& c = ctx[w];
         c = WorkerCtx{};
         c.path = &path;
@@ -268,8 +300,10 @@ int run_matvec_core(const std::string& path, uint64_t tensor_offset, uint64_t te
         c.cancel_flag = cancel_flag;
         c.budget = &budget;
         c.abort = &abort;
+        c.gate = count > 0 ? &gate : nullptr;
         next_row += count;
     }
+    gate.expected = active_workers;
 
     std::thread threads[2];
     bool started[2] = {false, false};

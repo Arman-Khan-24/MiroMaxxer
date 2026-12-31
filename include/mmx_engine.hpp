@@ -49,6 +49,8 @@ public:
     explicit MemoryBudget(const mmx_budget_config_v04& cfg);
     int reserve(Category category, uint64_t bytes);
     int release(Category category, uint64_t bytes);
+    uint64_t total_limit() const { return total_limit_; }
+    void note_rejected();
     mmx_budget_stats stats() const;
     mmx_budget_stats_v04 stats_v04() const;
 

@@ -1,0 +1,8 @@
+Safety gate: MemAvailable=1713300 KiB; MemoryMax=768M; swap disabled
+Running as unit: mmx-v05-1798644745-258853.service
+/usr/bin/bash: line 1: cmake: command not found
+          Finished with result: exit-code
+Main processes terminated with: code=exited, status=127/n/a
+               Service runtime: 1.530s
+             CPU time consumed: 17ms
+                   Memory peak: 6.5M (swap: 0B)

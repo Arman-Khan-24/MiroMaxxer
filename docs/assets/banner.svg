@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="MicroMaxxer — native bounded-memory inference on a 4 GB laptop">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="55%" stop-color="#111c33"/>
+      <stop offset="100%" stop-color="#0d1729"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="1" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="300" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="18" fill="url(#grid)"/>
+  <rect x="1.5" y="1.5" width="1197" height="297" rx="16.5" fill="none" stroke="#1e3a5f" stroke-width="3"/>
+
+  <!-- memory tile stream motif -->
+  <g opacity="0.95">
+    <rect x="760" y="76" width="74" height="34" rx="6" fill="#0f2a44" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="852" y="76" width="74" height="34" rx="6" fill="#12233f" stroke="#818cf8" stroke-width="1.5"/>
+    <rect x="944" y="76" width="74" height="34" rx="6" fill="#0f2a3a" stroke="#34d399" stroke-width="1.5"/>
+    <rect x="1036" y="76" width="74" height="34" rx="6" fill="#12233f" stroke="#38bdf8" stroke-width="1.5" opacity="0.6"/>
+    <rect x="760" y="132" width="350" height="10" rx="5" fill="#1e293b"/>
+    <rect x="760" y="132" width="214" height="10" rx="5" fill="url(#accent)"/>
+    <text x="760" y="170" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">bounded buffers  ·  pread() tile stream  ·  native AVX2</text>
+    <text x="760" y="192" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">no llama.cpp  ·  no ggml  ·  no GPU  ·  no swap</text>
+  </g>
+
+  <text x="64" y="126" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="64" font-weight="800" letter-spacing="-2">MicroMaxxer</text>
+  <rect x="66" y="148" width="360" height="6" rx="3" fill="url(#accent)"/>
+  <text x="66" y="202" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="600">Native, bounded-memory LLM inference on a 4 GB laptop.</text>
+  <text x="66" y="236" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">1.20 GB GGUF  →  streaming 24-block forward  →  tokens</text>
+</svg>

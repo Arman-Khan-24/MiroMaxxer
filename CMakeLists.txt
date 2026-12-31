@@ -16,23 +16,39 @@ add_library(mmx-tensor SHARED
     src/tensor.cpp
     src/budget.cpp
     src/kernels.cpp
+    src/kernels_avx2.cpp
     src/stream.cpp
     src/matvec.cpp
     src/block.cpp
+    src/recurrent_v05.cpp
+    src/attention_v05.cpp
+    src/pipeline_v05.cpp
     src/c_api_v03.cpp
     src/c_api_v04.cpp
     src/kernels_q6k_v06.cpp
     src/q6k_tensor_v06.cpp
+    src/layer_recurrent_v06.cpp
+    src/layer_attention_v06.cpp
+    src/model_v06.cpp
+    src/session_v06.cpp
+    src/tokenizer_v07.cpp
+    src/generate_v07.cpp
 )
 target_include_directories(mmx-tensor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(mmx-tensor PRIVATE -Wall -Wextra -Wpedantic)
 find_package(Threads REQUIRED)
 target_link_libraries(mmx-tensor PRIVATE Threads::Threads)
-# Independent test-only double-precision oracle; links no engine code or ggml.
+# Independent test-only double-precision oracles; no engine code or ggml.
 add_library(mmx-oracle-v04 SHARED tests/oracle_v04.cpp)
 target_compile_options(mmx-oracle-v04 PRIVATE -O2 -Wall -Wextra -Wpedantic)
+add_library(mmx-oracle-recurrent-v05 SHARED tests/oracle_v04.cpp tests/oracle_recurrent_v05.cpp)
+target_compile_options(mmx-oracle-recurrent-v05 PRIVATE -O2 -Wall -Wextra -Wpedantic)
+add_library(mmx-oracle-attention-v05 SHARED tests/oracle_attention_v05.cpp)
+target_compile_options(mmx-oracle-attention-v05 PRIVATE -O2 -Wall -Wextra -Wpedantic)
 add_library(mmx-oracle-q6k-v06 SHARED tests/oracle_q6k_v06.cpp)
 target_compile_options(mmx-oracle-q6k-v06 PRIVATE -O2 -Wall -Wextra -Wpedantic)
+add_library(mmx-oracle-v06 SHARED tests/oracle_v06.cpp)
+target_compile_options(mmx-oracle-v06 PRIVATE -O2 -Wall -Wextra -Wpedantic)
 add_library(mmx-q6k-bench-v06 SHARED tests/bench_q6k_v06.cpp)
 target_link_libraries(mmx-q6k-bench-v06 PRIVATE mmx-tensor)
 target_compile_options(mmx-q6k-bench-v06 PRIVATE -O2 -Wall -Wextra -Wpedantic)
@@ -44,4 +60,12 @@ enable_testing()
 add_test(NAME v02-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_v02.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so)
 add_test(NAME v03-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_v03.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so)
 add_test(NAME v04-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_v04.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v04.so)
+add_test(NAME v05-kernels-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_kernels_v05.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so)
+add_test(NAME v05-recurrent-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_recurrent_v05.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so)
+add_test(NAME v05-attention-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_attention_v05.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so)
+add_test(NAME v05-pipeline-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_pipeline_v05.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so)
 add_test(NAME v06-q6k-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_q6k_v06.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-q6k-v06.so)
+add_test(NAME v06-model-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_model_v06.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so)
+add_test(NAME v06-recurrent-full-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_recurrent_full_v06.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so)
+add_test(NAME v06-attention-full-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_attention_full_v06.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so)
+add_test(NAME v06-session-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_session_v06.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so)

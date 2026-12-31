@@ -49,6 +49,11 @@ int MemoryBudget::reserve(Category category, uint64_t bytes) {
     return MMX_OK;
 }
 
+void MemoryBudget::note_rejected() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    ++rejected_;
+}
+
 int MemoryBudget::release(Category category, uint64_t bytes) {
     const int c = static_cast<int>(category);
     if (c < 0 || c >= kBudgetCategoryCount) return MMX_E_INVALID;
