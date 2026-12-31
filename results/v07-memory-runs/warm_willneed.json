@@ -1,0 +1,273 @@
+{
+  "schema": "micromaxxer-v07-memory-bench-run-v1",
+  "config": {
+    "label": "warm_willneed",
+    "cache_mode": "keep",
+    "fadvise": "willneed",
+    "capacity": 128,
+    "workers": 2,
+    "buffers": 2,
+    "tile_bytes": 1048576,
+    "prefill_chunk": 16,
+    "tokens": [
+      9707,
+      11
+    ]
+  },
+  "model": {
+    "path": "/home/aakaa/opt/local-2b/models/Huihui-Qwen3.5-2B-abliterated.i1-Q4_0.gguf",
+    "file_bytes": 1204847328,
+    "read_only": true,
+    "tensor_storage_bytes": 1193884928,
+    "tensor_count": 320,
+    "tied_lm_head": 1
+  },
+  "eval": {
+    "rc": 0,
+    "error": 0,
+    "wall_ns": 18465079778,
+    "measured_eval_ns": 18466670899,
+    "whole_child_post_harness_ns": 18699090156,
+    "io_ns": 24551031172,
+    "io_wait_ns": 22157801145,
+    "compute_ns": 3552803875,
+    "weights_bytes_read_logical": 1193888288,
+    "tokens_evaluated": 2,
+    "prefill_chunks": 1,
+    "budget_peak_bytes": 50528278,
+    "budget_rejected": 0,
+    "logits": {
+      "all_finite": true,
+      "argmax_token": 220,
+      "argmax_logit": 13.919636,
+      "sha256_raw_le_f32": "b2fac519b18f4e8c9fc05a3b0b6a45efe2d641c43b9f9fad365fb17d8f30eb99"
+    }
+  },
+  "breakdown": {
+    "embedding": {
+      "wall_ms": 0.926,
+      "bytes_read": 3360,
+      "tiles": 2
+    },
+    "recurrent": {
+      "wall_ms": 10108.777,
+      "bytes_read": 599641344,
+      "tiles": 900
+    },
+    "attention": {
+      "wall_ms": 4014.511,
+      "bytes_read": 177057792,
+      "tiles": 252
+    },
+    "final_norm": {
+      "wall_ms": 13.222,
+      "bytes_read": 8192
+    },
+    "tied_head": {
+      "wall_ms": 4293.392,
+      "bytes_read": 417177600,
+      "tiles": 398
+    },
+    "profile_chunks": 1,
+    "profile_tokens": 2
+  },
+  "memory": {
+    "budget_limit": 268435456,
+    "budget_peak_total": 50528278,
+    "budget_peak_by_category": {
+      "staging": 4194304,
+      "reader_workspace": 0,
+      "cache": 115328,
+      "scheduler_metadata": 77974,
+      "kernel_workspace": 1024,
+      "activations": 1435904,
+      "recurrent_conv_state": 41525248,
+      "attention_kv": 3153920,
+      "hidden_io": 1026048
+    },
+    "budget_current_after_eval": 23416907,
+    "budget_current_after_close": 0,
+    "rss_peak_kib": 76932,
+    "rss_hwm_kib": 76656,
+    "rss_after_kib": 33476,
+    "rss_anon_kib": 19388,
+    "rss_file_kib": 14088,
+    "rss_shmem_kib": 0,
+    "vmrss_before_kib": 25696,
+    "cgroup_path": "/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798694429-1105375.service",
+    "cgroup_memory_current_before": 748552192,
+    "cgroup_memory_current_after": 748552192,
+    "cgroup_memory_peak_observed": 805306368,
+    "cgroup_memory_sampled_peak": 805306368,
+    "cgroup_memory_events_delta": {
+      "high": 0,
+      "low": 0,
+      "max": 4610,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    },
+    "cgroup_memory_swap_before": {
+      "current": 0,
+      "peak": 0
+    },
+    "cgroup_memory_swap_after": {
+      "current": 0,
+      "peak": 0
+    },
+    "mem_available_before_kib": 1618524,
+    "mem_available_min_kib": 1542720,
+    "mem_available_after_kib": 1609076,
+    "mem_free_before_kib": 456964,
+    "mem_free_after_kib": 442308,
+    "cached_before_kib": 1627272,
+    "cached_after_kib": 1627508,
+    "swap_free_before_kib": 1392096,
+    "swap_free_min_kib": 1392100,
+    "swap_free_after_kib": 1392956,
+    "sampler_samples": 867,
+    "swap_note": "host swap is zram0; no custom swap manager; MemorySwapMax=0 confines this run cgroup"
+  },
+  "storage": {
+    "cache_residency_before": {
+      "resident_pages": 174876,
+      "total_pages": 294153,
+      "resident_bytes": 716292096,
+      "file_bytes": 1204847328,
+      "resident_fraction": 0.5945
+    },
+    "cache_drop": null,
+    "cache_residency_conditioned": {
+      "resident_pages": 174876,
+      "total_pages": 294153,
+      "resident_bytes": 716292096,
+      "file_bytes": 1204847328,
+      "resident_fraction": 0.5945
+    },
+    "cache_residency_after": {
+      "resident_pages": 171430,
+      "total_pages": 294153,
+      "resident_bytes": 702177280,
+      "file_bytes": 1204847328,
+      "resident_fraction": 0.5828
+    },
+    "eval_io": {
+      "cancelled_write_bytes": 0,
+      "rchar": 1196681087,
+      "read_bytes": 1023655936,
+      "syscr": 7573,
+      "syscw": 0,
+      "wchar": 0,
+      "write_bytes": 0
+    },
+    "run_io": {
+      "cancelled_write_bytes": 0,
+      "rchar": 1206829200,
+      "read_bytes": 1034616832,
+      "syscr": 7849,
+      "syscw": 0,
+      "wchar": 0,
+      "write_bytes": 0
+    },
+    "physical_read_bytes_eval": 1023655936,
+    "logical_bytes_rchar_eval": 1196681087,
+    "weights_bytes_logical": 1193888288,
+    "cache_served_bytes_estimate": 170232352,
+    "cache_hit_ratio_estimate": 0.1426,
+    "physical_read_bytes_per_logical": 0.8574,
+    "major_faults_run": 0,
+    "minor_faults_run": 14000,
+    "context_switches_run": {
+      "voluntary": 3698,
+      "involuntary": 3321
+    },
+    "major_faults_eval": 0,
+    "minor_faults_eval": 8029,
+    "context_switches_eval": {
+      "voluntary": 3678,
+      "involuntary": 3245
+    },
+    "psi_memory_eval_delta_us": {
+      "some": 78330,
+      "full": 69196
+    },
+    "psi_memory_after": {
+      "some": {
+        "total": 1882911001
+      },
+      "full": {
+        "total": 1649254514
+      }
+    },
+    "vmstat_eval_delta": {
+      "nr_file_pages": 3334,
+      "nr_shmem": -1849,
+      "pgmajfault": 219,
+      "pgscan_direct": 0,
+      "pgscan_kswapd": 48135,
+      "pgsteal_direct": 0,
+      "pgsteal_kswapd": 46513,
+      "pswpin": 123,
+      "pswpout": 0,
+      "workingset_activate_file": 0,
+      "workingset_refault_file": 250056
+    },
+    "swap_before": {
+      "swaps": [
+        {
+          "path": "/dev/zram0",
+          "type": "partition",
+          "size_kib": 4194300,
+          "used_kib": 2802204,
+          "priority": 100
+        }
+      ],
+      "vmstat_pswpin": 11037415,
+      "vmstat_pswpout": 15078337,
+      "zram0_mm_stat": {
+        "orig_data_size": 2754256896,
+        "compr_data_size": 738109271,
+        "mem_used_total": 755650560,
+        "mem_limit": 0,
+        "mem_used_max": 755707904,
+        "same_pages": 10543,
+        "pages_compacted": 211116,
+        "huge_pages": 43617,
+        "pages_shown": 64787
+      },
+      "zram0_comp_algorithm": "lzo-rle lzo lz4 lz4hc [zstd] deflate 842"
+    },
+    "swap_after": {
+      "swaps": [
+        {
+          "path": "/dev/zram0",
+          "type": "partition",
+          "size_kib": 4194300,
+          "used_kib": 2801344,
+          "priority": 100
+        }
+      ],
+      "vmstat_pswpin": 11037545,
+      "vmstat_pswpout": 15078337,
+      "zram0_mm_stat": {
+        "orig_data_size": 2753716224,
+        "compr_data_size": 737962404,
+        "mem_used_total": 755650560,
+        "mem_limit": 0,
+        "mem_used_max": 755707904,
+        "same_pages": 10543,
+        "pages_compacted": 211116,
+        "huge_pages": 43617,
+        "pages_shown": 64787
+      },
+      "zram0_comp_algorithm": "lzo-rle lzo lz4 lz4hc [zstd] deflate 842"
+    },
+    "swap_pswpin_delta": 130,
+    "swap_pswpout_delta": 0
+  },
+  "notes": [
+    "/proc/self/io read_bytes counts block-device bytes; rchar counts bytes returned by read syscalls. cache_served_bytes_estimate = max(0, logical - physical_read_bytes_eval).",
+    "Page cache faulted from the model is charged to the run cgroup and is reclaimable; it is not engine-managed memory.",
+    "Host swap is zram0 (configured by the host, not by MicroMaxxer); runs use MemorySwapMax=0 so any host swap activity is not from this scope."
+  ]
+}

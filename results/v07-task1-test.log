@@ -1,0 +1,28 @@
+Safety gate: MemAvailable=1127652 KiB; MemoryMax=384M; swap disabled
+Running as unit: mmx-v06-1798692987-1049405.service; invocation ID: 976604f29b8143189bbc45d207770a4b
+test_01_prefix_lengths_1_2_4_8_16_vs_oracle (__main__.FullGraphV07Tests.test_01_prefix_lengths_1_2_4_8_16_vs_oracle)
+All 248,320 logits for fresh 1/2/4/8/16-token prefills. ... PREFIX_LENGTHS_DONE {"1": [4.53e-06, 89936], "2": [2.98e-06, 77748], "4": [3.099e-06, 2235], "8": [2.861e-06, 3250], "16": [3.338e-06, 46424]}
+ok
+test_02_persistent_continuation_vs_oracle (__main__.FullGraphV07Tests.test_02_persistent_continuation_vs_oracle)
+One session continues 1+1+2+4+8 tokens to 16; checks every prefix. ... PERSISTENT_DONE {"1": 4.53e-06, "2": 2.98e-06, "4": 3.099e-06, "8": 2.861e-06, "16": 3.338e-06, "fresh_1_token": 4.53e-06}
+ok
+test_03_chunked_vs_sequential (__main__.FullGraphV07Tests.test_03_chunked_vs_sequential)
+16 tokens with prefill_chunk=16 vs 8 vs 4 (chunk boundaries). ... CHUNKED_DONE {"16": 3.338e-06, "8": 0.0, "4": 0.0}
+ok
+test_04_reset_failure_cancel_rollback (__main__.FullGraphV07Tests.test_04_reset_failure_cancel_rollback)
+Fault/cancel at multiple streaming stages preserve state; retry and ... ROLLBACK_DONE {"base_2": 2.9802322387695312e-06, "fault_first_read": null, "fault_mid_graph": null, "fault_late_graph": null, "fault_eof": null, "retry_after_faults_3": 3.814697265625e-06, "cancel_pre": null, "cancel_mid": null, "retry_after_cancel_4": 3.0994415283203125e-06, "reset_prefix_2": 2.9802322387695312e-06}
+ok
+test_05_forced_scalar_vs_avx2_and_oracle (__main__.FullGraphV07Tests.test_05_forced_scalar_vs_avx2_and_oracle)
+AVX2 and MMX_FORCE_SCALAR=1 full-graph logits vs oracle. ... SCALAR_DONE {"scalar_vs_oracle_max_abs": 2.9802322387695312e-06, "scalar_vs_avx2_max_abs": 0.0, "avx2_vs_oracle_max_abs": 2.9802322387695312e-06}
+ok
+WROTE_REPORT=/home/aakaa/Projects/micromaxxer-v0.1/results/v07-task1-verification.json
+
+----------------------------------------------------------------------
+Ran 5 tests in 791.551s
+
+OK
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 13min 15.106s
+             CPU time consumed: 5min 24.577s
+                   Memory peak: 384M (swap: 0B)

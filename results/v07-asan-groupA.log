@@ -1,0 +1,28 @@
+Safety gate: MemAvailable=1266676 KiB; MemoryMax=768M; swap disabled
+Running as unit: mmx-v06-1798695579-1163524.service
+Test project /home/aakaa/Projects/micromaxxer-v0.1/build-v06-asan
+    Start 1: v02-correctness
+1/8 Test #1: v02-correctness ..................   Passed    0.45 sec
+    Start 2: v03-correctness
+2/8 Test #2: v03-correctness ..................   Passed    8.69 sec
+    Start 3: v04-correctness
+3/8 Test #3: v04-correctness ..................   Passed   84.02 sec
+    Start 4: v05-kernels-correctness
+4/8 Test #4: v05-kernels-correctness ..........   Passed    1.77 sec
+    Start 5: v05-recurrent-correctness
+5/8 Test #5: v05-recurrent-correctness ........   Passed  127.76 sec
+    Start 6: v05-attention-correctness
+6/8 Test #6: v05-attention-correctness ........   Passed   50.60 sec
+    Start 7: v05-pipeline-correctness
+7/8 Test #7: v05-pipeline-correctness .........   Passed  115.63 sec
+    Start 8: v06-q6k-correctness
+8/8 Test #8: v06-q6k-correctness ..............   Passed   17.19 sec
+
+100% tests passed out of 8
+
+Total Test time (real) = 406.86 sec
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 6min 47.423s
+             CPU time consumed: 7min 12.554s
+                   Memory peak: 768M (swap: 0B)

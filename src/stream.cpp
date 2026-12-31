@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <cstdlib>
 #include <chrono>
 #include <cstring>
 #include <fcntl.h>
@@ -54,6 +55,16 @@ bool fault_take_io(int* mode, int* delay_us) {
     return true;
 }
 
+int parse_fadvise_mode() {
+    const char* v = std::getenv("MMX_V06_FADVISE");
+    if (!v || std::strcmp(v, "none") == 0) return 0;
+    if (std::strcmp(v, "sequential") == 0) return 1;
+    if (std::strcmp(v, "willneed") == 0) return 2;
+    if (std::strcmp(v, "noreuse") == 0) return 3;
+    if (std::strcmp(v, "dontneed_after") == 0) return 4;
+    return 0;
+}
+
 } // namespace
 
 bool fault_take_producer_start() { return take_positive_counter(g_fault_producer); }
@@ -97,6 +108,7 @@ std::unique_ptr<TileStream> TileStream::open(const std::string& path, uint64_t t
         s->range_length_ = range.length;
         s->tile_size_ = range.tile_size;
         s->buffer_count_ = range.buffer_count;
+        s->fadvise_mode_ = parse_fadvise_mode();
         s->external_cancel_ = external_cancel;
         s->total_tiles_ = range.length / range.tile_size +
                           (range.length % range.tile_size ? 1 : 0);
@@ -110,6 +122,14 @@ std::unique_ptr<TileStream> TileStream::open(const std::string& path, uint64_t t
         s->file_size_ = static_cast<uint64_t>(st.st_size);
         if (tensor_offset > s->file_size_ || tensor_bytes > s->file_size_ - tensor_offset) {
             return fail(MMX_E_RANGE);
+        }
+        if (s->fadvise_mode_ >= 1 && s->fadvise_mode_ <= 3) {
+            const int advice = s->fadvise_mode_ == 1 ? POSIX_FADV_SEQUENTIAL :
+                               s->fadvise_mode_ == 2 ? POSIX_FADV_WILLNEED :
+                                                      POSIX_FADV_NOREUSE;
+            (void)::posix_fadvise(s->fd_,
+                                  static_cast<off_t>(tensor_offset + range.offset),
+                                  static_cast<off_t>(range.length), advice);
         }
 
         int rc = s->staging_hold_.acquire(&budget, kStaging, s->staging_bytes_reserved_);
@@ -307,6 +327,7 @@ int TileStream::release(uint64_t token) {
     Slot& slot = slots_[static_cast<size_t>(held_slot_)];
     if (slot.state != SlotState::Held) return MMX_E_BAD_LEASE;
     const uint64_t length = slot.length;
+    const uint64_t released_offset = slot.file_offset;
     slot.state = SlotState::Free;
     slot.length = 0;
     slot.tile_index = 0;
@@ -319,6 +340,10 @@ int TileStream::release(uint64_t token) {
     held_slot_ = -1;
     held_token_ = 0;
     cv_.notify_all();
+    if (fadvise_mode_ == 4 && fd_ >= 0) {
+        (void)::posix_fadvise(fd_, static_cast<off_t>(released_offset),
+                              static_cast<off_t>(length), POSIX_FADV_DONTNEED);
+    }
     return MMX_OK;
 }
 

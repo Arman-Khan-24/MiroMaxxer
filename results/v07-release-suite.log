@@ -1,0 +1,40 @@
+Safety gate: MemAvailable=1085504 KiB; MemoryMax=768M; swap disabled
+Running as unit: mmx-v06-1798694887-1123889.service
+Test project /home/aakaa/Projects/micromaxxer-v0.1/build-v06
+      Start  1: v02-correctness
+ 1/14 Test  #1: v02-correctness ..................   Passed    0.56 sec
+      Start  2: v03-correctness
+ 2/14 Test  #2: v03-correctness ..................   Passed    5.71 sec
+      Start  3: v04-correctness
+ 3/14 Test  #3: v04-correctness ..................   Passed   20.12 sec
+      Start  4: v05-kernels-correctness
+ 4/14 Test  #4: v05-kernels-correctness ..........   Passed    2.48 sec
+      Start  5: v05-recurrent-correctness
+ 5/14 Test  #5: v05-recurrent-correctness ........   Passed   53.86 sec
+      Start  6: v05-attention-correctness
+ 6/14 Test  #6: v05-attention-correctness ........   Passed   11.72 sec
+      Start  7: v05-pipeline-correctness
+ 7/14 Test  #7: v05-pipeline-correctness .........   Passed   32.90 sec
+      Start  8: v06-q6k-correctness
+ 8/14 Test  #8: v06-q6k-correctness ..............   Passed   11.78 sec
+      Start  9: v06-model-correctness
+ 9/14 Test  #9: v06-model-correctness ............   Passed    5.86 sec
+      Start 10: v06-recurrent-full-correctness
+10/14 Test #10: v06-recurrent-full-correctness ...   Passed   44.79 sec
+      Start 11: v06-attention-full-correctness
+11/14 Test #11: v06-attention-full-correctness ...   Passed   22.19 sec
+      Start 12: v06-session-correctness
+12/14 Test #12: v06-session-correctness ..........   Passed  191.04 sec
+      Start 13: v07-tokenizer-correctness
+13/14 Test #13: v07-tokenizer-correctness ........   Passed    7.82 sec
+      Start 14: v07-generate-correctness
+14/14 Test #14: v07-generate-correctness .........   Passed  206.99 sec
+
+100% tests passed out of 14
+
+Total Test time (real) = 619.02 sec
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 10min 19.722s
+             CPU time consumed: 6min 1.567s
+                   Memory peak: 768M (swap: 0B)

@@ -1,0 +1,16 @@
+Safety gate: MemAvailable=1717552 KiB; MemoryMax=768M; swap disabled
+Running as unit: mmx-v06-1798697285-1201647.service
+Test project /home/aakaa/Projects/micromaxxer-v0.1/build-v06-asan
+    Start 13: v07-tokenizer-correctness
+1/2 Test #13: v07-tokenizer-correctness ........   Passed   26.77 sec
+    Start 14: v07-generate-correctness
+2/2 Test #14: v07-generate-correctness .........   Passed  965.83 sec
+
+100% tests passed out of 2
+
+Total Test time (real) = 992.96 sec
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 16min 34.441s
+             CPU time consumed: 27min 6.042s
+                   Memory peak: 768M (swap: 0B)

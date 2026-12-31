@@ -185,6 +185,7 @@ private:
     uint64_t tile_size_{0};
     uint64_t total_tiles_{0};
     uint32_t buffer_count_{0};
+    int fadvise_mode_{0}; /* 0 none, 1 sequential, 2 willneed, 3 noreuse, 4 evict-after */
 
     MemoryBudget* budget_{nullptr};
     BudgetHold staging_hold_;

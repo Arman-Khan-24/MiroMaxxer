@@ -1,5 +1,97 @@
 # MicroMaxxer development
 
+## v0.7 — native tokenizer, generation, full-graph verification, storage telemetry
+
+Added `include/mmx_tokenizer_v07.h`, `src/tokenizer_v07.cpp`,
+`scripts/gen_unicode_v07.py`, generated `include/mmx_unicode_v07.hpp`,
+`include/mmx_eval_v07.h`, `include/mmx_generate_v07.h`,
+`src/generate_v07.cpp`, `tests/ref_tokenizer_v07.py`,
+`tests/test_tokenizer_v07.py`, `tests/test_generate_v07.py`,
+`tests/test_fullgraph_v07.py`, `scripts/run_v07_memory_bench.py`; extended
+`src/session_v06.cpp`, `src/stream.cpp`, `include/mmx_engine.hpp`, and
+`CMakeLists.txt`. All v0.2–v0.6 APIs, tests, and defaults are preserved.
+
+- **Tokenizer (Task 2):** native GPT-2 byte-level BPE driven by the actual GGUF
+  metadata arrays (vocab 248,320; merges 247,587; 33 special tokens; `gpt2`
+  model, `qwen35` pre-tokenizer; EOS 248046 `<|im_end|>`, pad 248044
+  `<|endoftext|>`, no BOS). Implements the byte→Unicode alphabet, Unicode
+  category/White_Space tables matching Python `unicodedata`, greedy
+  minimum-rank merges with open-addressed lookup, atomic special-token
+  matching, and UTF-8 safe incremental decode (incomplete trailing codepoint
+  withheld; `DECODE_RAW` lossless). Tokenizer tables are reserved under
+  `kSchedulerMetadata` within 16 MiB. Tested against an independent pure-Python
+  reference (`tests/ref_tokenizer_v07.py`); 9/9 tests passed in 9.46 s, peak
+  151.1 MiB, swap 0. Real vectors: `Hello` → `[9419]`, `Hello, world!\n` →
+  `[9419, 11, 1814, 0, 198]`, `The capital of France is` →
+  `[760, 6511, 314, 9338, 369]`.
+- **Eval workspace and generator (Task 3):** `mmx_eval_v07_workspace` reserves
+  shadow recurrent state (20,201,472 B), hidden ping-pong, and logits once;
+  `mmx_session_v07_eval` accepts optional caller logits and/or an in-place
+  `logits_view`. Legacy `mmx_session_v06_eval` semantics/tolerances unchanged.
+  Sampler supports greedy, temperature, top-K, top-P, and repetition penalty
+  with SplitMix64, preallocated arrays, and greedy lowest-ID tie-break.
+  Generator owns workspace + sampler + history; resets the session, prefills
+  the prompt, samples, checks EOS/stop-id/max/context/cancel, and commits every
+  emitted token through the session; terminal EOS/stop token is excluded from
+  `out_tokens`; failures leave prior state untouched. Native greedy run:
+  prompt `The capital of France is` → tokens `[11751, 13]` → output
+  ` Paris.` (prefill 19.12 s, per-token loop 34.85 s for 2 tokens, 5 prompt + 2
+  generated evaluated; workspace logits match legacy path within `1e-5`).
+  Five generation tests cover sampler modes/budget, validation/lifecycle,
+  mock-tokenizer callback interface, workspace parity + native greedy,
+  EOS/stop-id/context-full and cancellation.
+- **Full-graph verification (Task 1):** `tests/test_fullgraph_v07.py` verifies
+  all 248,320 logits against an independent incremental double-precision
+  oracle for 1/2/4/8/16-token prefills, persistent 1+1+2+4+8 continuation,
+  chunked (16/8/4) vs sequential, reset/determinism, IO/EOF/cancel rollback at
+  first/mid/late reads, retry, and AVX2 vs forced scalar. Release run 5/5
+  passed in 791.55 s: worst oracle abs diff `4.53e-06` (1 token, index 89936);
+  chunked vs sequential `0.0`; forced scalar vs AVX2 `0.0`; all rollback cases
+  left length, budget, and 248,320 caller sentinels untouched. Report:
+  `results/v07-task1-verification.md` + JSON/log.
+- **Streaming storage hooks (Task 4):** `TileStream::open` reads
+  `MMX_V06_FADVISE` (`none` default, `sequential`, `willneed`, `noreuse`,
+  `dontneed_after`) and applies `posix_fadvise` per tensor range; no API/ABI
+  change and default behavior identical. `scripts/run_v07_memory_bench.py`
+  runs isolated child processes per configuration and records engine budget,
+  RSS/RssAnon/RssFile, cgroup memory/events/swap, model page-cache residency
+  (mincore before/conditioned/after), `/proc/self/io` bytes, major/minor
+  faults, context switches, PSI memory pressure, swap/zram counters, IO wait
+  vs compute, and cache-hit estimates across cold-ish/warm, fadvise modes,
+  tile sizes, workers, and buffers. Audit: weights stay file-backed read-only
+  through bounded `pread`; active recurrent layer holds one extra 1,122,304 B
+  working state copy plus eval shadow, making the 41,525,248 B recurrent-state
+  peak at 2 tokens (18 persistent + 18 shadow + 1 working layer); tied Q6_K LM
+  head re-streams `token_embd.weight` (417,177,600 B); F32 expansion would be
+  2,034,237,440 B and a retained Q6_K copy 417 MB, both rejected.
+- **Memory/storage matrix results (Task 4):** Release run under `MemoryMax=768M`,
+  `MemorySwapMax=0` completed 16 configurations in 370.74 s with identical logits
+  (SHA-256 `b2fac519…`, argmax `[220]`) and every budget returning to 0 B.
+  Cache-dropped cold evals read 1,199–1,276 MB physically and took 20.0–27.8 s;
+  warm kept-cache default repeats read 574–598 MB (≈50–52% page-cache hits) and
+  took **10.8–11.5 s**. Engine budget peak stayed 47.4–63.1 MB and RSS 71.7–86.8
+  MiB across all configs; scope cgroup peak reached the 768 MiB cap (805 MB) only
+  because model page cache is charged to the scope, and the scope swap stayed 0
+  (host zram0 swap/PSI/vmstat deltas are host-wide). `posix_fadvise` hints gave no
+  consistent gain; `dontneed_after` evicted cache to 60 MB after the run and
+  forced 1,370 MB reads. Workers/buffers/tile sweep traded 47.4→63.1 MB budget
+  and 72→87 MiB RSS with no wall-time win; 2 workers × 2 buffers × 1 MiB tile
+  remains the default. Report: `results/v07-memory-report.md` + JSON/per-run logs.
+- **Validation:** Release CTest entries 1–14 passed 14/14 in 619.02 s
+  (`results/v07-release-suite.log`); v0.7 full-graph 5/5 in 791.55 s
+  (`results/v07-task1-test.log`). Debug ASan+UBSan (`build-v06-asan`
+  rebuilt after the stream/engine changes) passed group A entries 1–8
+  (8/8, 406.86 s, `results/v07-asan-groupA.log`), group B entries 9–12
+  (4/4, 1,286.64 s, `results/v07-asan-groupB.log`), and v0.7 entries 13–14
+  (2/2, 992.96 s: tokenizer 26.77 s, generator 965.83 s,
+  `results/v07-asan-v07.log`); zero AddressSanitizer/UBSan diagnostics.
+  Full-graph (entry 15) was run in Release only; the ASan run time would
+  exceed the 1,800 s safe-run limit.
+- **Limitations:** still one validated Qwen3.5 2B Q4_0 layout; CPU-only
+  seconds-per-token streaming; no CLI/chat UI; host swap is zram0 configured
+  outside MicroMaxxer and never used as engine memory; no custom swap manager;
+  no sparse/MoE/Blood integration yet.
+
 ## v0.5 — blocks 0→1→2→3 integration and AVX2 kernels
 
 Added `include/mmx_recurrent_v05.h`, `include/mmx_attention_v05.h`,

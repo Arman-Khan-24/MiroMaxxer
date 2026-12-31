@@ -201,18 +201,60 @@ Eval `io_ns` was 36,428.6 ms and `io_wait_ns` 34,912.4 ms (summed across 2 worke
 | Total wall | 53.97 s |
 | Managed budget peak during probe | 48,472,470 B (budget limit 160 MiB) |
 
-This is a single observed run from the native generator with workspace logits parity against the legacy session path (all 248,320 logits within 1e-5). It is **not** a formal throughput benchmark: at ~54 s for 5 prompt + 2 generated tokens, this is seconds per token on the 4 GB HDD laptop. The expanded v0.7 benchmark matrix is in progress.
+This is a single observed run from the native generator with workspace logits parity against the legacy session path (all 248,320 logits within 1e-5). It is **not** a formal throughput benchmark: at ~54 s for 5 prompt + 2 generated tokens, this is seconds per token on the 4 GB HDD laptop.
+
+### Full-graph verification — v0.7 (recorded)
+
+`tests/test_fullgraph_v07.py` under `scripts/v06-safe-run.sh` (`MemoryMax=384M`, `MemorySwapMax=0`): **5/5 tests passed in 791.55 s** (independent double-precision oracle stream build 332.54 s; budget returned to 0 B after every case; cgroup swap 0 B). Every case compares all **248,320 logits**.
+
+| Case | Result |
+|---|---|
+| Fresh prefills 1 / 2 / 4 / 8 / 16 tokens vs oracle | max abs `4.530e-06` (1 token, index 89,936; ref −2.041124, got −2.041120); others `2.861e-06`–`3.338e-06`; max rel for `\|ref\|≥0.01` ≤ `2.37e-04` |
+| Persistent continuation 1+1+2+4+8 = 16 (recurrent state + 6 KV caches) | same envelope: `4.530e-06`, `2.980e-06`, `3.099e-06`, `2.861e-06`, `3.338e-06`; fresh 1-token `4.530e-06`; bit-identical determinism (`0.0` diff) |
+| Chunked vs sequential prefill (16 / 8 / 4) | max abs `0.0` for chunks 8 and 4 vs sequential; all vs oracle `3.338e-06`; wall 18.79 s / 28.69 s / 57.21 s |
+| IO fault rollback (first / mid / late tensors), EOF, pre-cancel, cancel at 0.1 s | all return `MMX_E_IO` / `MMX_E_EOF` / `MMX_E_CANCELLED`; length 2, budget current 20,467,787 B, all 248,320 caller sentinels untouched, `tokens_evaluated=0`; retry then matches oracle ≤ `3.815e-06`; reset is bit-identical |
+| AVX2 vs forced scalar (`MMX_FORCE_SCALAR=1`) | both vs oracle `2.980e-06`; scalar vs AVX2 `0.0`; wall 18.385 s vs 19.441 s |
+
+Tolerances are the v0.6 bounds, unchanged: oracle `1e-2 / 5e-3`, path equivalence `1e-4 / 1e-4`, chunked `5e-4 / 5e-4`, scalar parity `1e-6 / 1e-5`. Full report: [results/v07-task1-verification.md](results/v07-task1-verification.md) and JSON/log artifacts.
+
+### Memory, storage, and cache — v0.7 matrix (recorded)
+
+`scripts/run_v07_memory_bench.py` under `scripts/v06-safe-run.sh` (`MemoryMax=768M`, `MemorySwapMax=0`): 16 configurations, one isolated child process each, same 2-token eval `[9707, 11]`, all 16 producing **identical logits** (SHA-256 `b2fac519…`, argmax `[220]`). Full 16-row table: [results/v07-memory-report.md](results/v07-memory-report.md).
+
+| Configuration | Wall s | Physical read MB | Hit est. | Cache before/cond/after MB | Engine budget MB | RSS MiB |
+|---|---:|---:|---:|---|---:|---:|
+| cold_default (`DONTNEED` drop, fadvise none) | 27.82 | 1198.9 | 0.00 | 0 / 0 / 685 | 50.5 | 74.7 |
+| cold_sequential | 20.02 | 1276.0 | 0.00 | 685 / 0 / 688 | 50.5 | 74.8 |
+| cold_willneed | 24.13 | 1234.1 | 0.00 | 715 / 0 / 678 | 50.5 | 74.8 |
+| warm_default_first / repeat | 11.54 / **10.76** | 598.4 / **573.8** | 0.50 / **0.52** | 692 / 692 / 678 · 685 / 685 / 683 | 50.5 | 74.7 / 76.6 |
+| warm_dontneed_after | 24.71 | 1370.3 | 0.00 | 455 / 455 / **60** | 50.5 | 74.8 |
+| workers1_buffers1 | 18.62 | 1206.9 | 0.00 | 60 / 60 / 241 | **47.4** | 71.7 |
+| tile_256k / 512k / 2M / 4M (warm sweep) | 26.11 / 22.53 / 18.55 / 18.56 | 755.6 / 1144.2 / 1094.6 / 1080.0 | 0.37 / 0.04 / 0.08 / 0.10 | — | 47.4 / 48.4 / 54.7 / **63.1** | 72.3 / 72.8 / 79.0 / **86.8** |
+
+The 1 MiB default row is `cold_default` above; the dedicated `tile_*` sweep ran with the cache kept.
+
+Key observed findings:
+
+- **Cold vs warm dominates.** With the file cache dropped, each eval physically reads 1.20–1.28 GB (≈ logical 1.194 GB) and takes 20.0–27.8 s. With ~690 MB already resident, repeated default runs read 574–598 MB physically (≈ 50–52% served by page cache) and take **10.8–11.5 s** — roughly half. Engine-managed peak stays 50.5 MB either way.
+- **Page cache cannot hold the full model under a 768 MiB scope cap.** The model file is 1.204 GB; the scope's charged page cache hits the 768 MiB cap (805 MB including RSS), so earlier cached pages get reclaimed as new misses are charged. The engine itself never exceeds its **50.5 MB** budget peak (recurrent states 41.5 MB, KV 3.2 MB, staging 2–4 MB, activations 1.4 MB, metadata 78 KB, hidden IO 1.0 MB) and process RSS peak is 72–87 MiB.
+- **`posix_fadvise` hints do not beat default streaming here.** Cold `sequential`/`willneed` did not reduce physical reads; warm versions reached only 12–15% hits; `dontneed_after` evicted the cache to 60 MB after the run and forced 1,370 MB of physical reads. Keep `MMX_V06_FADVISE=none` as default. Hints are advisory and cannot override cgroup caps or host reclaim.
+- **Worker/buffer/tile sweep is a memory trade, not a speed win.** `workers=1, buffers=1` drops engine budget to 47.4 MB and RSS to 71.7 MiB; larger tiles (2M/4M) raise budget to 54.7/63.1 MB and RSS to 79.0/86.8 MiB with no wall-time gain (18.55/18.56 s). Default 2 workers × 2 buffers × 1 MiB tile remains the recommended setting.
+- **Memory accounting is separated cleanly.** Engine budget 47–63 MB; RSS 72–87 MiB; scope cgroup peak up to 805 MB only because model page cache is charged to the scope. Scope swap is strictly 0 (`MemorySwapMax=0`); host `/dev/zram0` is configured outside MicroMaxxer and its host-wide swap deltas (PSI and `/proc/vmstat` are host-wide) come from other processes.
+- **Tied LM head reuse audit:** `token_embd.weight` is Q6_K 417,177,600 B and is re-streamed once per eval by the tied head (417 MB); the embedding phase reads only prompt rows (1,680 B each), so there is nothing to reuse. Retaining raw Q6_K (417 MB) exceeds the 50.5 MB engine peak and the 256 MiB default budget; F32 expansion would need 2,034,237,440 B (~2.03 GB), infeasible on this host. No in-budget partial reuse exists; the only lever is OS page cache, measured above. No custom swap manager or weight cache was added.
 
 ### Verification results
 
 | Suite | Result | Time |
 |---|---|---:|
 | Release CTest (v0.2–v0.6, 12 entries, 114 Python cases) | 12/12 passed | 391.75 s |
+| Release CTest v0.7 regression (v0.2–v0.7 entries 1–14; excludes long full-graph entry, which passed separately 5/5) | 14/14 passed | 619.02 s |
 | Forced scalar (`MMX_FORCE_SCALAR=1`, v0.6 suites) | 5/5 passed | 301.71 s |
-| Debug ASan+UBSan group A (v0.2–v0.6 entries 1–8) | 8/8 passed, no sanitizer errors | 421.12 s |
-| Debug ASan+UBSan group B (entries 9–12) | 4/4 passed, no sanitizer errors | 1,307.18 s |
-| v0.7 tokenizer tests | 9/9 passed | 9.46 s |
-| v0.7 generator tests (sampler, validation, mock, real greedy) | 5/5 passed | — |
+| Debug ASan+UBSan group A (entries 1–8) | 8/8 passed, no sanitizer errors | 406.86 s |
+| Debug ASan+UBSan group B (entries 9–12) | 4/4 passed, no sanitizer errors | 1,286.64 s |
+| Debug ASan+UBSan v0.7 tokenizer + generator (entries 13–14) | 2/2 passed, no sanitizer errors | 992.96 s |
+| v0.7 tokenizer tests (CTest entry) | 9/9 passed | 7.82 s |
+| v0.7 generator tests (CTest entry: sampler, validation, mock, real greedy) | 5/5 passed | 206.99 s |
+| v0.7 full-graph verification (all 248,320 logits, continuation, chunking, rollback/cancel, scalar) | 5/5 passed | 791.55 s |
 
 Full-model logits against the independent double oracle: **worst absolute difference 4.53e-06** across all 248,320 logits at index 89,936 (reference −2.041124, production −2.041120; relative 2.22e-06), tolerance `1e-2 / 5e-3`. Production prefill-vs-chunked and reset equivalence uses `1e-4 / 1e-4`; forced-scalar parity `1e-6 / 1e-5`; block-level vs oracle `3e-5 / 1e-3`. Logs and artifacts: [v0.6 test log](results/v06-fullgraph-tests.log), [v0.6 Stage 2 report](results/v06-stage2-report.md).
 
@@ -338,11 +380,13 @@ MMX_TEST_MEMORY_MAX=768M ./scripts/v06-safe-run.sh \
   ctest --test-dir build-v06 -R v06-session-correctness --output-on-failure
 ```
 
-Focused v0.7 suites:
+Focused v0.7 suites and benchmarks:
 
 ```bash
 python3 tests/test_tokenizer_v07.py build-v06/libmmx-tensor.so
 python3 tests/test_generate_v07.py build-v06/libmmx-tensor.so
+MMX_TEST_MEMORY_MAX=384M ./scripts/v06-safe-run.sh python3 tests/test_fullgraph_v07.py
+MMX_TEST_MEMORY_MAX=768M ./scripts/v06-safe-run.sh python3 scripts/run_v07_memory_bench.py
 ```
 
 <details>
@@ -374,15 +418,15 @@ MMX_FORCE_SCALAR=1 ctest --test-dir build-v06 -R "v06-(q6k|model|recurrent-full|
 python3 scripts/run_v06_fullgraph_bench.py
 ```
 
-The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/tensor/block foundations, v0.5 AVX2 kernels plus attention/pipeline, v0.6 Stage 1 Q6_K operations and Stage 2 full 24-block forward execution, and v0.7 native tokenizer + sampler + autoregressive generation with the allocation-free eval workspace. The expanded v0.7 full-graph verification matrix (1/2/4/8/16 tokens, continuation, chunking, failure/cancel rollback across stages, AVX2 vs forced scalar) and the expanded v0.7 memory/cache benchmark matrix are still in progress; the v0.6 results above are the recorded baseline.
+The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/tensor/block foundations, v0.5 AVX2 kernels plus attention/pipeline, v0.6 Stage 1 Q6_K operations and Stage 2 full 24-block forward execution, and v0.7 native tokenizer + sampler + autoregressive generation, the allocation-free eval workspace, full-graph verification (all 248,320 logits, 1/2/4/8/16 tokens, continuation, chunking, rollback/cancel, AVX2 vs forced scalar), and the storage/cache telemetry matrix. Recorded evidence: [v0.6 Stage 2 report](results/v06-stage2-report.md), [v0.7 Task 1 report](results/v07-task1-verification.md), [v0.7 memory report](results/v07-memory-report.md).
 
 <details>
 <summary><strong>Validation boundaries</strong></summary>
 
 - Oracles are test-only double-precision C++ code reading the GGUF bytes directly. They are independent of the engine but live in the same repository; they are not an external reference runtime.
-- The recorded v0.6 benchmark is a single controlled full-model eval call, not a statistical benchmark across many cache states.
+- The recorded v0.6 benchmark and the v0.7 memory matrix are single controlled full-model eval runs per configuration, not statistical distributions; host-wide PSI, swap, and reclaim counters include unrelated desktop activity, and host swap is configured outside MicroMaxxer.
 - The native generation run is a single observed run on the test laptop; it is not yet a formal latency/throughput benchmark.
-- ASan+UBSan runs set `detect_leaks=0`; leak checks are covered by budget-accounting assertions and separate functional checks.
+- ASan+UBSan runs set `detect_leaks=0`; leak checks are covered by budget-accounting assertions and separate functional checks. The v0.7 full-graph suite is exercised in Release (including forced scalar); ASan+UBSan covers the v0.2–v0.6 suites plus the v0.7 tokenizer and generator suites.
 
 </details>
 
@@ -390,12 +434,14 @@ The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/
 
 | Resource | What's inside |
 | :--- | :--- |
-| [Development record](DEVELOPMENT.md) | Version-by-version implementation notes, APIs, contracts, and limitations for v0.4–v0.5 |
+| [Development record](DEVELOPMENT.md) | Version-by-version implementation notes, APIs, contracts, and limitations for v0.4–v0.7 |
 | [Roadmap](ROADMAP.md) | Milestones from streaming proof through native inference, sparse/MoE, and Blood |
 | [v0.6 Stage 2 report](results/v06-stage2-report.md) | Full-model engine architecture, validation matrix, measured benchmark, memory breakdown |
 | [v0.6 benchmark JSON](results/v06-fullgraph-benchmarks.json) | Full single-run telemetry artifact (per-stage and per-block timings, budget, RSS, cache) |
 | [v0.6 test log](results/v06-fullgraph-tests.log) | Release, forced-scalar, and Debug ASan+UBSan logs |
 | [v0.6 tokenizer analysis](results/v06-tokenizer-analysis.md) | Verified GGUF tokenizer facts, special token table, byte alphabet |
+| [v0.7 Task 1 report](results/v07-task1-verification.md) | Full-graph verification: all 248,320 logits, continuation, chunking, rollback/cancel, AVX2 vs scalar |
+| [v0.7 memory report](results/v07-memory-report.md) | 16-configuration storage/cache/telemetry matrix, memory accounting separation, tied LM head audit |
 | [v0.6 full inference design](results/v06-full-inference-design.md) | Execution graph, contracts, and memory plan |
 | [External research audit](docs/external-research-integration-v06.md) | Evidence-tagged review of related projects and integration constraints |
 | [Source headers](include/) | Public C ABIs for tensor streaming, sessions, workspace eval, tokenizer, generator |
@@ -408,7 +454,7 @@ The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/
 - **No GPU:** CPU-only. AVX2 kernels are used when available; `MMX_FORCE_SCALAR=1` selects the scalar fallback at runtime.
 - **Memory accounting:** the managed `MemoryBudget` excludes Python/interpreter overhead, thread stacks, caller buffers, and OS page cache. Page cache faulted from the model file is charged to the cgroup and can force reclaim; the recorded v0.6 run hit its 768 MiB cgroup cap through page cache without OOM.
 - **Generation surface:** v0.7 provides the native tokenizer, sampler, and generator through a C ABI and Python tests. There is no polished CLI/chat UI, server, or streaming chat protocol yet. Context capacity is configured on the session; long-context generation has not been benchmarked.
-- **Verification in progress:** v0.7 full-graph verification and expanded memory/cache benchmarks are ongoing; the recorded evidence in this README is v0.2–v0.6 plus the v0.7 tokenizer and generation tests.
+- **v0.7 verification scope:** full-graph verification covers the recorded Qwen3.5 2B Q4_0 layout with the fixed 16-token prefix set; longer contexts and other layouts are not yet verified.
 - **No sparse/MoE, ternary, training, or Blood integration yet:** those are later roadmap milestones, not current features.
 - **Model weights are not distributed here:** you must provide your own read-only GGUF copy; the repository ships no model files.
 
