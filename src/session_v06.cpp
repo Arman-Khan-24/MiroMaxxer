@@ -3,9 +3,12 @@
 // 24-block plan, final RMSNorm, tied Q6_K LM head. No tokenizer, sampling, or
 // text generation here.
 #include "mmx_session_v06.h"
+#include "mmx_session_v08.h"
 #include "mmx_eval_v07.h"
 #include "mmx_recurrent_v06.h"
 #include "mmx_attention_v06.h"
+#include "mmx_attention_v08.h"
+#include "mmx_kv_cache.h"
 #include "mmx_q6k_v06.h"
 #include "mmx_qwen35_math_v05.hpp"
 #include "mmx_v06_io.hpp"
@@ -47,15 +50,28 @@ struct SessionImpl {
     uint64_t length{0};
     float* rec_states{nullptr};
     float* kv{nullptr};
+    mmx_kv_cache* cache{nullptr};
+    float* chunk_k{nullptr};
+    float* chunk_v{nullptr};
+    int32_t* token_history{nullptr};
+    bool use_cache{false};
+    float* capture_k{nullptr};
+    float* capture_v{nullptr};
+    uint64_t capture_tokens{0};
     BudgetHold rec_hold;
     BudgetHold kv_hold;
     BudgetHold meta_hold;
+    BudgetHold chunk_hold;
     uint64_t meta_bytes{0};
     mmx_session_v06_profile profile{};
 
     ~SessionImpl() {
+        if (cache) mmx_kv_cache_destroy(cache);
         delete[] rec_states;
         delete[] kv;
+        delete[] chunk_k;
+        delete[] chunk_v;
+        delete[] token_history;
     }
 };
 
@@ -131,13 +147,30 @@ int eval_impl(SessionImpl& s, const int32_t* token_ids, size_t n_tokens,
         return finish(MMX_E_CANCELLED, 0, 0);
     }
 
+    int rc = MMX_OK;
+    struct BackendTx {
+        mmx_kv_cache* cache{nullptr};
+        bool active{false};
+        ~BackendTx() {
+            if (cache && active) mmx_kv_cache_rollback_tx(cache);
+        }
+    } tx{s.cache, false};
+    if (s.cache) {
+        mmx_kv_inspect ci{};
+        if (mmx_kv_cache_inspect(s.cache, &ci) != MMX_OK || ci.length != s.length) {
+            return finish(MMX_E_INVALID, 0, 0);
+        }
+        rc = mmx_kv_cache_begin_tx(s.cache);
+        if (rc != MMX_OK) return finish(rc, 0, 0);
+        tx.active = true;
+    }
+
     const uint64_t old_length = s.length;
     const uint64_t chunk_cap = std::min<uint64_t>(s.prefill_chunk, n_tokens);
     const uint64_t hidden_hold_bytes = 2 * chunk_cap * kHidden * sizeof(float);
 
     const bool need_logits = (logits_out != nullptr) || (logits_view != nullptr);
     BudgetHold shadow_hold, hidden_hold, logits_hold;
-    int rc = MMX_OK;
     std::vector<float> shadow;
     std::vector<float> hidden;
     std::vector<float> logits_scratch;
@@ -252,6 +285,37 @@ int eval_impl(SessionImpl& s, const int32_t* token_ids, size_t n_tokens,
                 s.profile.block_bytes[b] += bs.weight_bytes_read;
                 s.profile.block_tiles[b] += bs.tiles;
                 accumulate_block_stats(bs, acc);
+            } else if (s.cache) {
+                const uint64_t attn_index = b / 4;
+                const uint64_t layer_stride = s.prefill_chunk * kAttnKvWidth;
+                float* nk = s.chunk_k + attn_index * layer_stride;
+                float* nv = s.chunk_v + attn_index * layer_stride;
+                mmx_attention_v08_params ap{};
+                ap.base.path = plan.path.c_str();
+                for (int i = 0; i < MMX_Q35_ATTN_TENSOR_COUNT; ++i) {
+                    ap.base.tensors[i] = pb.tensors[i];
+                }
+                ap.base.block_index = b;
+                ap.base.n_positions = static_cast<uint32_t>(chunk_n);
+                ap.base.tile_size = plan.tile_size;
+                ap.base.buffer_count = plan.buffer_count;
+                ap.base.workers = plan.workers;
+                ap.base.rms_eps = plan.rms_eps;
+                ap.base.rope_freq_base = plan.rope_freq_base;
+                ap.base.rope_dimensions = plan.rope_dimensions;
+                ap.base.cache_capacity = s.capacity;
+                ap.base.past_length = chunk_start;
+                ap.base.cancel_flag = s.cancel_flag;
+                ap.cache = s.cache;
+                ap.attn_layer = static_cast<uint32_t>(attn_index);
+                mmx_qwen35_block_stats bs{};
+                const uint64_t t_block = now_ns();
+                rc = mmx_qwen35_attention_v08_run(&ap, cur, nxt, nk, nv,
+                                                  s.budget, &bs);
+                s.profile.block_ns[b] += now_ns() - t_block;
+                s.profile.block_bytes[b] += bs.weight_bytes_read;
+                s.profile.block_tiles[b] += bs.tiles;
+                accumulate_block_stats(bs, acc);
             } else {
                 const uint64_t attn_index = b / 4;
                 const uint64_t layer_kv_stride = 2 * s.capacity * kAttnKvWidth;
@@ -297,6 +361,32 @@ int eval_impl(SessionImpl& s, const int32_t* token_ids, size_t n_tokens,
             if (rc == MMX_OK) std::swap(cur, nxt);
         }
         if (rc != MMX_OK) break;
+        if (s.cache && s.capture_k && s.capture_v &&
+            chunk_start + chunk_n <= s.capture_tokens) {
+            const uint64_t layer_stride = s.prefill_chunk * kAttnKvWidth;
+            for (uint64_t l = 0; l < kAttnLayers; ++l) {
+                for (uint64_t i = 0; i < chunk_n; ++i) {
+                    std::memcpy(s.capture_k + (l * s.capture_tokens + chunk_start + i) * kAttnKvWidth,
+                                s.chunk_k + l * layer_stride + i * kAttnKvWidth,
+                                kAttnKvWidth * 4);
+                    std::memcpy(s.capture_v + (l * s.capture_tokens + chunk_start + i) * kAttnKvWidth,
+                                s.chunk_v + l * layer_stride + i * kAttnKvWidth,
+                                kAttnKvWidth * 4);
+                }
+            }
+        }
+        if (s.cache) {
+            const float* kp[kAttnLayers];
+            const float* vp[kAttnLayers];
+            const uint64_t layer_stride = s.prefill_chunk * kAttnKvWidth;
+            for (uint64_t l = 0; l < kAttnLayers; ++l) {
+                kp[l] = s.chunk_k + l * layer_stride;
+                vp[l] = s.chunk_v + l * layer_stride;
+            }
+            rc = mmx_kv_cache_append(s.cache, chunk_start, chunk_n, kp, vp,
+                                     s.cancel_flag);
+            if (rc != MMX_OK) break;
+        }
         ++chunks_executed;
         pos_done += chunk_n;
 
@@ -354,9 +444,18 @@ int eval_impl(SessionImpl& s, const int32_t* token_ids, size_t n_tokens,
 
     s.profile.chunks = chunks_executed;
     s.profile.tokens = n_tokens;
+    if (s.cache) {
+        rc = mmx_kv_cache_commit_tx(s.cache);
+        if (rc != MMX_OK) return finish(rc, 0, chunks_executed);
+        tx.active = false;
+    }
     // Commit: no fallible operations, no cancellation beyond this point.
     std::memcpy(s.rec_states, shadow_data, kRecStateBytes);
     s.length = old_length + n_tokens;
+    if (s.token_history) {
+        for (size_t i = 0; i < n_tokens; ++i)
+            s.token_history[old_length + i] = token_ids[i];
+    }
     if (logits_out) {
         std::memcpy(logits_out, logits_data, kLogitsScratchBytes);
     }
@@ -457,10 +556,15 @@ void mmx_session_v06_destroy(mmx_session_v06* session) { delete session; }
 int mmx_session_v06_reset(mmx_session_v06* session) {
     if (!session) return MMX_E_INVALID;
     SessionImpl& s = session->impl;
-    if (!s.rec_states || !s.kv) return MMX_E_STATE;
+    if (!s.rec_states || (!s.kv && !s.cache)) return MMX_E_STATE;
     std::memset(s.rec_states, 0, kRecStateBytes);
-    const uint64_t kv_bytes = s.capacity * kKvBytesPerToken;
-    std::memset(s.kv, 0, static_cast<size_t>(kv_bytes));
+    if (s.cache) {
+        const int rc = mmx_kv_cache_reset(s.cache);
+        if (rc != MMX_OK) return rc;
+    } else {
+        const uint64_t kv_bytes = s.capacity * kKvBytesPerToken;
+        std::memset(s.kv, 0, static_cast<size_t>(kv_bytes));
+    }
     s.length = 0;
     return MMX_OK;
 }
@@ -606,6 +710,135 @@ int mmx_session_v07_eval(mmx_session_v06* session, mmx_eval_v07_workspace* ws,
         rc = MMX_E_INVALID;
         if (stats) stats->error = rc;
     }
+    return rc;
+}
+
+int mmx_session_v08_create(mmx_model_v06* model, void* budget_ptr,
+                           const mmx_session_v08_config* config,
+                           mmx_session_v06** out, int* err) {
+    if (err) *err = MMX_E_INVALID;
+    if (out) *out = nullptr;
+    if (!model || !budget_ptr || !out) return MMX_E_INVALID;
+    auto* budget = static_cast<MemoryBudget*>(budget_ptr);
+    mmx_session_v08_config cfg{};
+    if (config) cfg = *config;
+    if (cfg.prefill_chunk == 0) cfg.prefill_chunk = 16;
+    if (cfg.prefill_chunk > kMaxChunk) return MMX_E_INVALID;
+    if (cfg.cancel_flag &&
+        (reinterpret_cast<uintptr_t>(cfg.cancel_flag) % alignof(int32_t)) != 0) {
+        return MMX_E_INVALID;
+    }
+    const uint64_t capacity = model->context_capacity;
+    if (capacity == 0 || capacity > MMX_V06_MAX_CONTEXT_CAPACITY) {
+        return MMX_E_INVALID;
+    }
+    try {
+        auto s = std::make_unique<mmx_session_v06>();
+        SessionImpl& im = s->impl;
+        im.model = model;
+        im.budget = budget;
+        im.cancel_flag = cfg.cancel_flag;
+        im.prefill_chunk = cfg.prefill_chunk;
+        im.capacity = capacity;
+        im.use_cache = true;
+        int rc = im.rec_hold.acquire(budget, kRecurrentConvState, kRecStateBytes);
+        if (rc != MMX_OK) { if (err) *err = rc; return rc; }
+        const uint64_t meta_bytes = kSessionMetaReserve + model->plan.path.size() +
+                                    1 + capacity * sizeof(int32_t);
+        rc = im.meta_hold.acquire(budget, kSchedulerMetadata, meta_bytes);
+        if (rc != MMX_OK) { if (err) *err = rc; return rc; }
+        im.meta_bytes = meta_bytes;
+        rc = mmx_kv_cache_create(budget, &cfg.kv, capacity, &im.cache, &rc);
+        if (rc != MMX_OK) { if (err) *err = rc; return rc; }
+        const uint64_t chunk_rows = uint64_t(kAttnLayers) * cfg.prefill_chunk;
+        const uint64_t chunk_bytes = chunk_rows * kAttnKvWidth * sizeof(float);
+        rc = im.chunk_hold.acquire(budget, kHiddenIo, 2 * chunk_bytes);
+        if (rc != MMX_OK) { if (err) *err = rc; return rc; }
+        im.rec_states = new (std::nothrow) float[kTotalRecStateFloats]();
+        im.chunk_k = new (std::nothrow) float[chunk_rows * kAttnKvWidth]();
+        im.chunk_v = new (std::nothrow) float[chunk_rows * kAttnKvWidth]();
+        im.token_history = new (std::nothrow) int32_t[capacity]();
+        if (!im.rec_states || !im.chunk_k || !im.chunk_v || !im.token_history) {
+            if (err) *err = MMX_E_BUDGET;
+            return MMX_E_BUDGET;
+        }
+        im.length = 0;
+        *out = s.release();
+        if (err) *err = MMX_OK;
+        return MMX_OK;
+    } catch (const std::bad_alloc&) {
+        if (err) *err = MMX_E_BUDGET;
+        return MMX_E_BUDGET;
+    } catch (...) {
+        if (err) *err = MMX_E_INVALID;
+        return MMX_E_INVALID;
+    }
+}
+
+int mmx_session_v08_inspect(const mmx_session_v06* session,
+                            mmx_kv_inspect* out) {
+    if (!session || !out || !session->impl.cache) return MMX_E_INVALID;
+    return mmx_kv_cache_inspect(session->impl.cache, out);
+}
+
+int mmx_session_v08_rollback(mmx_session_v06* session, uint64_t new_length) {
+    if (!session) return MMX_E_INVALID;
+    SessionImpl& s = session->impl;
+    if (!s.cache || !s.token_history) return MMX_E_STATE;
+    if (new_length > s.length) return MMX_E_RANGE;
+    if (new_length == s.length) return MMX_OK;
+    int32_t* keep_cancel = s.cancel_flag;
+    s.cancel_flag = nullptr;
+    int rc = mmx_session_v06_reset(session);
+    if (rc == MMX_OK && new_length > 0) {
+        const uint64_t wall_start = now_ns();
+        const uint64_t rejected_before = s.budget->stats_v04().rejected_reservations;
+        try {
+            rc = eval_impl(s, s.token_history, static_cast<size_t>(new_length),
+                           nullptr, 0, nullptr, nullptr, nullptr,
+                           wall_start, rejected_before);
+        } catch (...) {
+            rc = MMX_E_BUDGET;
+        }
+    }
+    s.cancel_flag = keep_cancel;
+    if (rc != MMX_OK) {
+        mmx_session_v06_reset(session);
+        return rc;
+    }
+    return MMX_OK;
+}
+
+int mmx_session_v08_capture_kv(const mmx_model_v06* model, void* budget,
+                               const int32_t* token_ids, size_t n_tokens,
+                               float* k_out, float* v_out,
+                               mmx_session_v06_eval_stats* stats) {
+    if (stats) *stats = mmx_session_v06_eval_stats{};
+    if (!model || !budget || !token_ids || n_tokens == 0 || !k_out || !v_out) {
+        if (stats) stats->error = MMX_E_INVALID;
+        return MMX_E_INVALID;
+    }
+    if (static_cast<uint64_t>(n_tokens) > MMX_V06_MAX_CONTEXT_CAPACITY) {
+        if (stats) stats->error = MMX_E_RANGE;
+        return MMX_E_RANGE;
+    }
+    mmx_session_v08_config cfg{};
+    cfg.prefill_chunk = 16;
+    cfg.kv.kind = MMX_KV_KIND_EXACT;
+    mmx_session_v06* temp = nullptr;
+    int rc = MMX_E_INVALID;
+    rc = mmx_session_v08_create(const_cast<mmx_model_v06*>(model), budget,
+                                &cfg, &temp, &rc);
+    if (rc != MMX_OK) {
+        if (stats) stats->error = rc;
+        return rc;
+    }
+    SessionImpl& s = temp->impl;
+    s.capture_k = k_out;
+    s.capture_v = v_out;
+    s.capture_tokens = n_tokens;
+    rc = mmx_session_v06_eval(temp, token_ids, n_tokens, nullptr, 0, stats);
+    mmx_session_v06_destroy(temp);
     return rc;
 }
 

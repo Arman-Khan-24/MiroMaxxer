@@ -1,0 +1,33 @@
+{
+  "exact_vs_v06": {
+    "max_abs": 0.0,
+    "rel_rms": 0.0,
+    "bpt": 24576
+  },
+  "quantized_vs_exact": {
+    "int8": {
+      "max_abs": 0.07897233963012695,
+      "rel_rms": 0.007799587189875219,
+      "prefill_max_abs": 0.0,
+      "prefill_rel_rms": 0.0,
+      "bytes_per_token": 6240,
+      "data_bytes": 199680,
+      "metadata_bytes": 672,
+      "scratch_bytes": 128,
+      "attention_ns": 606580,
+      "quantize_ns": 147528
+    },
+    "int4": {
+      "max_abs": 0.42458581924438477,
+      "rel_rms": 0.036267393282207565,
+      "prefill_max_abs": 0.0,
+      "prefill_rel_rms": 0.0,
+      "bytes_per_token": 3840,
+      "data_bytes": 122880,
+      "metadata_bytes": 672,
+      "scratch_bytes": 128,
+      "attention_ns": 834875,
+      "quantize_ns": 167841
+    }
+  }
+}

@@ -1,5 +1,197 @@
 # MicroMaxxer development
 
+## v0.8 — native compressed KV backends and shared cross-layer prototype
+
+Added `include/mmx_kv_cache.h`, `include/mmx_attention_v08.h`,
+`include/mmx_session_v08.h`, `include/mmx_resource_v08.h`,
+`src/kv_cache_internal.hpp`, `src/kv_cache.cpp`,
+`src/kv_codec_runtime.cpp`, `src/kv_codec_train.cpp`,
+`src/layer_attention_v08.cpp`, `tests/v08_common.py`,
+`tests/test_kv_cache_v08.py`, `tests/test_session_v08.py`,
+`tests/test_shared_codec_v08.py`, `scripts/train_codec_v08.py`,
+`scripts/bench_v08.py`, and `docs/v08-resource-architecture.md`; extended
+`src/session_v06.cpp` and `CMakeLists.txt`. The exact v0.2–v0.7 APIs, tests,
+defaults, and thresholds are unchanged.
+
+Status classification for this milestone:
+
+- **Implemented and validated:** `mmx_kv_cache` EXACT, INT8 and experimental
+  INT4 backends; transactional session integration; rollback/reset/cancel and
+  budget accounting; synthetic, real-model and sanitizer tests listed below.
+- **Experimental (isolated):** INT4 accuracy/performance and the shared
+  cross-layer codec (`SHARED`); they are selectable but not default and do
+  not replace EXACT or block INT8/INT4 validation. The shared codec is a
+  simplified KVBits-inspired `mse` prototype, not full parity.
+- **Interface declarations only:** future tier callbacks (`mmx_kv_tier_ops`,
+  `mmx_kv_tier_block`, `mmx_memory_tier`), scheduler operations
+  (`mmx_resource_scheduler_ops`, `mmx_resource_request`), and the
+  WeightResidencyManager / KVMemoryManager cold tier /
+  RecurrentStateManager / ResourceScheduler concepts in
+  `include/mmx_resource_v08.h` and `docs/v08-resource-architecture.md`.
+- **Future proposals (not implemented):** Magnitude-style weight/expert
+  manager, HorizonKV-style cold disk KV tier, cross-manager scheduler,
+  Blood control plane, sparse/MoE, and weight training. v0.8 implements no
+  cold tier, scheduler, or weight-expert residency manager.
+
+- **Cache abstraction:** `mmx_kv_cache` supports `EXACT`, `INT8`, `INT4`
+  (group-32 or per-head) and an isolated `SHARED` cross-layer backend. It
+  provides create/destroy, reset, rollback, transactional `begin_tx`/
+  `commit_tx`/`rollback_tx`, incremental `append`, `attention`, inspection,
+  and codec training. All persistent, metadata, and scratch allocations are
+  held against `MemoryBudget` (`kAttentionKv`, `kSchedulerMetadata`, `kCache`);
+  destroy returns the budget to its prior total. The exact v0.6 session path
+  (`mmx_session_v06_create`) still uses its legacy float KV buffer; v0.8
+  sessions use the abstraction via `mmx_session_v08_create`.
+- **Exact and INT8:** exact uses 24,576 B/token. INT8 stores one INT8 code per
+  K/V element plus per-head `float` scales: 6,240 B/token (6,144 B codes +
+  96 B scales) with no full-precision history copy. Append quantizes
+  incrementally; attention scores and value aggregation run directly over
+  INT8 storage. AVX2 int8→f32 dot/axpy helpers are selected when available and
+  fall back to scalar under `MMX_FORCE_SCALAR=1`.
+- **Experimental INT4:** symmetric signed 4-bit codes in nibble pairs with
+  per-group `float` scales. Group-32 uses 3,840 B/token (3,072 B codes +
+  768 B scales); per-head (`int4_group=256`) uses 3,168 B/token (3,072 B
+  codes + 96 B scales). Attention decodes codes on the fly with group scales;
+  no reconstructed full-precision history is retained. The backend is
+  isolated so INT8 remains the validated compressed option.
+- **Shared cross-layer codec (KVBits-style, simplified “mse” variant):**
+  native C++ runtime and trainer with no CUDA/ggml dependency. One shared INT4
+  token code of `m` variables is used across all 6 attention layers’ K and V
+  (`D=6144`). The codec stores RoPE pre-rotation key means, per-block RMS
+  scales, decoder `W,c`, and seed map `Gk` (magic `MMXKVBC1`); token code bytes
+  are `m/2` B/token. Defaults keep exact sinks (4) and an exact recent window
+  (16) in RAM, while older history is scored and its values aggregated
+  directly in code space without BF16/F32 historical reconstruction. Training
+  freezes model weights and fits only codec parameters from captured K/V
+  (PCA subspace initialization, alternating greedy code refinement and
+  least-squares decoder refit, deployed seed + greedy sweeps). `m=64` gives
+  32 code bytes/token plus fixed exact-window/sink/undo working buffers and a
+  ~1.7 MB codec file; reported `bytes_per_token` is amortized data bytes
+  including those fixed buffers, not a flat claim for every context.
+- **Transactional session integration:** evaluation checks cache length,
+  begins a cache transaction, runs all 24 blocks through the selected cache
+  backend, appends each chunk, and commits only after logits and final cancel
+  checks succeed. Failures/cancellation roll back cache and recurrent state;
+  shared caches restore exact window rows from an undo buffer. Context reset,
+  session rollback (replay from stored token history after reset),
+  multi-turn continuation, capture/training, and buffer cleanup return the
+  budget to its prior total. `mmx_session_v08_rollback` replays prefix tokens
+  through the selected backend, so shared encoding is exactly re-derived.
+- **Resource architecture extension contracts:** `include/mmx_resource_v08.h`
+  defines compile-time tier block (`mmx_kv_tier_block`, `mmx_kv_tier_ops`) and
+  scheduler (`mmx_resource_request`, `mmx_resource_scheduler_ops`) contracts
+  for a future cold KV tier and cross-manager scheduler. v0.8 does not
+  register or implement these managers. `docs/v08-resource-architecture.md`
+  records the four planned subsystems, licensing/attribution review, and the
+  context-128 bottleneck decision gate.
+- **Synthetic validation:** 8/8 backend tests pass in Release AVX2 (8 tests,
+  2.48 s), forced scalar (2.78 s), Debug ASan+UBSan (6.51 s), UBSan-only
+  (4.58 s), and TSan (10.50 s), with zero sanitizer diagnostics on the final
+  build (`results/v08-synthetic-*-final.log`). Cases cover
+  bytes/token, config/budget accounting, independent double-precision exact
+  attention oracle, INT8 scalar/AVX2 agreement and declared error bounds,
+  INT4 group/per-head layouts, transactional cancel/rollback for every
+  backend, shared codec training/rollback, and all-exact window parity.
+- **Real-model validation:** under `scripts/v06-safe-run.sh` at 1.25 GiB
+  (`MemoryMax=1280M`, swap disabled), the real 2B-model tests passed:
+  - `tests/test_session_v08.py`: final build 3/3 OK in 262.93 s Release
+    AVX2 and 225.31 s forced scalar (earlier run 219.47 s / 116.68 s;
+    cgroup peak 1.2 GB, swap 0; logs `results/v08-session-real-scalar-final.log`,
+    `results/v08-ctest-entries-final.log`). Exact cache vs v0.6:
+    `max_abs=0.0`, `rel_rms=0.0`, greedy identical. Continuation logits vs
+    exact: INT8 `max_abs=0.07897`, `rel_rms=0.007800` (limits 0.25 / 0.02);
+    INT4 group-32 `max_abs=0.42459`, `rel_rms=0.036267` (limits 0.75 / 0.08);
+    forced scalar values match to 1e-6. The 5-token prefill is scored from the
+    in-chunk exact rows, so its logits match exact (`0.0`); compressed drift
+    appears on the next token when quantized history is read. Rollback,
+    cancellation, reset and budget restoration pass for every backend.
+  - `tests/test_shared_codec_v08.py`: final build 1/1 OK in 97.74 s Release
+    AVX2, 118.80 s scalar and 294.65 s Release ASan+UBSan with zero
+    sanitizer diagnostics (earlier run 50.87 s / 59.06 s / 367.62 s; logs
+    `results/v08-shared-real-*-final.log`).
+    28 captured tokens, `m=64`, `levels=16`: codec 1,642,584 B, relative
+    reconstruction error `5.20e-5` vs baseline 1.028; continuation logits
+    `rel_rms=0.002593`, `max_abs=0.02825` (limits 0.35 / 6.0), greedy token 13
+    matched exact. Cache at capacity 32: data 123,904 B, metadata 1,643,290 B
+    (including codec), scratch 5,504 B, amortized 3,872 B/token.
+  - Codec artifact: `results/v08_codec_m64.bin` (36 tokens, `m=64`,
+    `levels=16`, `iters=2`, `seed=7`), 1,626,208 B, SHA-256
+    `ae511c1a1befc5d7d0162a6cfd6a9decf874df16082ed615fca0e89eef67ac67`;
+    relative reconstruction error `8.05e-5` vs baseline 1.0143.
+- **Real-model micro benchmark** (`scripts/bench_v08.py --mode micro`, final
+  build, 7.9 s, cap 768M, contexts 128/512/1024/4096; synthetic K/V template,
+  one query at the last position over all history, six attention layers
+  summed; `results/v08-micro-final.json`):
+
+  | Kind | B/token | Fill ms (128→4096) | Attention ms (128→4096) | Attn rel err @128 |
+  |---|---:|---|---|---:|
+  | EXACT | 24,576 | 0.71 / 3.59 / 6.88 / 29.12 | 4.62 / 27.84 / 57.03 / 675.26 | 0 |
+  | INT8 | 6,240 | 3.14 / 15.12 / 26.80 / 113.38 | 1.71 / 4.94 / 10.08 / 46.75 | 0.00739 |
+  | INT4 g32 | 3,840 | 3.19 / 12.87 / 27.04 / 108.78 | 9.24 / 36.17 / 71.43 / 290.13 | 0.10264 |
+  | SHARED | 32 code B/tok + fixed | 28.64 / 91.45 / 178.24 / 717.88 | 7.39 / 25.94 / 49.37 / 199.02 | n/a (codec OOD on synthetic) |
+
+  An earlier run (`results/v08-micro.json`, 10.8 s) recorded identical memory
+  bytes and errors with slower timings (e.g. EXACT attention 8.62 / 42.91 /
+  125.46 / 1,066.97 ms).
+
+  At context 128, 512, 1,024 and 4,096 the shared cache's `data_bytes` are
+  888,832 / 901,120 / 917,504 / 1,015,808 B (32 B/token codes + 884,736 B
+  fixed exact window/sink/undo rows), metadata 1,643,528 B, persistent
+  total 2.53 / 2.54 / 2.56 / 2.66 MB, amortized `bytes_per_token` 6,944 /
+  1,760 / 896 / 248 (NOT a flat 2 KB/token claim). The micro `rel err` is
+  computed on synthetic Gaussian K/V; the shared codec is fitted to real
+  activations, so its synthetic error is out of distribution and omitted.
+- **Real-model autoregressive benchmark** (`scripts/bench_v08.py --mode e2e
+  --gen-tokens 8`, prompt `The capital of France is`, 1.25 GiB safe-run,
+  after four page-cache conditioning passes so all four runs read 0 B
+  physically from disk; all backends generate the same 8 tokens
+  `[11751, 13, 198, 760, 6511, 314, 9338, 369]`):
+  - EXACT: prefill 3.613 s, decode 2,135.4 ms/token, 0.468 tok/s; cache
+    1,573,536 B persistent; budget peak 50,243,126 B; RSS 76,738,560 B;
+    cgroup peak 1,264,033,792 B.
+  - INT8: prefill 3.486 s, decode 2,081.6 ms/token, 0.480 tok/s; cache
+    400,032 B; budget peak 50,243,126 B; RSS 76,267,520 B.
+  - INT4 g32: prefill 3.393 s, decode 2,115.4 ms/token, 0.473 tok/s; cache
+    246,432 B; budget peak 50,243,126 B; RSS 76,267,520 B.
+  - SHARED: prefill 3.442 s, decode 2,070.3 ms/token, 0.483 tok/s; cache
+    2,530,312 B persistent (data 886,784 + metadata 1,643,528 + scratch
+    5,632); budget peak 51,205,278 B; RSS 77,729,792 B; cgroup peak
+    1,266,712,576 B.
+  - Stage 0.2 v0.7 reference at the same 1.25 GiB operating point was
+    2.21–2.23 s/token (~0.45 tok/s), prefill 3.53–3.57 s. v0.8 runs are in
+    the same band; no inference speedup from compression is claimed. The
+    first, incompletely conditioned e2e run had disk reads for EXACT
+    (844 MB, 0.286 tok/s) and SHARED (187 MB, 0.327 tok/s) with identical
+    tokens, illustrating page-cache sensitivity on the 4 GiB laptop.
+  - Conditioning requires the host to keep the 1.2 GB model's clean page
+    cache resident in the benchmark cgroup for four short passes. Later
+    attempts under host memory pressure (zram swapping, browser renderers)
+    did not converge and the benchmark now raises `RuntimeError` before
+    writing results; `scripts/v06-safe-run.sh` gained optional
+    `MMX_TEST_MEMORY_LOW`/`MMX_TEST_MEMORY_MIN` pass-through, but child
+    protection is capped by the zero-protection parent slices, so it did not
+    help on this host without root-level cgroup changes. A final-build retry
+    likewise aborted after 12 non-converged passes (reads stayed at
+    0.39–1.22 GB/pass; `results/v08-e2e-final.log`). Warm e2e numbers above
+    remain those of the recorded `results/v08-e2e.json` run.
+- **v0.8 verification matrix:** `tests/test_kv_cache_v08.py` 8/8 passed in
+  Release AVX2 (2.5–3 s), forced scalar (2.66 s), Debug ASan+UBSan (9.21 s),
+  UBSan-only (5.27 s), TSan (14.68 s), zero sanitizer diagnostics. Real-model
+  tests passed in Release AVX2 and forced scalar, and the real shared-codec
+  test passed under Release ASan+UBSan. On the final build, Release CTest
+  entries 16–18 (`ctest -R v08`, `results/v08-ctest-entries-final.log`)
+  passed 3/3 in 363.38 s (kv 2.48 s, session 262.93 s, shared 97.74 s;
+  an earlier build's run took 521.48 s) under the 1.25 GiB safe-run gate.
+  Logs and JSON are under `results/v08-*`.
+- **Limitations:** the shared codec is a small CPU feasibility prototype
+  (`mse`-style objective, no query/`W_O` weighting, fitted on captured K/V
+  tokens, not full KVBits parity); all compressed histories remain resident
+  in RAM; no cold tier/disk block store, expert scheduler, weight residency
+  manager, or resource scheduler implementation exists yet; no inference
+  speedup from memory compression alone is claimed; the implementation is
+  optimized for the fixed 4 GB i5-5200U host and does not assume NVMe, CUDA,
+  or Metal.
+
 ## v0.7 — native tokenizer, generation, full-graph verification, storage telemetry
 
 Added `include/mmx_tokenizer_v07.h`, `src/tokenizer_v07.cpp`,

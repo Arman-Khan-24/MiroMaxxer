@@ -1,0 +1,15 @@
+Safety gate: MemAvailable=1707612 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798795934-66477.service
+test_exact_matches_v06_reference_and_memory_accounting (__main__.SessionV08Tests.test_exact_matches_v06_reference_and_memory_accounting) ... ok
+test_quantized_backends_logits_greedy_and_transactions (__main__.SessionV08Tests.test_quantized_backends_logits_greedy_and_transactions) ... ok
+test_v08_config_validation (__main__.SessionV08Tests.test_v08_config_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 225.309s
+
+OK
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 3min 47.340s
+             CPU time consumed: 2min 11.459s
+                   Memory peak: 642.9M (swap: 0B)

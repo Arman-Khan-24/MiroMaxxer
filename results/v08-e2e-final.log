@@ -1,0 +1,19 @@
+Safety gate: MemAvailable=1727440 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798796619-99769.service
+Traceback (most recent call last):
+  File "/home/aakaa/Projects/micromaxxer-v0.1/scripts/bench_v08.py", line 660, in <module>
+    main()
+    ~~~~^^
+  File "/home/aakaa/Projects/micromaxxer-v0.1/scripts/bench_v08.py", line 652, in main
+    res['e2e'] = bench_e2e(args)
+                 ~~~~~~~~~^^^^^^
+  File "/home/aakaa/Projects/micromaxxer-v0.1/scripts/bench_v08.py", line 579, in bench_e2e
+    raise RuntimeError(
+    ...<2 lines>...
+        f'host_MemAvailable_KiB={host_avail_kb()}')
+RuntimeError: cache conditioning did not converge; refusing to report disk-bound timings: passes=[(0, 19.13, 1218252800), (1, 13.53, 786878464), (2, 13.07, 744214528), (3, 14.0, 769495040), (4, 11.66, 736206848), (5, 12.26, 744316928), (6, 11.4, 728588288), (7, 11.57, 728588288), (8, 11.57, 728588288), (9, 11.62, 719310848), (10, 11.66, 605609984), (11, 10.64, 392736768)] host_MemAvailable_KiB=1868764
+          Finished with result: exit-code
+Main processes terminated with: code=exited, status=1/FAILURE
+               Service runtime: 2min 32.873s
+             CPU time consumed: 1min 15.046s
+                   Memory peak: 991.2M (swap: 0B)

@@ -1,0 +1,127 @@
+=== release_1_14 start 2026-12-31T18:32:22+05:30
+Safety gate: MemAvailable=1533928 KiB; MemoryMax=1280M; swap disabled
+Running as unit: mmx-v06-1798722142-1996452.service
+Test project /home/aakaa/Projects/micromaxxer-v0.1/build-v06
+      Start  1: v02-correctness
+ 1/14 Test  #1: v02-correctness ..................   Passed    0.43 sec
+      Start  2: v03-correctness
+ 2/14 Test  #2: v03-correctness ..................   Passed    4.56 sec
+      Start  3: v04-correctness
+ 3/14 Test  #3: v04-correctness ..................***Failed   15.14 sec
+test_batch_cancellation_and_fault_cleanup (__main__.OwnedV04BatchMatvecTests.test_batch_cancellation_and_fault_cleanup) ... 
+[MicroMaxxer-OWNED] batch matvec cancellation, I/O and thread-start fault cleanup
+ok
+test_batch_validation_unsupported_and_budget (__main__.OwnedV04BatchMatvecTests.test_batch_validation_unsupported_and_budget) ... 
+[MicroMaxxer-OWNED] batch matvec validation, unsupported formats, budget cleanup
+ok
+test_f32_and_q4_0_batch_paths (__main__.OwnedV04BatchMatvecTests.test_f32_and_q4_0_batch_paths) ... 
+[MicroMaxxer-OWNED] F32/Q4_0 multi-position batch path
+ok
+test_q4_1_batch_all_tile_worker_buffer_configs (__main__.OwnedV04BatchMatvecTests.test_q4_1_batch_all_tile_worker_buffer_configs) ... 
+[MicroMaxxer-OWNED] native Q4_1 + multi-position batch matvec vs double ref
+ok
+test_v04_budget_9_categories_and_legacy_compat (__main__.OwnedV04BudgetTests.test_v04_budget_9_categories_and_legacy_compat) ... 
+[MicroMaxxer-OWNED] 9-category MemoryBudget ABI
+ok
+test_v04_kernel_registry_and_row_bytes (__main__.OwnedV04KernelTests.test_v04_kernel_registry_and_row_bytes) ... 
+[MicroMaxxer-OWNED] v0.4 native kernel registry (F32/Q4_0/Q4_1)
+ok
+test_block_4pos_every_intermediate_vs_oracle (__main__.ReferenceBlockTests.test_block_4pos_every_intermediate_vs_oracle) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_4pos_every_intermediate_vs_oracle
+
+[MicroMaxxer-OWNED] real GGUF block-0, P=4, nonzero state, all traces
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+ok
+test_block_budget_enforcement_and_output_untouched (__main__.ReferenceBlockTests.test_block_budget_enforcement_and_output_untouched) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_budget_enforcement_and_output_untouched
+
+[MicroMaxxer-OWNED] exact budget peak, one-byte-short rejection, untouched outputs
+ok
+test_block_cancellation_and_cleanup (__main__.ReferenceBlockTests.test_block_cancellation_and_cleanup) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_cancellation_and_cleanup
+
+[MicroMaxxer-OWNED] external cancel flag: pre-cancel and mid-run cancel
+ok
+test_block_failure_injection_cleanup_and_retry (__main__.ReferenceBlockTests.test_block_failure_injection_cleanup_and_retry) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_failure_injection_cleanup_and_retry
+
+[MicroMaxxer-OWNED] I/O fault, producer/worker thread fault cleanup, retry
+FAIL
+test_block_multiple_configs_deterministic (__main__.ReferenceBlockTests.test_block_multiple_configs_deterministic) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_multiple_configs_deterministic
+
+[MicroMaxxer-OWNED] tile sizes x worker counts x buffers, bitwise deterministic
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+ok
+test_block_repeated_runs_no_fd_thread_leak (__main__.ReferenceBlockTests.test_block_repeated_runs_no_fd_thread_leak) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_repeated_runs_no_fd_thread_leak
+
+[MicroMaxxer-OWNED] repeated block execution, leak check, determinism
+ok
+test_block_schema_validation_unsupported_and_missing_file (__main__.ReferenceBlockTests.test_block_schema_validation_unsupported_and_missing_file) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_schema_validation_unsupported_and_missing_file
+
+[MicroMaxxer-OWNED] block schema validation, unsupported type, bad inputs
+ok
+test_block_state_updates_incremental_chain_bitwise (__main__.ReferenceBlockTests.test_block_state_updates_incremental_chain_bitwise) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_state_updates_incremental_chain_bitwise
+
+[MicroMaxxer-OWNED] state updates: P=4 vs chained P=1 and P=2+2
+  oracle comparison: max_abs=9.537e-07 max_rel=2.567e-03 P=4 atol=2e-05 rtol=0.001
+ok
+test_block_zero_initial_state_and_partial_trace (__main__.ReferenceBlockTests.test_block_zero_initial_state_and_partial_trace) ... 
+[MicroMaxxer-OWNED+INDEPENDENT-DOUBLE-ORACLE] __main__.ReferenceBlockTests.test_block_zero_initial_state_and_partial_trace
+
+[MicroMaxxer-OWNED] NULL initial state = zeros; partial trace pointers
+  oracle comparison: max_abs=9.537e-07 max_rel=7.081e-03 P=4 atol=2e-05 rtol=0.001
+ok
+
+======================================================================
+FAIL: test_block_failure_injection_cleanup_and_retry (__main__.ReferenceBlockTests.test_block_failure_injection_cleanup_and_retry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/aakaa/Projects/micromaxxer-v0.1/tests/test_v04.py", line 1194, in test_block_failure_injection_cleanup_and_retry
+    self.assertEqual((fd_count(), thread_count()), (fdb, thb))
+AssertionError: Tuples differ: (6, 2) != (6, 1)
+
+First differing element 1:
+2
+1
+
+- (6, 2)
+?     ^
+
++ (6, 1)
+?     ^
+
+
+----------------------------------------------------------------------
+Ran 15 tests in 14.543s
+
+FAILED (failures=1)
+
+      Start  4: v05-kernels-correctness
+ 4/14 Test  #4: v05-kernels-correctness ..........   Passed    0.50 sec
+      Start  5: v05-recurrent-correctness
+ 5/14 Test  #5: v05-recurrent-correctness ........   Passed   33.69 sec
+      Start  6: v05-attention-correctness
+ 6/14 Test  #6: v05-attention-correctness ........   Passed    9.78 sec
+      Start  7: v05-pipeline-correctness
+ 7/14 Test  #7: v05-pipeline-correctness .........   Passed   31.38 sec
+      Start  8: v06-q6k-correctness
+ 8/14 Test  #8: v06-q6k-correctness ..............   Passed   10.26 sec
+      Start  9: v06-model-correctness
+ 9/14 Test  #9: v06-model-correctness ............   Passed    4.95 sec
+      Start 10: v06-recurrent-full-correctness
+10/14 Test #10: v06-recurrent-full-correctness ...   Passed   49.87 sec
+      Start 11: v06-attention-full-correctness
+11/14 Test #11: v06-attention-full-correctness ...   Passed   23.92 sec
+      Start 12: v06-session-correctness
+12/14 Test #12: v06-session-correctness ..........   Passed  319.82 sec
+      Start 13: v07-tokenizer-correctness
+13/14 Test #13: v07-tokenizer-correctness ........   Passed    5.89 sec
+      Start 14: v07-generate-correctness

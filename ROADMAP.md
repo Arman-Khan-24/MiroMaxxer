@@ -43,3 +43,43 @@
 - [ ] Small model research implementation
 - [ ] Quality/performance evaluation
 - [ ] External compute training plan for scale-up
+
+## Milestone 7 — compressed KV backends (v0.8, in progress)
+- [x] Preserve exact KV backend and v0.7 inference/session guarantees
+- [x] Clean `mmx_kv_cache` abstraction: append, position tracking, attention
+      scoring, value aggregation, inspection, transactions, rollback, reset,
+      destroy, and `MemoryBudget` integration
+- [x] Native INT8 backend: INT8 historical K/V + per-head scales, incremental
+      insert, direct attention, AVX2/scalar paths, bounded scratch
+- [x] Experimental INT4 backend: symmetric group-32 and per-head layouts,
+      measured bytes/token, direct attention, isolated behind the same API
+- [x] KVBits-inspired shared cross-layer codec prototype: native C++ runtime
+      and CPU trainer, RoPE key means, shared INT4 token codes, exact
+      sink/recent window, direct code-space attention, rollback
+- [x] Transactional session integration for append/cancel/rollback/reset/
+      multi-turn/budget restoration and exact fallback
+- [x] Synthetic backend/codec tests under Release AVX2, scalar, ASan+UBSan,
+      UBSan-only, and TSan
+- [x] Real-model EXACT/INT8/INT4/shared logits and greedy checks under the
+      1.25 GiB safe-run residency budget (see `results/v08-*`)
+- [x] Real-model micro and autoregressive benchmarks at contexts 128–4096
+      (`results/v08-micro-final.json`, `results/v08-e2e.json`; see README/DEVELOPMENT for measured numbers and limitations)
+- [x] Real-model codec artifact training and evaluation (`results/v08-codec-train.json`, `results/v08_codec_m64.bin`)
+
+## Milestone 8 — unified resource plane (after v0.8)
+- [ ] `WeightResidencyManager`: model tensor placement, future expert
+      residency, prefetch/eviction, HDD/RAM coordination
+- [ ] `KVMemoryManager`: hot exact/compressed working set, cold file-backed
+      block tier with async prefetch and direct compressed attention
+- [ ] `RecurrentStateManager`: recurrent/convolution state storage and
+      separate state-compression policy
+- [ ] `ResourceScheduler`: physical budgets, I/O scheduling, prefetch
+      decisions, telemetry, and coordination across all managers
+- [ ] Blood control-plane surface over the native ABI
+- [ ] Measure cold-tier I/O on the actual 5400 RPM HDD; do not assume NVMe
+      or GPU performance from reference projects
+
+Interface contracts for Milestone 8 are declared in
+`include/mmx_resource_v08.h`; no manager implementation is claimed yet.
+Architecture notes and the context-128 KV bottleneck gate are in
+`docs/v08-resource-architecture.md`.

@@ -110,6 +110,16 @@ Concretely, the end state is:
       Logical weight bytes, per-block wall time, tile counts, I/O wait, compute time, cache residency, RSS, cgroup memory, and injectable IO/thread faults under a cgroup with swap disabled.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Compressed KV-cache backends (v0.8)</strong><br/>
+      Exact, symmetric INT8, experimental INT4 (group-32 or per-head), and an isolated shared cross-layer INT4 codec with exact recent window and sink tokens. Historical K/V is attended directly in compressed form; every allocation is reserved in the nine-category <code>MemoryBudget</code>.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Transactional and fallback-safe</strong><br/>
+      Cache append, attention, rollback, cancellation and reset are transactional for every backend; the exact v0.7 session path and exact cache remain available and unchanged. No v0.8 compressed tolerance replaces a v0.7 bound.
+    </td>
+  </tr>
 </table>
 
 ## The runtime
@@ -129,6 +139,10 @@ Large matrices are never materialized. `TileStream` prefetches bounded tiles on 
 ### 04 · Tokenize, sample, and generate natively
 
 The v0.7 tokenizer parses the actual GGUF metadata, validates the `gpt2`/`qwen35` tokenizer, and implements the byte→Unicode alphabet, pre-tokenizer rules, greedy min-rank BPE merges, and special-token handling. The generator resets the session, prefills the prompt, samples one token at a time, commits each emitted token through the session, and decodes valid UTF-8 once generation stops. A real greedy run with `The capital of France is` produced ` Paris.` (token IDs `[11751, 13]`).
+
+### 05 · Compress historical KV behind one transactional cache
+
+v0.8 adds a native KV-cache abstraction with exact, symmetric INT8, experimental INT4, and isolated shared cross-layer INT4 codecs. Attention reads the compressed history directly: INT8 uses per-head scales with AVX2 dot/axpy helpers, INT4 uses symmetric group or per-head scales, and the shared backend keeps exact sink and recent-window rows while scoring historical codes directly in compressed space. The exact cache remains the default and the correctness reference; compressed backends never replace v0.7 tolerances. Architecture direction for future weight, KV, recurrent-state, and scheduler managers is in [docs/v08-resource-architecture.md](docs/v08-resource-architecture.md).
 
 <div align="right">
 
@@ -242,10 +256,55 @@ Key observed findings:
 - **Memory accounting is separated cleanly.** Engine budget 47–63 MB; RSS 72–87 MiB; scope cgroup peak up to 805 MB only because model page cache is charged to the scope. Scope swap is strictly 0 (`MemorySwapMax=0`); host `/dev/zram0` is configured outside MicroMaxxer and its host-wide swap deltas (PSI and `/proc/vmstat` are host-wide) come from other processes.
 - **Tied LM head reuse audit:** `token_embd.weight` is Q6_K 417,177,600 B and is re-streamed once per eval by the tied head (417 MB); the embedding phase reads only prompt rows (1,680 B each), so there is nothing to reuse. Retaining raw Q6_K (417 MB) exceeds the 50.5 MB engine peak and the 256 MiB default budget; F32 expansion would need 2,034,237,440 B (~2.03 GB), infeasible on this host. No in-budget partial reuse exists; the only lever is OS page cache, measured above. No custom swap manager or weight cache was added.
 
+### Compressed KV and v0.8 real-model runs (recorded)
+
+All v0.8 real-model runs used `scripts/v06-safe-run.sh` with `MemoryMax=1280M`, `MemorySwapMax=0` (swap used: 0 B), the read-only 2B model, and prompt `The capital of France is` = `[760, 6511, 314, 9338, 369]`.
+
+**Correctness against exact v0.7 behavior:**
+
+| Test | Observed | Declared v0.8 bound |
+|---|---|---:|
+| EXACT cache vs v0.6 session (all 248,320 logits) | `max_abs = 0.0`, `rel_rms = 0.0`, greedy identical | v0.7 bounds unchanged |
+| INT8 continuation logits vs exact | `max_abs = 0.07897`, `rel_rms = 0.007800` | `0.25 / 0.02` |
+| INT4 group-32 continuation logits vs exact | `max_abs = 0.42459`, `rel_rms = 0.036267` | `0.75 / 0.08` |
+| Shared cross-layer codec continuation logits (m=64, 16 levels) | `max_abs = 0.02825`, `rel_rms = 0.002593`, greedy token 13 matched | `6.0 / 0.35` |
+| Shared codec reconstruction (28 captured tokens) | relative error `5.20e-5` vs baseline 1.028 | — |
+| Prefill (same 5-token chunk) vs exact | `0.0` for all backends (in-chunk rows are exact) | — |
+
+On the final build, `tests/test_session_v08.py` passed 3/3 in 262.93 s Release AVX2 and 225.31 s forced scalar; `tests/test_shared_codec_v08.py` passed 1/1 in 97.74 s Release AVX2, 118.80 s forced scalar and 294.65 s Release ASan+UBSan. Earlier runs measured 219.47 s / 116.68 s (session) and 50.87 s / 59.06 s / 367.62 s (shared). Cache rollback, cancellation, reset, multi-turn continuation and budget restoration were exercised for every backend. On the final build, synthetic backend tests passed 8/8 in Release AVX2 (2.48 s), forced scalar (2.78 s), Debug ASan+UBSan (6.51 s), UBSan-only (4.58 s), and TSan (10.50 s) with zero sanitizer diagnostics (earlier runs 2.5–3 / 2.66 / 9.21 / 5.27 / 14.68 s). Logs: `results/v08-*-final.log`.
+
+**KV memory and attention kernel cost** (`--mode micro`, 7.9 s, final build, contexts 128/512/1024/4096, synthetic K/V template, six layers, one query at the last position):
+
+| Kind | Persistent B/token | Bytes @128 / 512 / 1024 / 4096 | Attention ms @128 / 512 / 1024 / 4096 |
+|---|---:|---|---|
+| EXACT | 24,576 | 3.15 / 12.58 / 25.17 / 100.66 MB | 4.62 / 27.84 / 57.03 / 675.26 |
+| INT8 | 6,240 | 0.80 / 3.19 / 6.39 / 25.56 MB | 1.71 / 4.94 / 10.08 / 46.75 |
+| INT4 group-32 | 3,840 | 0.49 / 1.97 / 3.93 / 15.73 MB | 9.24 / 36.17 / 71.43 / 290.13 |
+| SHARED | 32 code B/tok + fixed | 2.53 / 2.54 / 2.56 / 2.66 MB persistent | 7.39 / 25.94 / 49.37 / 199.02 |
+
+The shared backend's persistent total includes 32 B/token INT4 codes, **884,736 B** of fixed exact recent-window/sink/undo rows, **1,643,528 B** of metadata including the codec, and scratch. Its amortized `bytes_per_token` is 6,944 at context 128, 1,760 at 512, 896 at 1,024 and 248 at 4,096 — not a flat 2 KB/token claim. The micro relative errors at context 128 are 0.00739 (INT8), 0.10264 (INT4 group-32); the shared codec is fitted to real activations so its synthetic-data error is out of distribution and not reported. The earlier run in `results/v08-micro.json` (10.8 s) recorded identical memory bytes and errors with slower timings (EXACT attention 8.62 / 42.91 / 125.46 / 1,066.97 ms); both runs are kept.
+
+**Real autoregressive timing** (`--mode e2e --gen-tokens 8`, after four page-cache conditioning passes so all four backends recorded 0 physical read bytes; each generated the identical 8-token greedy sequence `[11751, 13, 198, 760, 6511, 314, 9338, 369]`):
+
+| Backend | Prefill s | Decode ms/token | Decode tok/s | Persistent cache B | Budget peak B | RSS B |
+|---|---:|---:|---:|---:|---:|---:|
+| EXACT | 3.613 | 2,135.4 | 0.468 | 1,573,536 | 50,243,126 | 76,738,560 |
+| INT8 | 3.486 | 2,081.6 | 0.480 | 400,032 | 50,243,126 | 76,267,520 |
+| INT4 g32 | 3.393 | 2,115.4 | 0.473 | 246,432 | 50,243,126 | 76,267,520 |
+| SHARED | 3.442 | 2,070.3 | 0.483 | 2,530,312 | 51,205,278 | 77,729,792 |
+
+The v0.7 baseline at the same 1.25 GiB operating point is 2.21–2.23 s/token (~0.45 tok/s) and 3.53–3.57 s prefill. v0.8 timings sit in the same band, so **no inference speedup from KV compression is claimed**. At context 128 exact KV is only 3.0 MiB (~6.2% of the 50.5 MB engine budget peak); compression is justified for larger contexts and future cold-tiering. An earlier, incompletely conditioned run spent 844 MB of disk reads on EXACT (0.286 tok/s) and 187 MB on SHARED (0.327 tok/s) while still generating identical tokens, showing how much the 1.2 GB model's OS page-cache residency dominates on this laptop. Consolidated report: `results/v08-final-report.md` (scope, validation, all measured tables, limitations, files changed, reproduction commands).
+
+Raw data: `results/v08-micro-final.json` (final build; earlier `results/v08-micro.json`), `results/v08-e2e.json` (valid warm run; the final-build retry aborted without writing because page-cache conditioning did not converge, see `results/v08-e2e-final.log`), `results/v08-e2e-cold.json`, `results/v08-session-metrics-scalar-final.json`, `results/v08-shared-metrics-scalar-final.json`, `results/v08-shared-metrics-asan-release-final.json`, `results/v08-codec-train.json`.
+
 ### Verification results
 
 | Suite | Result | Time |
 |---|---|---:|
+| v0.8 synthetic KV backend suite (Release AVX2 / scalar / ASan+UBSan / UBSan / TSan, final build) | 8/8 each, zero sanitizer errors | 2.48 / 2.78 / 6.51 / 4.58 / 10.50 s |
+| v0.8 real session test (Release AVX2 / forced scalar, final build) | 3/3 each | 262.93 s / 225.31 s |
+| v0.8 real shared codec test (Release AVX2 / forced scalar / Release ASan+UBSan, final build) | 1/1 each, zero sanitizer diagnostics | 97.74 s / 118.80 s / 294.65 s |
+| Release CTest v0.8 entries 16–18 (`ctest -R v08`, final build) | 3/3 passed (kv 2.48 s, session 262.93 s, shared 97.74 s) | 363.38 s |
 | Release CTest (v0.2–v0.6, 12 entries, 114 Python cases) | 12/12 passed | 391.75 s |
 | Release CTest v0.7 regression (v0.2–v0.7 entries 1–14; excludes long full-graph entry, which passed separately 5/5) | 14/14 passed | 619.02 s |
 | Forced scalar (`MMX_FORCE_SCALAR=1`, v0.6 suites) | 5/5 passed | 301.71 s |
@@ -295,6 +354,10 @@ micromaxxer-v0.1/
 │   ├── mmx_eval_v07.h             # Allocation-free eval workspace
 │   ├── mmx_tokenizer_v07.h        # Tokenizer C ABI
 │   ├── mmx_generate_v07.h         # Sampler + generator C ABI
+│   ├── mmx_kv_cache.h             # v0.8 compressed KV cache C ABI
+│   ├── mmx_attention_v08.h        # v0.8 cache-backed attention runner ABI
+│   ├── mmx_session_v08.h          # v0.8 session/capture/training ABI
+│   ├── mmx_resource_v08.h         # Future tier/scheduler interface contracts
 │   └── mmx_unicode_v07.hpp        # Generated Unicode category/whitespace table
 ├── src/                          # Native C++20 engine
 │   ├── stream.cpp, budget.cpp     # TileStream and MemoryBudget
@@ -304,7 +367,11 @@ micromaxxer-v0.1/
 │   ├── layer_attention_v06.cpp    # 6 attention block executor
 │   ├── session_v06.cpp            # Transactional session + v0.7 workspace
 │   ├── tokenizer_v07.cpp          # Native BPE tokenizer
-│   └── generate_v07.cpp           # Sampler + autoregressive generator
+│   ├── generate_v07.cpp           # Sampler + autoregressive generator
+│   ├── kv_cache.cpp               # Exact/INT8/INT4 backends, transactions, budget
+│   ├── kv_codec_runtime.cpp       # Shared cross-layer codec runtime + cache
+│   ├── kv_codec_train.cpp         # CPU codec fitter and error metrics
+│   └── layer_attention_v08.cpp    # Cache-backed attention block runner
 ├── tests/                        # Python test suites + independent C++ oracles
 │   ├── oracle_*.cpp               # Test-only double-precision references
 │   ├── v06_common.py              # ctypes harness, budget helpers, full oracle path
@@ -373,7 +440,7 @@ The model is never written to or modified.
 ctest --test-dir build-v06 --output-on-failure
 ```
 
-The heavy full-model tests take several minutes and expect the model path above. On a memory-constrained host, serialize heavy work through the provided safety runner, which refuses to start unless at least 1 GiB is available and runs under a cgroup with swap disabled:
+The heavy full-model tests take several minutes and expect the model path above. On a memory-constrained host, serialize heavy work through the provided safety runner, which refuses to start unless at least 1 GiB is available and runs under a cgroup with swap disabled. Optional `MMX_TEST_MEMORY_LOW` / `MMX_TEST_MEMORY_MIN` environment variables are forwarded as systemd cgroup `MemoryLow=` / `MemoryMin=` properties; on this host they cannot protect the model page cache because the parent user slices have `memory.low`/`memory.min` 0, so global reclaim still applies. The v0.8 e2e benchmark therefore aborts without writing results if its page-cache conditioning passes do not converge:
 
 ```bash
 MMX_TEST_MEMORY_MAX=768M ./scripts/v06-safe-run.sh \
@@ -387,6 +454,31 @@ python3 tests/test_tokenizer_v07.py build-v06/libmmx-tensor.so
 python3 tests/test_generate_v07.py build-v06/libmmx-tensor.so
 MMX_TEST_MEMORY_MAX=384M ./scripts/v06-safe-run.sh python3 tests/test_fullgraph_v07.py
 MMX_TEST_MEMORY_MAX=768M ./scripts/v06-safe-run.sh python3 scripts/run_v07_memory_bench.py
+```
+
+Focused v0.8 compressed-KV suites and benchmarks:
+
+```bash
+MMX_TEST_MEMORY_MAX=1280M ./scripts/v06-safe-run.sh \
+  python3 tests/test_session_v08.py build-v06/libmmx-tensor.so \
+  build-v06/libmmx-oracle-recurrent-v05.so \
+  build-v06/libmmx-oracle-attention-v05.so build-v06/libmmx-oracle-v06.so
+MMX_TEST_MEMORY_MAX=1280M ./scripts/v06-safe-run.sh \
+  python3 tests/test_shared_codec_v08.py build-v06/libmmx-tensor.so \
+  build-v06/libmmx-oracle-recurrent-v05.so \
+  build-v06/libmmx-oracle-attention-v05.so build-v06/libmmx-oracle-v06.so
+MMX_TEST_MEMORY_MAX=1280M ./scripts/v06-safe-run.sh \
+  python3 scripts/train_codec_v08.py --out results/v08_codec_m64.bin \
+  --tokens 36 --m 64 --levels 16 --iters 2 --seed 7 \
+  --lib build-v06/libmmx-tensor.so
+MMX_TEST_MEMORY_MAX=768M ./scripts/v06-safe-run.sh \
+  python3 scripts/bench_v08.py --mode micro --contexts 128,512,1024,4096 \
+  --codec results/v08_codec_m64.bin --out results/v08-micro-final.json \
+  --lib build-v06/libmmx-tensor.so
+MMX_TEST_MEMORY_MAX=1280M ./scripts/v06-safe-run.sh \
+  python3 scripts/bench_v08.py --mode e2e --gen-tokens 8 \
+  --codec results/v08_codec_m64.bin --out results/v08-e2e.json \
+  --lib build-v06/libmmx-tensor.so
 ```
 
 <details>

@@ -1,0 +1,13 @@
+{
+  "out": "results/v08_codec_m64.bin",
+  "tokens": 36,
+  "m": 64,
+  "levels": 16,
+  "iters": 2,
+  "seed": 7,
+  "status": 0,
+  "codec_bytes": 1642584,
+  "relative_error": 8.05086214683085e-05,
+  "baseline_error": 1.0142945432865134,
+  "file_bytes": 1626208
+}

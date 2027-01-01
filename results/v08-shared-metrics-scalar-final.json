@@ -1,0 +1,25 @@
+{
+  "capture_tokens": 28,
+  "codec": {
+    "m_vars": 64,
+    "levels": 16,
+    "codec_bytes": 1642584,
+    "relative_error": 5.201498992515973e-05,
+    "baseline_error": 1.0284548883282414
+  },
+  "shared_logits": {
+    "rel_rms": 0.002592644682215602,
+    "max_abs": 0.028252005577087402,
+    "exact_greedy": 13,
+    "shared_greedy": 13
+  },
+  "shared_cache": {
+    "bytes_per_token": 3872,
+    "data_bytes": 123904,
+    "metadata_bytes": 1643290,
+    "scratch_bytes": 5504,
+    "codec_bytes": 1642584,
+    "quantize_ns": 1759107,
+    "attention_ns": 5492164
+  }
+}

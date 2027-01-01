@@ -1,0 +1,18 @@
+Safety gate: MemAvailable=1147040 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798795554-43626.service
+Test project /home/aakaa/Projects/micromaxxer-v0.1/build-v06
+    Start 16: v08-kv-backend-correctness
+1/3 Test #16: v08-kv-backend-correctness .......   Passed    2.48 sec
+    Start 17: v08-session-correctness
+2/3 Test #17: v08-session-correctness ..........   Passed  262.93 sec
+    Start 18: v08-shared-codec-correctness
+3/3 Test #18: v08-shared-codec-correctness .....   Passed   97.74 sec
+
+100% tests passed out of 3
+
+Total Test time (real) = 363.38 sec
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 6min 5.551s
+             CPU time consumed: 2min 16.843s
+                   Memory peak: 983.4M (swap: 0B)

@@ -31,6 +31,10 @@ add_library(mmx-tensor SHARED
     src/layer_attention_v06.cpp
     src/model_v06.cpp
     src/session_v06.cpp
+    src/kv_cache.cpp
+    src/kv_codec_runtime.cpp
+    src/kv_codec_train.cpp
+    src/layer_attention_v08.cpp
     src/tokenizer_v07.cpp
     src/generate_v07.cpp
 )
@@ -72,3 +76,6 @@ add_test(NAME v06-session-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOUR
 add_test(NAME v07-tokenizer-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_tokenizer_v07.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so)
 add_test(NAME v07-generate-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_generate_v07.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so)
 add_test(NAME v07-fullgraph-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_fullgraph_v07.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so)
+add_test(NAME v08-kv-backend-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_kv_cache_v08.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so)
+add_test(NAME v08-session-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_session_v08.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so)
+add_test(NAME v08-shared-codec-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_shared_codec_v08.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so)

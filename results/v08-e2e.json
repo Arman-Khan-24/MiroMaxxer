@@ -1,0 +1,393 @@
+{
+  "e2e": {
+    "mode": "e2e",
+    "baseline": "Stage 0.2 1.25 GiB full-residency warm 2.21-2.23 s/token (~0.45 tok/s), prefill 3.53-3.57 s",
+    "cache_conditioning": {
+      "drop_model_cache_rc": 0,
+      "passes": [
+        {
+          "pass_index": 0,
+          "seconds": 22.63110036200669,
+          "physical_read_bytes": 1210449920
+        },
+        {
+          "pass_index": 1,
+          "seconds": 10.267834115002188,
+          "physical_read_bytes": 411406336
+        },
+        {
+          "pass_index": 2,
+          "seconds": 5.818476215994451,
+          "physical_read_bytes": 67358720
+        },
+        {
+          "pass_index": 3,
+          "seconds": 3.3460474550083745,
+          "physical_read_bytes": 0
+        }
+      ],
+      "cgroup_after": {
+        "memory_current": 1216450560,
+        "memory_peak": 1261879296,
+        "anon": 18825216,
+        "file": 1194512384,
+        "kernel": 2682880
+      }
+    },
+    "runs": [
+      {
+        "kind": "exact",
+        "generated": [
+          11751,
+          13,
+          198,
+          760,
+          6511,
+          314,
+          9338,
+          369
+        ],
+        "prefill_tokens": 5,
+        "generated_tokens": 8,
+        "prefill_s": 3.612965875,
+        "decode_s": 14.947503164,
+        "total_s": 18.560469039,
+        "decode_ms_per_token": 2135.357594857143,
+        "decode_tok_s": 0.4683056376170572,
+        "total_tok_s": 0.4310235901468912,
+        "per_token_ms": [
+          2104.87383,
+          2193.060096,
+          2111.240214,
+          2193.971311,
+          2185.842541,
+          2060.183852,
+          2098.33132
+        ],
+        "cache": {
+          "data_bytes": 1572864,
+          "metadata_bytes": 672,
+          "scratch_bytes": 256,
+          "persistent_bytes": 1573536,
+          "bytes_per_token": 24576,
+          "quantize_ns": 389933,
+          "attention_ns": 5055503,
+          "attention_ops": 2924544,
+          "encode_ops": 442368,
+          "query_count": 108,
+          "append_count": 10,
+          "codec_bytes": 0
+        },
+        "session_workspace_current_bytes": 43629803,
+        "engine_budget_peak_bytes": 50243126,
+        "engine_budget_current_after_destroy": 65536,
+        "profile": {
+          "embed_ns": 3758663,
+          "attention_blocks_ns": 3251350659,
+          "recurrent_blocks_ns": 11687055153,
+          "final_norm_ns": 1719711,
+          "tied_head_ns": 3497230898,
+          "block_ns": [
+            654156013,
+            655706074,
+            641548259,
+            567133276,
+            630294998,
+            635555578,
+            620159338,
+            535690772,
+            634871400,
+            687554442,
+            677336342,
+            541724787,
+            666812283,
+            668119430,
+            668777294,
+            533621804,
+            640403127,
+            608431967,
+            649428156,
+            540187326,
+            641513261,
+            623541588,
+            682845603,
+            532992694
+          ]
+        },
+        "process_memory": {
+          "VmHWM": 76738560,
+          "VmRSS": 76738560,
+          "memory_current": 1263276032,
+          "memory_peak": 1264033792
+        },
+        "physical_read_bytes_measured": 0,
+        "greedy_matches_exact": true
+      },
+      {
+        "kind": "int8",
+        "generated": [
+          11751,
+          13,
+          198,
+          760,
+          6511,
+          314,
+          9338,
+          369
+        ],
+        "prefill_tokens": 5,
+        "generated_tokens": 8,
+        "prefill_s": 3.485740993,
+        "decode_s": 14.571523718,
+        "total_s": 18.057264711,
+        "decode_ms_per_token": 2081.6462454285715,
+        "decode_tok_s": 0.4803890200825736,
+        "total_tok_s": 0.443034984979016,
+        "per_token_ms": [
+          2206.978482,
+          2018.311473,
+          2086.493156,
+          2102.960655,
+          2083.345278,
+          1974.905531,
+          2098.529143
+        ],
+        "cache": {
+          "data_bytes": 399360,
+          "metadata_bytes": 672,
+          "scratch_bytes": 256,
+          "persistent_bytes": 400032,
+          "bytes_per_token": 6240,
+          "quantize_ns": 856688,
+          "attention_ns": 2695023,
+          "attention_ops": 2924544,
+          "encode_ops": 442368,
+          "query_count": 108,
+          "append_count": 10,
+          "codec_bytes": 0
+        },
+        "session_workspace_current_bytes": 42456299,
+        "engine_budget_peak_bytes": 50243126,
+        "engine_budget_current_after_destroy": 65536,
+        "profile": {
+          "embed_ns": 4550930,
+          "attention_blocks_ns": 3152327047,
+          "recurrent_blocks_ns": 11262599228,
+          "final_norm_ns": 1458307,
+          "tied_head_ns": 3515553774,
+          "block_ns": [
+            668538641,
+            627938571,
+            603965985,
+            516960499,
+            620996785,
+            622115570,
+            622577035,
+            510264271,
+            630943424,
+            622984563,
+            619458794,
+            530169042,
+            633668404,
+            613957225,
+            635404374,
+            522061730,
+            592531209,
+            606855916,
+            642343799,
+            546881034,
+            634946786,
+            627201088,
+            636171059,
+            525990471
+          ]
+        },
+        "process_memory": {
+          "VmHWM": 76267520,
+          "VmRSS": 75563008,
+          "memory_current": 1262206976,
+          "memory_peak": 1264033792
+        },
+        "physical_read_bytes_measured": 0,
+        "greedy_matches_exact": true
+      },
+      {
+        "kind": "int4_g32",
+        "generated": [
+          11751,
+          13,
+          198,
+          760,
+          6511,
+          314,
+          9338,
+          369
+        ],
+        "prefill_tokens": 5,
+        "generated_tokens": 8,
+        "prefill_s": 3.392819356,
+        "decode_s": 14.807989457,
+        "total_s": 18.200808813,
+        "decode_ms_per_token": 2115.4270652857144,
+        "decode_tok_s": 0.47271778659262725,
+        "total_tok_s": 0.43954090624181325,
+        "per_token_ms": [
+          2162.675017,
+          2160.823348,
+          2174.349354,
+          2085.055777,
+          2115.086639,
+          2026.002637,
+          2083.996685
+        ],
+        "cache": {
+          "data_bytes": 245760,
+          "metadata_bytes": 672,
+          "scratch_bytes": 256,
+          "persistent_bytes": 246432,
+          "bytes_per_token": 3840,
+          "quantize_ns": 676559,
+          "attention_ns": 6745889,
+          "attention_ops": 2924544,
+          "encode_ops": 442368,
+          "query_count": 108,
+          "append_count": 10,
+          "codec_bytes": 0
+        },
+        "session_workspace_current_bytes": 42302699,
+        "engine_budget_peak_bytes": 50243126,
+        "engine_budget_current_after_destroy": 65536,
+        "profile": {
+          "embed_ns": 2041720,
+          "attention_blocks_ns": 3249948505,
+          "recurrent_blocks_ns": 11210385089,
+          "final_norm_ns": 1929349,
+          "tied_head_ns": 3615922899,
+          "block_ns": [
+            697263802,
+            628794583,
+            613575887,
+            551962190,
+            627404755,
+            614580063,
+            610981686,
+            548818650,
+            648982987,
+            612385380,
+            602089490,
+            541114039,
+            615272059,
+            595004116,
+            616507898,
+            530797507,
+            583296243,
+            595544808,
+            625052413,
+            531701691,
+            631735122,
+            680194008,
+            611719789,
+            545554428
+          ]
+        },
+        "process_memory": {
+          "VmHWM": 76267520,
+          "VmRSS": 75481088,
+          "memory_current": 1261981696,
+          "memory_peak": 1264033792
+        },
+        "physical_read_bytes_measured": 0,
+        "greedy_matches_exact": true
+      },
+      {
+        "kind": "shared",
+        "generated": [
+          11751,
+          13,
+          198,
+          760,
+          6511,
+          314,
+          9338,
+          369
+        ],
+        "prefill_tokens": 5,
+        "generated_tokens": 8,
+        "prefill_s": 3.442075674,
+        "decode_s": 14.491786932,
+        "total_s": 17.933862606,
+        "decode_ms_per_token": 2070.255276,
+        "decode_tok_s": 0.4830322190663022,
+        "total_tok_s": 0.446083488858864,
+        "per_token_ms": [
+          2057.492107,
+          2035.070424,
+          2115.929833,
+          2074.890944,
+          2071.464264,
+          2009.628829,
+          2127.310531
+        ],
+        "cache": {
+          "data_bytes": 886784,
+          "metadata_bytes": 1643528,
+          "scratch_bytes": 5632,
+          "persistent_bytes": 2530312,
+          "bytes_per_token": 13856,
+          "quantize_ns": 8703935,
+          "attention_ns": 16833658,
+          "attention_ops": 2924544,
+          "encode_ops": 7372800,
+          "query_count": 108,
+          "append_count": 10,
+          "codec_bytes": 1642584
+        },
+        "session_workspace_current_bytes": 44591955,
+        "engine_budget_peak_bytes": 51205278,
+        "engine_budget_current_after_destroy": 65536,
+        "profile": {
+          "embed_ns": 2861632,
+          "attention_blocks_ns": 3184809060,
+          "recurrent_blocks_ns": 11119437179,
+          "final_norm_ns": 1888722,
+          "tied_head_ns": 3506695575,
+          "block_ns": [
+            643881275,
+            651421212,
+            635155010,
+            517176988,
+            647628234,
+            652574896,
+            656647377,
+            547004299,
+            621494123,
+            609763201,
+            588188204,
+            509523413,
+            610721039,
+            598400827,
+            577558283,
+            541455273,
+            616140083,
+            609855808,
+            606784575,
+            542750334,
+            588746485,
+            609744426,
+            594732121,
+            526898753
+          ]
+        },
+        "process_memory": {
+          "VmHWM": 77729792,
+          "VmRSS": 77729792,
+          "memory_current": 1265786880,
+          "memory_peak": 1266712576
+        },
+        "physical_read_bytes_measured": 0,
+        "greedy_matches_exact": true
+      }
+    ],
+    "host_avail_kb_end": 2176476
+  }
+}
