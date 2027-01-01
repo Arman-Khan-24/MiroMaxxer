@@ -1,0 +1,18 @@
+Safety gate: MemAvailable=1255524 KiB; MemoryMax=1024M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798817711-550444.service
+test_bounded_scratch_metadata_and_block_sizes (__main__.ColdStoreTests.test_bounded_scratch_metadata_and_block_sizes) ... ok
+test_create_open_int8_byte_exact_and_budget (__main__.ColdStoreTests.test_create_open_int8_byte_exact_and_budget) ... ok
+test_file_format_fields_layout_and_marker (__main__.ColdStoreTests.test_file_format_fields_layout_and_marker) ... ok
+test_invalid_args_overflow_budget_and_exclusive_writer (__main__.ColdStoreTests.test_invalid_args_overflow_budget_and_exclusive_writer) ... ok
+test_io_faults_short_eintr_error_and_cancel (__main__.ColdStoreTests.test_io_faults_short_eintr_error_and_cancel) ... ok
+test_transaction_visibility_rollback_commit_reopen_unreachable (__main__.ColdStoreTests.test_transaction_visibility_rollback_commit_reopen_unreachable) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.962s
+
+OK
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 2.391s
+             CPU time consumed: 1.262s
+                   Memory peak: 35.5M (swap: 0B)

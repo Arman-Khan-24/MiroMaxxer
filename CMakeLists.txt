@@ -34,6 +34,8 @@ add_library(mmx-tensor SHARED
     src/kv_cache.cpp
     src/kv_codec_runtime.cpp
     src/kv_codec_train.cpp
+    src/kv_cold_store.cpp
+    src/kv_cold_attention.cpp
     src/layer_attention_v08.cpp
     src/tokenizer_v07.cpp
     src/generate_v07.cpp
@@ -56,6 +58,9 @@ target_compile_options(mmx-oracle-v06 PRIVATE -O2 -Wall -Wextra -Wpedantic)
 add_library(mmx-q6k-bench-v06 SHARED tests/bench_q6k_v06.cpp)
 target_link_libraries(mmx-q6k-bench-v06 PRIVATE mmx-tensor)
 target_compile_options(mmx-q6k-bench-v06 PRIVATE -O2 -Wall -Wextra -Wpedantic)
+add_library(mmx-int8-dump-v09 SHARED tests/helper_int8_v09.cpp)
+target_include_directories(mmx-int8-dump-v09 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_options(mmx-int8-dump-v09 PRIVATE -O2 -Wall -Wextra -Wpedantic)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 configure_file(python/mmx_gguf.py ${CMAKE_BINARY_DIR}/mmx-gguf-inspect COPYONLY)
@@ -79,3 +84,5 @@ add_test(NAME v07-fullgraph-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SO
 add_test(NAME v08-kv-backend-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_kv_cache_v08.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so)
 add_test(NAME v08-session-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_session_v08.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so)
 add_test(NAME v08-shared-codec-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_shared_codec_v08.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so)
+add_test(NAME v09-cold-store-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_cold_store_v09.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-int8-dump-v09.so)
+add_test(NAME v09-cold-attention-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_cold_attention_v09.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-int8-dump-v09.so)

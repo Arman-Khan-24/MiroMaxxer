@@ -1,0 +1,2321 @@
+{
+  "stage": "v0.9-stage2a",
+  "library": "/tmp/mmx-v09-build/libmmx-tensor.so",
+  "python": "3.14.10",
+  "platform": "Linux-6.18.71-2-lts-x86_64-with-glibc2.44",
+  "cpu_count": 4,
+  "tmp_is_tmpfs_note": "disposable benchmark files live under /tmp; on this host /tmp is tmpfs (see df), so post_fadvise is best-effort not a raw HDD cold read",
+  "dataset": {
+    "tokens_per_layer": 4096,
+    "layers": 6,
+    "total_tokens_all_layers": 24576,
+    "payload_bytes_total": 25559040,
+    "runs": 3,
+    "block_sizes": [
+      16,
+      32,
+      64,
+      128
+    ]
+  },
+  "memory_snapshots": {
+    "start": {
+      "label": "start",
+      "proc_vm_rss_kb": 19464,
+      "proc_vm_hwm_kb": 19464,
+      "cgroup": {
+        "current_bytes": 9879552,
+        "peak_bytes": 10002432,
+        "max_bytes": 805306368,
+        "swap_current_bytes": 0,
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+      },
+      "host_meminfo_kb": {
+        "MemTotal": 3921144,
+        "MemFree": 336664,
+        "MemAvailable": 1277860,
+        "Cached": 1314556,
+        "SwapTotal": 4194300,
+        "SwapFree": 2337396,
+        "Dirty": 704,
+        "Writeback": 0
+      }
+    },
+    "end": {
+      "label": "end",
+      "proc_vm_rss_kb": 21160,
+      "proc_vm_hwm_kb": 44480,
+      "cgroup": {
+        "current_bytes": 10764288,
+        "peak_bytes": 36462592,
+        "max_bytes": 805306368,
+        "swap_current_bytes": 0,
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+      },
+      "host_meminfo_kb": {
+        "MemTotal": 3921144,
+        "MemFree": 305348,
+        "MemAvailable": 1246600,
+        "Cached": 1314704,
+        "SwapTotal": 4194300,
+        "SwapFree": 2337396,
+        "Dirty": 700,
+        "Writeback": 0
+      }
+    }
+  },
+  "host_pressure_memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=226842491\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=199559952",
+  "resident_int8_cache_same_capacity": {
+    "capacity_per_layer": 4096,
+    "persistent_bytes": 25559712,
+    "data_bytes": 25559040,
+    "metadata_bytes": 672,
+    "scratch_bytes": 16384,
+    "bytes_per_token_inspect": 6240,
+    "expected_data_bytes_6_layers_x_6240_x_capacity": 25559040,
+    "budget_current_after_create": [
+      0,
+      0,
+      16384,
+      672,
+      0,
+      0,
+      0,
+      25559040,
+      0
+    ],
+    "note": "allocated/accounted INT8 resident cache capacity; not touched token-by-token in this storage-only benchmark (correctness byte-exactness is tested separately)"
+  },
+  "block_sizes": {
+    "16": {
+      "block_tokens": 16,
+      "blocks": 1536,
+      "runs": [
+        {
+          "run": 0,
+          "block_tokens": 16,
+          "blocks": 1536,
+          "record_bytes_per_block": 16784,
+          "payload_bytes_per_block": 16640,
+          "file_bytes": 25882688,
+          "committed_record_bytes": 25780224,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 319552,
+          "wire_overhead_percent": 1.234616744597779,
+          "scratch_bytes": 25024,
+          "metadata_bytes": 262400,
+          "create_ns": 214237,
+          "close_ns": 16118,
+          "open_ns": 3751593,
+          "close2_ns": 14351,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 1536,
+            "min": 69537,
+            "median": 73778.5,
+            "mean": 82007.52213541667,
+            "p95": 115430,
+            "max": 551570
+          },
+          "commit_ns": 396323,
+          "write_total_ns": 127768129,
+          "write_bytes_delta": 25878592,
+          "write_throughput_mb_s": 193.16044406626827,
+          "write_calls_delta": 1561,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 1536,
+              "min": 66285,
+              "median": 69849.0,
+              "mean": 77638.70442708333,
+              "p95": 101167,
+              "max": 482955
+            },
+            "total_ns": 120265434,
+            "bytes_read_delta": 25780224,
+            "read_calls_delta": 1536,
+            "checksum_ns_delta": 82588352,
+            "io_ns_delta": 7412619,
+            "checksum_fraction_of_block_time": 0.6867172823739197,
+            "throughput_mb_s": 204.4306221852573
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 118390536,
+            "latency_ns": {
+              "count": 1536,
+              "min": 65988,
+              "median": 68761.5,
+              "mean": 75310.15690104167,
+              "p95": 98161,
+              "max": 502120
+            },
+            "total_ns": 116679244,
+            "bytes_read_delta": 25780224,
+            "read_calls_delta": 1536,
+            "checksum_ns_delta": 81500440,
+            "io_ns_delta": 6909169,
+            "checksum_fraction_of_block_time": 0.6984998977195979,
+            "throughput_mb_s": 210.71389098132997
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 287424,
+            "total_peak_after_write": 287424,
+            "category_current_after_write": [
+              0,
+              0,
+              25024,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              25024,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              25024,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs16_r0_write",
+              "proc_vm_rss_kb": 20272,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36126720,
+                "peak_bytes": 36126720,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312984,
+                "MemAvailable": 1254180,
+                "Cached": 1339716,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 704,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs16_r0_cold_read",
+              "proc_vm_rss_kb": 20384,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36126720,
+                "peak_bytes": 36126720,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312984,
+                "MemAvailable": 1254180,
+                "Cached": 1339716,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 704,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs16_r0_after_read",
+              "proc_vm_rss_kb": 20444,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36126720,
+                "peak_bytes": 36126720,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312976,
+                "MemAvailable": 1254216,
+                "Cached": 1339844,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 772,
+                "Writeback": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 1,
+          "block_tokens": 16,
+          "blocks": 1536,
+          "record_bytes_per_block": 16784,
+          "payload_bytes_per_block": 16640,
+          "file_bytes": 25882688,
+          "committed_record_bytes": 25780224,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 319552,
+          "wire_overhead_percent": 1.234616744597779,
+          "scratch_bytes": 25024,
+          "metadata_bytes": 262400,
+          "create_ns": 135556,
+          "close_ns": 10826,
+          "open_ns": 2042804,
+          "close2_ns": 12182,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 1536,
+            "min": 69676,
+            "median": 76177.0,
+            "mean": 85677.78645833333,
+            "p95": 117024,
+            "max": 581345
+          },
+          "commit_ns": 390111,
+          "write_total_ns": 133514001,
+          "write_bytes_delta": 25878592,
+          "write_throughput_mb_s": 184.84764406960025,
+          "write_calls_delta": 1561,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 1536,
+              "min": 65896,
+              "median": 69450.0,
+              "mean": 77381.310546875,
+              "p95": 108863,
+              "max": 488266
+            },
+            "total_ns": 119815306,
+            "bytes_read_delta": 25780224,
+            "read_calls_delta": 1536,
+            "checksum_ns_delta": 82974411,
+            "io_ns_delta": 7360982,
+            "checksum_fraction_of_block_time": 0.6925192929858227,
+            "throughput_mb_s": 205.19863714240316
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 126144005,
+            "latency_ns": {
+              "count": 1536,
+              "min": 66022,
+              "median": 69719.5,
+              "mean": 81495.92057291667,
+              "p95": 134764,
+              "max": 443348
+            },
+            "total_ns": 126445846,
+            "bytes_read_delta": 25780224,
+            "read_calls_delta": 1536,
+            "checksum_ns_delta": 83244620,
+            "io_ns_delta": 8861899,
+            "checksum_fraction_of_block_time": 0.6583420700115368,
+            "throughput_mb_s": 194.43847526632072
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 287424,
+            "total_peak_after_write": 287424,
+            "category_current_after_write": [
+              0,
+              0,
+              25024,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              25024,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              25024,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs16_r1_write",
+              "proc_vm_rss_kb": 20460,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36003840,
+                "peak_bytes": 36126720,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312976,
+                "MemAvailable": 1254216,
+                "Cached": 1339876,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 772,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs16_r1_cold_read",
+              "proc_vm_rss_kb": 20504,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36003840,
+                "peak_bytes": 36126720,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312976,
+                "MemAvailable": 1254216,
+                "Cached": 1339876,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 476,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs16_r1_after_read",
+              "proc_vm_rss_kb": 20520,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36003840,
+                "peak_bytes": 36126720,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312976,
+                "MemAvailable": 1254216,
+                "Cached": 1339876,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 476,
+                "Writeback": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 2,
+          "block_tokens": 16,
+          "blocks": 1536,
+          "record_bytes_per_block": 16784,
+          "payload_bytes_per_block": 16640,
+          "file_bytes": 25882688,
+          "committed_record_bytes": 25780224,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 319552,
+          "wire_overhead_percent": 1.234616744597779,
+          "scratch_bytes": 25024,
+          "metadata_bytes": 262400,
+          "create_ns": 130933,
+          "close_ns": 10671,
+          "open_ns": 1981770,
+          "close2_ns": 10960,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 1536,
+            "min": 69776,
+            "median": 73758.5,
+            "mean": 81951.71875,
+            "p95": 110931,
+            "max": 498508
+          },
+          "commit_ns": 390683,
+          "write_total_ns": 127639922,
+          "write_bytes_delta": 25878592,
+          "write_throughput_mb_s": 193.35446268257866,
+          "write_calls_delta": 1561,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 1536,
+              "min": 65889,
+              "median": 69270.0,
+              "mean": 77799.82552083333,
+              "p95": 105041,
+              "max": 542507
+            },
+            "total_ns": 120539084,
+            "bytes_read_delta": 25780224,
+            "read_calls_delta": 1536,
+            "checksum_ns_delta": 82353283,
+            "io_ns_delta": 8115257,
+            "checksum_fraction_of_block_time": 0.6832081368728503,
+            "throughput_mb_s": 203.96652010396892
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 115177627,
+            "latency_ns": {
+              "count": 1536,
+              "min": 65671,
+              "median": 68442.0,
+              "mean": 75929.77213541667,
+              "p95": 104411,
+              "max": 457573
+            },
+            "total_ns": 117692575,
+            "bytes_read_delta": 25780224,
+            "read_calls_delta": 1536,
+            "checksum_ns_delta": 81037517,
+            "io_ns_delta": 7174116,
+            "checksum_fraction_of_block_time": 0.6885525021438268,
+            "throughput_mb_s": 208.8996480874006
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 287424,
+            "total_peak_after_write": 287424,
+            "category_current_after_write": [
+              0,
+              0,
+              25024,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              25024,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              25024,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs16_r2_write",
+              "proc_vm_rss_kb": 20528,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36065280,
+                "peak_bytes": 36126720,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312724,
+                "MemAvailable": 1253964,
+                "Cached": 1339876,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 476,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs16_r2_cold_read",
+              "proc_vm_rss_kb": 20528,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36065280,
+                "peak_bytes": 36126720,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312472,
+                "MemAvailable": 1253712,
+                "Cached": 1339876,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 476,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs16_r2_after_read",
+              "proc_vm_rss_kb": 20544,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36065280,
+                "peak_bytes": 36126720,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312472,
+                "MemAvailable": 1253712,
+                "Cached": 1339872,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            }
+          }
+        }
+      ],
+      "aggregate_median_over_runs": {
+        "file_bytes": 25882688,
+        "wire_overhead_bytes": 319552,
+        "wire_overhead_percent": 1.234616744597779,
+        "scratch_bytes": 25024,
+        "metadata_bytes": 262400,
+        "create_ns": 135556,
+        "open_ns": 2042804,
+        "commit_ns": 390683,
+        "append_latency_median_ns": 73778.5,
+        "append_latency_p95_ns": 115430,
+        "write_total_ns": 127768129,
+        "write_bytes_delta": 25878592,
+        "write_throughput_mb_s": 193.16044406626827,
+        "post_fadvise_read_median_ns": 69450.0,
+        "post_fadvise_read_p95_ns": 105041,
+        "post_fadvise_total_ns": 120265434,
+        "post_fadvise_throughput_mb_s": 204.4306221852573,
+        "post_fadvise_checksum_fraction": 0.6867172823739197,
+        "warm_read_median_ns": 68761.5,
+        "warm_read_p95_ns": 104411,
+        "warm_total_ns": 117692575,
+        "warm_throughput_mb_s": 208.8996480874006,
+        "warm_checksum_fraction": 0.6885525021438268
+      }
+    },
+    "32": {
+      "block_tokens": 32,
+      "blocks": 768,
+      "runs": [
+        {
+          "run": 0,
+          "block_tokens": 32,
+          "blocks": 768,
+          "record_bytes_per_block": 33424,
+          "payload_bytes_per_block": 33280,
+          "file_bytes": 25722944,
+          "committed_record_bytes": 25669632,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 159808,
+          "wire_overhead_percent": 0.6212663682664006,
+          "scratch_bytes": 41664,
+          "metadata_bytes": 262400,
+          "create_ns": 169671,
+          "close_ns": 23305,
+          "open_ns": 688999,
+          "close2_ns": 14473,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 768,
+            "min": 125567,
+            "median": 128574.5,
+            "mean": 141047.31510416666,
+            "p95": 203230,
+            "max": 518868
+          },
+          "commit_ns": 201851,
+          "write_total_ns": 109420084,
+          "write_bytes_delta": 25718848,
+          "write_throughput_mb_s": 224.1581608103705,
+          "write_calls_delta": 781,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 768,
+              "min": 119610,
+              "median": 120962.0,
+              "mean": 131179.01302083334,
+              "p95": 178237,
+              "max": 494499
+            },
+            "total_ns": 101280619,
+            "bytes_read_delta": 25669632,
+            "read_calls_delta": 768,
+            "checksum_ns_delta": 80068640,
+            "io_ns_delta": 6120899,
+            "checksum_fraction_of_block_time": 0.7905623088658256,
+            "throughput_mb_s": 241.70931212416858
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 101576049,
+            "latency_ns": {
+              "count": 768,
+              "min": 120280,
+              "median": 121563.5,
+              "mean": 133434.8515625,
+              "p95": 167409,
+              "max": 594815
+            },
+            "total_ns": 103130367,
+            "bytes_read_delta": 25669632,
+            "read_calls_delta": 768,
+            "checksum_ns_delta": 81139720,
+            "io_ns_delta": 6403743,
+            "checksum_fraction_of_block_time": 0.7867684597689835,
+            "throughput_mb_s": 237.37400982971388
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 304064,
+            "total_peak_after_write": 304064,
+            "category_current_after_write": [
+              0,
+              0,
+              41664,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              41664,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              41664,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs32_r0_write",
+              "proc_vm_rss_kb": 20624,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 35868672,
+                "peak_bytes": 36126720,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312472,
+                "MemAvailable": 1253712,
+                "Cached": 1339576,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs32_r0_cold_read",
+              "proc_vm_rss_kb": 20628,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36126720,
+                "peak_bytes": 36130816,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312472,
+                "MemAvailable": 1253712,
+                "Cached": 1339716,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs32_r0_after_read",
+              "proc_vm_rss_kb": 20636,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36126720,
+                "peak_bytes": 36130816,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 312472,
+                "MemAvailable": 1253712,
+                "Cached": 1339716,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 1,
+          "block_tokens": 32,
+          "blocks": 768,
+          "record_bytes_per_block": 33424,
+          "payload_bytes_per_block": 33280,
+          "file_bytes": 25722944,
+          "committed_record_bytes": 25669632,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 159808,
+          "wire_overhead_percent": 0.6212663682664006,
+          "scratch_bytes": 41664,
+          "metadata_bytes": 262400,
+          "create_ns": 207359,
+          "close_ns": 10122,
+          "open_ns": 683424,
+          "close2_ns": 11928,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 768,
+            "min": 125614,
+            "median": 129227.5,
+            "mean": 141682.60807291666,
+            "p95": 183212,
+            "max": 558528
+          },
+          "commit_ns": 195346,
+          "write_total_ns": 109734093,
+          "write_bytes_delta": 25718848,
+          "write_throughput_mb_s": 223.5167222383316,
+          "write_calls_delta": 781,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 768,
+              "min": 119354,
+              "median": 121260.5,
+              "mean": 132556.55208333334,
+              "p95": 183363,
+              "max": 625756
+            },
+            "total_ns": 102332543,
+            "bytes_read_delta": 25669632,
+            "read_calls_delta": 768,
+            "checksum_ns_delta": 80594867,
+            "io_ns_delta": 6391844,
+            "checksum_fraction_of_block_time": 0.7875780727935199,
+            "throughput_mb_s": 239.22466922374832
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 105604302,
+            "latency_ns": {
+              "count": 768,
+              "min": 119422,
+              "median": 121227.5,
+              "mean": 131369.85677083334,
+              "p95": 170965,
+              "max": 600957
+            },
+            "total_ns": 101392716,
+            "bytes_read_delta": 25669632,
+            "read_calls_delta": 768,
+            "checksum_ns_delta": 79993726,
+            "io_ns_delta": 6528916,
+            "checksum_fraction_of_block_time": 0.7889494349870261,
+            "throughput_mb_s": 241.442084952138
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 304064,
+            "total_peak_after_write": 304064,
+            "category_current_after_write": [
+              0,
+              0,
+              41664,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              41664,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              41664,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs32_r1_write",
+              "proc_vm_rss_kb": 20640,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36089856,
+                "peak_bytes": 36130816,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 309512,
+                "MemAvailable": 1250752,
+                "Cached": 1339716,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs32_r1_cold_read",
+              "proc_vm_rss_kb": 20640,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36089856,
+                "peak_bytes": 36130816,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 309408,
+                "MemAvailable": 1250648,
+                "Cached": 1339716,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs32_r1_after_read",
+              "proc_vm_rss_kb": 20640,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36089856,
+                "peak_bytes": 36130816,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 309372,
+                "MemAvailable": 1250612,
+                "Cached": 1339716,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 2,
+          "block_tokens": 32,
+          "blocks": 768,
+          "record_bytes_per_block": 33424,
+          "payload_bytes_per_block": 33280,
+          "file_bytes": 25722944,
+          "committed_record_bytes": 25669632,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 159808,
+          "wire_overhead_percent": 0.6212663682664006,
+          "scratch_bytes": 41664,
+          "metadata_bytes": 262400,
+          "create_ns": 140968,
+          "close_ns": 168285,
+          "open_ns": 1692899,
+          "close2_ns": 10658,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 768,
+            "min": 125592,
+            "median": 129295.0,
+            "mean": 141532.29947916666,
+            "p95": 169008,
+            "max": 642080
+          },
+          "commit_ns": 218223,
+          "write_total_ns": 109723236,
+          "write_bytes_delta": 25718848,
+          "write_throughput_mb_s": 223.5388389853563,
+          "write_calls_delta": 781,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 768,
+              "min": 119543,
+              "median": 121461.0,
+              "mean": 135494.33854166666,
+              "p95": 193293,
+              "max": 875973
+            },
+            "total_ns": 104623288,
+            "bytes_read_delta": 25669632,
+            "read_calls_delta": 768,
+            "checksum_ns_delta": 80869155,
+            "io_ns_delta": 6475472,
+            "checksum_fraction_of_block_time": 0.7729555870964407,
+            "throughput_mb_s": 233.9868036837076
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 102736197,
+            "latency_ns": {
+              "count": 768,
+              "min": 119576,
+              "median": 121175.0,
+              "mean": 132347.2265625,
+              "p95": 176925,
+              "max": 737217
+            },
+            "total_ns": 102196852,
+            "bytes_read_delta": 25669632,
+            "read_calls_delta": 768,
+            "checksum_ns_delta": 80259734,
+            "io_ns_delta": 6420480,
+            "checksum_fraction_of_block_time": 0.7853444839964346,
+            "throughput_mb_s": 239.54229774122592
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 304064,
+            "total_peak_after_write": 304064,
+            "category_current_after_write": [
+              0,
+              0,
+              41664,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              41664,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              41664,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs32_r2_write",
+              "proc_vm_rss_kb": 20644,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36392960,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 308188,
+                "MemAvailable": 1249428,
+                "Cached": 1339708,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs32_r2_cold_read",
+              "proc_vm_rss_kb": 20652,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36392960,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 308188,
+                "MemAvailable": 1249428,
+                "Cached": 1339708,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs32_r2_after_read",
+              "proc_vm_rss_kb": 20652,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36392960,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 308188,
+                "MemAvailable": 1249428,
+                "Cached": 1339708,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            }
+          }
+        }
+      ],
+      "aggregate_median_over_runs": {
+        "file_bytes": 25722944,
+        "wire_overhead_bytes": 159808,
+        "wire_overhead_percent": 0.6212663682664006,
+        "scratch_bytes": 41664,
+        "metadata_bytes": 262400,
+        "create_ns": 169671,
+        "open_ns": 688999,
+        "commit_ns": 201851,
+        "append_latency_median_ns": 129227.5,
+        "append_latency_p95_ns": 183212,
+        "write_total_ns": 109723236,
+        "write_bytes_delta": 25718848,
+        "write_throughput_mb_s": 223.5388389853563,
+        "post_fadvise_read_median_ns": 121260.5,
+        "post_fadvise_read_p95_ns": 183363,
+        "post_fadvise_total_ns": 102332543,
+        "post_fadvise_throughput_mb_s": 239.22466922374832,
+        "post_fadvise_checksum_fraction": 0.7875780727935199,
+        "warm_read_median_ns": 121227.5,
+        "warm_read_p95_ns": 170965,
+        "warm_total_ns": 102196852,
+        "warm_throughput_mb_s": 239.54229774122592,
+        "warm_checksum_fraction": 0.7867684597689835
+      }
+    },
+    "64": {
+      "block_tokens": 64,
+      "blocks": 384,
+      "runs": [
+        {
+          "run": 0,
+          "block_tokens": 64,
+          "blocks": 384,
+          "record_bytes_per_block": 66704,
+          "payload_bytes_per_block": 66560,
+          "file_bytes": 25643072,
+          "committed_record_bytes": 25614336,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 79936,
+          "wire_overhead_percent": 0.31172552180955543,
+          "scratch_bytes": 74944,
+          "metadata_bytes": 262400,
+          "create_ns": 221383,
+          "close_ns": 10797,
+          "open_ns": 342631,
+          "close2_ns": 13189,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 384,
+            "min": 237149,
+            "median": 241884.5,
+            "mean": 266708.4244791667,
+            "p95": 349937,
+            "max": 1025050
+          },
+          "commit_ns": 107983,
+          "write_total_ns": 103004561,
+          "write_bytes_delta": 25638976,
+          "write_throughput_mb_s": 237.38009921867683,
+          "write_calls_delta": 391,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 384,
+              "min": 226821,
+              "median": 228536.5,
+              "mean": 248297.22395833334,
+              "p95": 321715,
+              "max": 701727
+            },
+            "total_ns": 95816238,
+            "bytes_read_delta": 25614336,
+            "read_calls_delta": 384,
+            "checksum_ns_delta": 80090390,
+            "io_ns_delta": 5674600,
+            "checksum_fraction_of_block_time": 0.8358749171513079,
+            "throughput_mb_s": 254.94357621304232
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 94428549,
+            "latency_ns": {
+              "count": 384,
+              "min": 226876,
+              "median": 243677.0,
+              "mean": 259301.43229166666,
+              "p95": 368574,
+              "max": 807340
+            },
+            "total_ns": 99971699,
+            "bytes_read_delta": 25614336,
+            "read_calls_delta": 384,
+            "checksum_ns_delta": 82300969,
+            "io_ns_delta": 6636889,
+            "checksum_fraction_of_block_time": 0.8232426759097092,
+            "throughput_mb_s": 244.34649625190426
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 337344,
+            "total_peak_after_write": 337344,
+            "category_current_after_write": [
+              0,
+              0,
+              74944,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              74944,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              74944,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs64_r0_write",
+              "proc_vm_rss_kb": 20812,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36356096,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 308188,
+                "MemAvailable": 1249428,
+                "Cached": 1339560,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs64_r0_cold_read",
+              "proc_vm_rss_kb": 20812,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36356096,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 308188,
+                "MemAvailable": 1249428,
+                "Cached": 1339560,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs64_r0_after_read",
+              "proc_vm_rss_kb": 20816,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36278272,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 307936,
+                "MemAvailable": 1249176,
+                "Cached": 1339560,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 1,
+          "block_tokens": 64,
+          "blocks": 384,
+          "record_bytes_per_block": 66704,
+          "payload_bytes_per_block": 66560,
+          "file_bytes": 25643072,
+          "committed_record_bytes": 25614336,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 79936,
+          "wire_overhead_percent": 0.31172552180955543,
+          "scratch_bytes": 74944,
+          "metadata_bytes": 262400,
+          "create_ns": 199314,
+          "close_ns": 63892,
+          "open_ns": 386321,
+          "close2_ns": 11243,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 384,
+            "min": 236699,
+            "median": 241513.5,
+            "mean": 264792.203125,
+            "p95": 338180,
+            "max": 1015450
+          },
+          "commit_ns": 131045,
+          "write_total_ns": 102273582,
+          "write_bytes_delta": 25638976,
+          "write_throughput_mb_s": 239.07672374432187,
+          "write_calls_delta": 391,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 384,
+              "min": 226890,
+              "median": 228709.0,
+              "mean": 244057.47916666666,
+              "p95": 283197,
+              "max": 684545
+            },
+            "total_ns": 94002220,
+            "bytes_read_delta": 25614336,
+            "read_calls_delta": 384,
+            "checksum_ns_delta": 79864663,
+            "io_ns_delta": 5329156,
+            "checksum_fraction_of_block_time": 0.8496040093521195,
+            "throughput_mb_s": 259.8633774287458
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 96768038,
+            "latency_ns": {
+              "count": 384,
+              "min": 226697,
+              "median": 231051.0,
+              "mean": 257946.16927083334,
+              "p95": 382480,
+              "max": 768748
+            },
+            "total_ns": 99424730,
+            "bytes_read_delta": 25614336,
+            "read_calls_delta": 384,
+            "checksum_ns_delta": 82177976,
+            "io_ns_delta": 6554761,
+            "checksum_fraction_of_block_time": 0.826534565394344,
+            "throughput_mb_s": 245.69072880559997
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 337344,
+            "total_peak_after_write": 337344,
+            "category_current_after_write": [
+              0,
+              0,
+              74944,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              74944,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              74944,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs64_r1_write",
+              "proc_vm_rss_kb": 20820,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36323328,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 307860,
+                "MemAvailable": 1249100,
+                "Cached": 1339584,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 436,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs64_r1_cold_read",
+              "proc_vm_rss_kb": 20820,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36323328,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 307860,
+                "MemAvailable": 1249108,
+                "Cached": 1339592,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 496,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs64_r1_after_read",
+              "proc_vm_rss_kb": 20820,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36323328,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 307860,
+                "MemAvailable": 1249108,
+                "Cached": 1339596,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 2,
+          "block_tokens": 64,
+          "blocks": 384,
+          "record_bytes_per_block": 66704,
+          "payload_bytes_per_block": 66560,
+          "file_bytes": 25643072,
+          "committed_record_bytes": 25614336,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 79936,
+          "wire_overhead_percent": 0.31172552180955543,
+          "scratch_bytes": 74944,
+          "metadata_bytes": 262400,
+          "create_ns": 132783,
+          "close_ns": 9557,
+          "open_ns": 316431,
+          "close2_ns": 10434,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 384,
+            "min": 236619,
+            "median": 241647.0,
+            "mean": 266085.9973958333,
+            "p95": 336613,
+            "max": 797690
+          },
+          "commit_ns": 100740,
+          "write_total_ns": 102848710,
+          "write_bytes_delta": 25638976,
+          "write_throughput_mb_s": 237.73981132243907,
+          "write_calls_delta": 391,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 384,
+              "min": 227057,
+              "median": 228731.5,
+              "mean": 249879.75520833334,
+              "p95": 368519,
+              "max": 741629
+            },
+            "total_ns": 96266279,
+            "bytes_read_delta": 25614336,
+            "read_calls_delta": 384,
+            "checksum_ns_delta": 80258931,
+            "io_ns_delta": 5991614,
+            "checksum_fraction_of_block_time": 0.8337180145915892,
+            "throughput_mb_s": 253.75172520171887
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 96335937,
+            "latency_ns": {
+              "count": 384,
+              "min": 227223,
+              "median": 228785.5,
+              "mean": 250180.734375,
+              "p95": 331537,
+              "max": 744886
+            },
+            "total_ns": 96392621,
+            "bytes_read_delta": 25614336,
+            "read_calls_delta": 384,
+            "checksum_ns_delta": 80496036,
+            "io_ns_delta": 5934881,
+            "checksum_fraction_of_block_time": 0.8350850424536127,
+            "throughput_mb_s": 253.41913231096808
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 337344,
+            "total_peak_after_write": 337344,
+            "category_current_after_write": [
+              0,
+              0,
+              74944,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              74944,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              74944,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs64_r2_write",
+              "proc_vm_rss_kb": 20820,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36368384,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 307860,
+                "MemAvailable": 1249108,
+                "Cached": 1339588,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs64_r2_cold_read",
+              "proc_vm_rss_kb": 20820,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36368384,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 307860,
+                "MemAvailable": 1249108,
+                "Cached": 1339588,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs64_r2_after_read",
+              "proc_vm_rss_kb": 20824,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36368384,
+                "peak_bytes": 36392960,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 307860,
+                "MemAvailable": 1249108,
+                "Cached": 1339588,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            }
+          }
+        }
+      ],
+      "aggregate_median_over_runs": {
+        "file_bytes": 25643072,
+        "wire_overhead_bytes": 79936,
+        "wire_overhead_percent": 0.31172552180955543,
+        "scratch_bytes": 74944,
+        "metadata_bytes": 262400,
+        "create_ns": 199314,
+        "open_ns": 342631,
+        "commit_ns": 107983,
+        "append_latency_median_ns": 241647.0,
+        "append_latency_p95_ns": 338180,
+        "write_total_ns": 102848710,
+        "write_bytes_delta": 25638976,
+        "write_throughput_mb_s": 237.73981132243907,
+        "post_fadvise_read_median_ns": 228709.0,
+        "post_fadvise_read_p95_ns": 321715,
+        "post_fadvise_total_ns": 95816238,
+        "post_fadvise_throughput_mb_s": 254.94357621304232,
+        "post_fadvise_checksum_fraction": 0.8358749171513079,
+        "warm_read_median_ns": 231051.0,
+        "warm_read_p95_ns": 368574,
+        "warm_total_ns": 99424730,
+        "warm_throughput_mb_s": 245.69072880559997,
+        "warm_checksum_fraction": 0.826534565394344
+      }
+    },
+    "128": {
+      "block_tokens": 128,
+      "blocks": 192,
+      "runs": [
+        {
+          "run": 0,
+          "block_tokens": 128,
+          "blocks": 192,
+          "record_bytes_per_block": 133264,
+          "payload_bytes_per_block": 133120,
+          "file_bytes": 25603136,
+          "committed_record_bytes": 25586688,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 40000,
+          "wire_overhead_percent": 0.15623086171943937,
+          "scratch_bytes": 141504,
+          "metadata_bytes": 262400,
+          "create_ns": 407895,
+          "close_ns": 21069,
+          "open_ns": 284683,
+          "close2_ns": 11002,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 192,
+            "min": 463016,
+            "median": 502574.5,
+            "mean": 548602.5364583334,
+            "p95": 862794,
+            "max": 1990004
+          },
+          "commit_ns": 64709,
+          "write_total_ns": 105905912,
+          "write_bytes_delta": 25599040,
+          "write_throughput_mb_s": 230.5173196814192,
+          "write_calls_delta": 196,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 192,
+              "min": 441663,
+              "median": 445151.0,
+              "mean": 495353.9322916667,
+              "p95": 809483,
+              "max": 1368485
+            },
+            "total_ns": 95371506,
+            "bytes_read_delta": 25586688,
+            "read_calls_delta": 192,
+            "checksum_ns_delta": 81000086,
+            "io_ns_delta": 6238947,
+            "checksum_fraction_of_block_time": 0.8493111768624059,
+            "throughput_mb_s": 255.85594912908266
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 91664768,
+            "latency_ns": {
+              "count": 192,
+              "min": 441660,
+              "median": 445050.0,
+              "mean": 489703.4479166667,
+              "p95": 768623,
+              "max": 1347774
+            },
+            "total_ns": 94411232,
+            "bytes_read_delta": 25586688,
+            "read_calls_delta": 192,
+            "checksum_ns_delta": 80576642,
+            "io_ns_delta": 5772310,
+            "checksum_fraction_of_block_time": 0.8534645750624248,
+            "throughput_mb_s": 258.4583070317311
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 403904,
+            "total_peak_after_write": 403904,
+            "category_current_after_write": [
+              0,
+              0,
+              141504,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              141504,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              141504,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs128_r0_write",
+              "proc_vm_rss_kb": 21156,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36462592,
+                "peak_bytes": 36462592,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 305068,
+                "MemAvailable": 1246316,
+                "Cached": 1339588,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs128_r0_cold_read",
+              "proc_vm_rss_kb": 21156,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36462592,
+                "peak_bytes": 36462592,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 305068,
+                "MemAvailable": 1246316,
+                "Cached": 1339588,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs128_r0_after_read",
+              "proc_vm_rss_kb": 21156,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36462592,
+                "peak_bytes": 36462592,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 305052,
+                "MemAvailable": 1246304,
+                "Cached": 1339600,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 1,
+          "block_tokens": 128,
+          "blocks": 192,
+          "record_bytes_per_block": 133264,
+          "payload_bytes_per_block": 133120,
+          "file_bytes": 25603136,
+          "committed_record_bytes": 25586688,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 40000,
+          "wire_overhead_percent": 0.15623086171943937,
+          "scratch_bytes": 141504,
+          "metadata_bytes": 262400,
+          "create_ns": 140054,
+          "close_ns": 10347,
+          "open_ns": 190291,
+          "close2_ns": 15044,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 192,
+            "min": 462742,
+            "median": 474020.5,
+            "mean": 531664.453125,
+            "p95": 823417,
+            "max": 1615203
+          },
+          "commit_ns": 53599,
+          "write_total_ns": 102487539,
+          "write_bytes_delta": 25599040,
+          "write_throughput_mb_s": 238.2060025136934,
+          "write_calls_delta": 196,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 192,
+              "min": 441347,
+              "median": 445684.5,
+              "mean": 491630.3489583333,
+              "p95": 801843,
+              "max": 1316234
+            },
+            "total_ns": 94647795,
+            "bytes_read_delta": 25586688,
+            "read_calls_delta": 192,
+            "checksum_ns_delta": 80585716,
+            "io_ns_delta": 5851226,
+            "checksum_fraction_of_block_time": 0.8514272942121895,
+            "throughput_mb_s": 257.8123155167006
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 94890161,
+            "latency_ns": {
+              "count": 192,
+              "min": 441302,
+              "median": 444738.5,
+              "mean": 488137.6510416667,
+              "p95": 783138,
+              "max": 1346896
+            },
+            "total_ns": 93965735,
+            "bytes_read_delta": 25586688,
+            "read_calls_delta": 192,
+            "checksum_ns_delta": 80154102,
+            "io_ns_delta": 6214496,
+            "checksum_fraction_of_block_time": 0.8530141545745372,
+            "throughput_mb_s": 259.6836728569196
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 403904,
+            "total_peak_after_write": 403904,
+            "category_current_after_write": [
+              0,
+              0,
+              141504,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              141504,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              141504,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs128_r1_write",
+              "proc_vm_rss_kb": 21156,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36286464,
+                "peak_bytes": 36462592,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 305348,
+                "MemAvailable": 1246600,
+                "Cached": 1339600,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs128_r1_cold_read",
+              "proc_vm_rss_kb": 21156,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36286464,
+                "peak_bytes": 36462592,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 305348,
+                "MemAvailable": 1246600,
+                "Cached": 1339600,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs128_r1_after_read",
+              "proc_vm_rss_kb": 21156,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36286464,
+                "peak_bytes": 36462592,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 305348,
+                "MemAvailable": 1246600,
+                "Cached": 1339600,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            }
+          }
+        },
+        {
+          "run": 2,
+          "block_tokens": 128,
+          "blocks": 192,
+          "record_bytes_per_block": 133264,
+          "payload_bytes_per_block": 133120,
+          "file_bytes": 25603136,
+          "committed_record_bytes": 25586688,
+          "payload_bytes_total": 25559040,
+          "wire_overhead_bytes": 40000,
+          "wire_overhead_percent": 0.15623086171943937,
+          "scratch_bytes": 141504,
+          "metadata_bytes": 262400,
+          "create_ns": 138320,
+          "close_ns": 10430,
+          "open_ns": 208490,
+          "close2_ns": 9606,
+          "begin_ns": null,
+          "append_latency_ns": {
+            "count": 192,
+            "min": 463639,
+            "median": 469098.0,
+            "mean": 518838.3541666667,
+            "p95": 803521,
+            "max": 1416242
+          },
+          "commit_ns": 60928,
+          "write_total_ns": 100016504,
+          "write_bytes_delta": 25599040,
+          "write_throughput_mb_s": 244.09118491740372,
+          "write_calls_delta": 196,
+          "post_fadvise_read": {
+            "label": "best-effort cold after reopen+fsync+fadvise(DONTNEED)",
+            "latency_ns": {
+              "count": 192,
+              "min": 441519,
+              "median": 445108.0,
+              "mean": 476704.9322916667,
+              "p95": 529941,
+              "max": 1053879
+            },
+            "total_ns": 91737543,
+            "bytes_read_delta": 25586688,
+            "read_calls_delta": 192,
+            "checksum_ns_delta": 79847746,
+            "io_ns_delta": 5366464,
+            "checksum_fraction_of_block_time": 0.870393335038415,
+            "throughput_mb_s": 265.9910696267503
+          },
+          "warm_read": {
+            "label": "warm page cache (second immediate pass)",
+            "warm1_total_ns": 95171306,
+            "latency_ns": {
+              "count": 192,
+              "min": 441441,
+              "median": 479149.5,
+              "mean": 506523.9166666667,
+              "p95": 775416,
+              "max": 1362383
+            },
+            "total_ns": 97596782,
+            "bytes_read_delta": 25586688,
+            "read_calls_delta": 192,
+            "checksum_ns_delta": 82648938,
+            "io_ns_delta": 6279495,
+            "checksum_fraction_of_block_time": 0.8468408107964052,
+            "throughput_mb_s": 250.0222516301818
+          },
+          "budget": {
+            "total_limit": 1073741824,
+            "total_current_after_write": 403904,
+            "total_peak_after_write": 403904,
+            "category_current_after_write": [
+              0,
+              0,
+              141504,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_peak_after_write": [
+              0,
+              0,
+              141504,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "category_current_after_create": [
+              0,
+              0,
+              141504,
+              262400,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "memory": {
+            "after_write": {
+              "label": "bs128_r2_write",
+              "proc_vm_rss_kb": 21160,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36368384,
+                "peak_bytes": 36462592,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 305348,
+                "MemAvailable": 1246600,
+                "Cached": 1339568,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            },
+            "after_cold_read": {
+              "label": "bs128_r2_cold_read",
+              "proc_vm_rss_kb": 21160,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36368384,
+                "peak_bytes": 36462592,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 305348,
+                "MemAvailable": 1246600,
+                "Cached": 1339568,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            },
+            "after_read": {
+              "label": "bs128_r2_after_read",
+              "proc_vm_rss_kb": 21160,
+              "proc_vm_hwm_kb": 44480,
+              "cgroup": {
+                "current_bytes": 36368384,
+                "peak_bytes": 36462592,
+                "max_bytes": 805306368,
+                "swap_current_bytes": 0,
+                "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798817911-552936.service"
+              },
+              "host_meminfo_kb": {
+                "MemTotal": 3921144,
+                "MemFree": 305348,
+                "MemAvailable": 1246600,
+                "Cached": 1339568,
+                "SwapTotal": 4194300,
+                "SwapFree": 2337396,
+                "Dirty": 700,
+                "Writeback": 0
+              }
+            }
+          }
+        }
+      ],
+      "aggregate_median_over_runs": {
+        "file_bytes": 25603136,
+        "wire_overhead_bytes": 40000,
+        "wire_overhead_percent": 0.15623086171943937,
+        "scratch_bytes": 141504,
+        "metadata_bytes": 262400,
+        "create_ns": 140054,
+        "open_ns": 208490,
+        "commit_ns": 60928,
+        "append_latency_median_ns": 474020.5,
+        "append_latency_p95_ns": 823417,
+        "write_total_ns": 102487539,
+        "write_bytes_delta": 25599040,
+        "write_throughput_mb_s": 238.2060025136934,
+        "post_fadvise_read_median_ns": 445151.0,
+        "post_fadvise_read_p95_ns": 801843,
+        "post_fadvise_total_ns": 94647795,
+        "post_fadvise_throughput_mb_s": 257.8123155167006,
+        "post_fadvise_checksum_fraction": 0.8514272942121895,
+        "warm_read_median_ns": 445050.0,
+        "warm_read_p95_ns": 775416,
+        "warm_total_ns": 94411232,
+        "warm_throughput_mb_s": 258.4583070317311,
+        "warm_checksum_fraction": 0.8530141545745372
+      }
+    }
+  },
+  "budget_final_stats": {
+    "total_limit": 1073741824,
+    "total_current": 0,
+    "total_peak": 403904,
+    "rejected_reservations": 0
+  }
+}

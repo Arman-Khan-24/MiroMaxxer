@@ -1,0 +1,23 @@
+test_shared_transaction_partial_failure_atomicity (__main__.KVBackendTests.test_shared_transaction_partial_failure_atomicity)
+A failed/cancelled append inside a shared transaction must not ... FAIL
+
+======================================================================
+FAIL: test_shared_transaction_partial_failure_atomicity (__main__.KVBackendTests.test_shared_transaction_partial_failure_atomicity)
+A failed/cancelled append inside a shared transaction must not
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/aakaa/Projects/micromaxxer-v0.1/tests/test_kv_cache_v08.py", line 576, in test_shared_transaction_partial_failure_atomicity
+    snap_after_cancel = attention_snapshot(shared, prefix + 2)
+  File "/home/aakaa/Projects/micromaxxer-v0.1/tests/test_kv_cache_v08.py", line 520, in attention_snapshot
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        rc_, MMX_OK,
+        ^^^^^^^^^^^^
+        f'shared attention layer={l} past={past} rc={rc_}')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -1 != 0 : shared attention layer=0 past=9 rc=-1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.646s
+
+FAILED (failures=1)

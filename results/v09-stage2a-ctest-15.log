@@ -1,0 +1,14 @@
+Safety gate: MemAvailable=1868440 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798818302-589208.service
+Test project /tmp/mmx-v09-build
+    Start 15: v07-fullgraph-correctness
+1/1 Test #15: v07-fullgraph-correctness ........   Passed  208.20 sec
+
+100% tests passed out of 1
+
+Total Test time (real) = 208.41 sec
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 3min 29.853s
+             CPU time consumed: 4min 933ms
+                   Memory peak: 1.2G (swap: 0B)

@@ -1,0 +1,13 @@
+Safety gate: MemAvailable=1969212 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798808948-432213.service
+test_capture_train_shared_session (__main__.SharedCodecV08Tests.test_capture_train_shared_session) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 62.141s
+
+OK
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 1min 3.736s
+             CPU time consumed: 1min 23.822s
+                   Memory peak: 863.2M (swap: 0B)

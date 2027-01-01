@@ -351,6 +351,22 @@ void free_buffers(mmx_kv_cache* c) {
 
 } // namespace
 
+bool int8_use_avx2() {
+    return use_avx2();
+}
+
+float int8_key_dot_scalar(const float* q, const int8_t* x, uint64_t n) {
+    return dot_q_i8_scalar(q, x, n);
+}
+
+float int8_key_dot_avx2(const float* q, const int8_t* x, uint64_t n) {
+#if MMX_KV_HAS_AVX2
+    return dot_q_i8_avx2(q, x, n);
+#else
+    return dot_q_i8_scalar(q, x, n);
+#endif
+}
+
 int append_impl(mmx_kv_cache* cache, uint64_t past, uint64_t n_positions,
                 const float* const* k_layers, const float* const* v_layers,
                 const int32_t* cancel) {
@@ -603,9 +619,12 @@ int mmx_kv_cache_reset(mmx_kv_cache* cache) {
 int mmx_kv_cache_begin_tx(mmx_kv_cache* cache) {
     if (!cache) return MMX_E_INVALID;
     if (cache->tx_active) return MMX_E_STATE;
-    cache->tx_active = true;
+    if (cache->cfg.kind == MMX_KV_KIND_SHARED) {
+        const int rc = mmx::kv::shared_begin_tx(cache);
+        if (rc != MMX_OK) return rc;
+    }
     cache->tx_start_length = cache->length;
-    if (cache->cfg.kind == MMX_KV_KIND_SHARED) return mmx::kv::shared_begin_tx(cache);
+    cache->tx_active = true;
     return MMX_OK;
 }
 
@@ -620,7 +639,10 @@ int mmx_kv_cache_commit_tx(mmx_kv_cache* cache) {
 int mmx_kv_cache_rollback_tx(mmx_kv_cache* cache) {
     if (!cache) return MMX_E_INVALID;
     if (!cache->tx_active) return MMX_E_STATE;
-    if (cache->cfg.kind == MMX_KV_KIND_SHARED) mmx::kv::shared_rollback_tx(cache);
+    if (cache->cfg.kind == MMX_KV_KIND_SHARED) {
+        const int rc = mmx::kv::shared_rollback_tx(cache);
+        if (rc != MMX_OK) return rc;
+    }
     cache->length = cache->tx_start_length;
     cache->tx_active = false;
     return MMX_OK;

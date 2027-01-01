@@ -1,0 +1,16 @@
+Safety gate: MemAvailable=1463392 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798808222-358133.service
+Test project /tmp/mmx-v09-build
+    Start 12: v06-session-correctness
+1/2 Test #12: v06-session-correctness ..........   Passed  165.22 sec
+    Start 13: v07-tokenizer-correctness
+2/2 Test #13: v07-tokenizer-correctness ........   Passed    6.10 sec
+
+100% tests passed out of 2
+
+Total Test time (real) = 171.35 sec
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 2min 52.223s
+             CPU time consumed: 1min 22.624s
+                   Memory peak: 1008M (swap: 0B)

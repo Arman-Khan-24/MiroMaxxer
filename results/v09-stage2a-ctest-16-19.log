@@ -1,0 +1,20 @@
+Safety gate: MemAvailable=1932524 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798818512-614513.service
+Test project /tmp/mmx-v09-build
+    Start 16: v08-kv-backend-correctness
+1/4 Test #16: v08-kv-backend-correctness .......   Passed    3.43 sec
+    Start 17: v08-session-correctness
+2/4 Test #17: v08-session-correctness ..........   Passed   69.41 sec
+    Start 18: v08-shared-codec-correctness
+3/4 Test #18: v08-shared-codec-correctness .....   Passed   90.38 sec
+    Start 19: v09-cold-store-correctness
+4/4 Test #19: v09-cold-store-correctness .......   Passed    1.49 sec
+
+100% tests passed out of 4
+
+Total Test time (real) = 164.82 sec
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 2min 46.017s
+             CPU time consumed: 1min 59.567s
+                   Memory peak: 1G (swap: 0B)

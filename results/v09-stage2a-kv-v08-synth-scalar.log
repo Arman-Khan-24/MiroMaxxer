@@ -1,0 +1,24 @@
+Safety gate: MemAvailable=1285572 KiB; MemoryMax=512M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798817741-550905.service
+test_bytes_per_token_int8_int4 (__main__.KVBackendTests.test_bytes_per_token_int8_int4) ... ok
+test_create_validation_and_budget_accounting (__main__.KVBackendTests.test_create_validation_and_budget_accounting) ... ok
+test_exact_attention_matches_independent_oracle (__main__.KVBackendTests.test_exact_attention_matches_independent_oracle) ... ok
+test_int4_group_and_per_head_layouts (__main__.KVBackendTests.test_int4_group_and_per_head_layouts) ... ok
+test_int8_attention_error_and_scalar_avx2_agreement (__main__.KVBackendTests.test_int8_attention_error_and_scalar_avx2_agreement) ... ok
+test_shared_all_exact_window_matches_exact_backend (__main__.KVBackendTests.test_shared_all_exact_window_matches_exact_backend) ... ok
+test_shared_codec_train_window_exact_and_rollback (__main__.KVBackendTests.test_shared_codec_train_window_exact_and_rollback) ... ok
+test_shared_transaction_injected_encoder_error_atomicity (__main__.KVBackendTests.test_shared_transaction_injected_encoder_error_atomicity)
+Stage 2A preflight: a genuine codec encoder error (MMX_E_IO from ... ok
+test_shared_transaction_partial_failure_atomicity (__main__.KVBackendTests.test_shared_transaction_partial_failure_atomicity)
+A failed/cancelled append inside a shared transaction must not ... ok
+test_transaction_rollback_cancel_each_backend (__main__.KVBackendTests.test_transaction_rollback_cancel_each_backend) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.175s
+
+OK
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 3.365s
+             CPU time consumed: 3.314s
+                   Memory peak: 51.3M (swap: 0B)

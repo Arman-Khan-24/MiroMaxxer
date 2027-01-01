@@ -4,12 +4,37 @@
 #include "kv_cache_internal.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <limits>
 #include <new>
 #include <vector>
+
+static std::atomic<int32_t> g_encode_fault_countdown{-1};
+
+extern "C" int mmx_kv_codec_inject_encode_error(int32_t countdown) {
+    g_encode_fault_countdown.store(countdown, std::memory_order_release);
+    return 0;
+}
+
+static bool consume_encode_fault() {
+    int32_t cd = g_encode_fault_countdown.load(std::memory_order_acquire);
+    if (cd < 0) return false;
+    while (true) {
+        if (cd == 0) {
+            g_encode_fault_countdown.store(-1, std::memory_order_release);
+            return true;
+        }
+        if (g_encode_fault_countdown.compare_exchange_weak(
+                cd, cd - 1, std::memory_order_acq_rel,
+                std::memory_order_acquire)) {
+            return false;
+        }
+        if (cd < 0) return false;
+    }
+}
 
 namespace mmx {
 namespace kv {
@@ -103,6 +128,7 @@ void clear_undo(mmx_kv_cache* c) {
 int encode_token(mmx_kv_cache* c, const float* const* k_layers,
                  const float* const* v_layers, uint64_t idx, uint64_t pos,
                  const int32_t* cancel) {
+    if (consume_encode_fault()) return MMX_E_IO;
     const Codec& co = c->codec;
     const uint32_t m = co.m;
     const uint32_t top = c->top;
@@ -303,17 +329,21 @@ int shared_append(mmx_kv_cache* c, uint64_t past, uint64_t n_positions,
     if (!c->tx_active) clear_undo(c);
     if (past != c->length) return MMX_E_STATE;
     if (n_positions > c->capacity - c->length) return MMX_E_RANGE;
+    // Phase 1: encode all tokens into the code array at positions >= length;
+    // these rows are not logically visible until length advances. Any cancel
+    // or encode failure returns here without touching exact sink/window rows
+    // or transaction undo state.
     for (uint64_t i = 0; i < n_positions; ++i) {
-        if (cancel_requested(cancel)) {
-            restore_touched(c);
-            return MMX_E_CANCELLED;
-        }
+        if (cancel_requested(cancel)) return MMX_E_CANCELLED;
+        const int rc = encode_token(c, k_layers, v_layers, i, past + i, cancel);
+        if (rc != MMX_OK) return rc;
+    }
+    if (cancel_requested(cancel)) return MMX_E_CANCELLED;
+    // Phase 2: infallible commit of exact rows and transaction-scoped undo.
+    // Undo snapshots the first pre-transaction value of each touched slot, so
+    // rollback_tx can restore all successful appends in this transaction.
+    for (uint64_t i = 0; i < n_positions; ++i) {
         const uint64_t pos = past + i;
-        int rc = encode_token(c, k_layers, v_layers, i, pos, cancel);
-        if (rc != MMX_OK) {
-            restore_touched(c);
-            return rc;
-        }
         if (pos < c->sinks) {
             for (uint64_t l = 0; l < kLayers; ++l) {
                 std::memcpy(c->sink_k + (pos * kLayers + l) * kW,

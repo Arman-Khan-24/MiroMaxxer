@@ -1,0 +1,4786 @@
+{
+  "backing": {
+    "device": "tmpfs",
+    "f_bavail": 367586,
+    "f_blocks": 490143,
+    "f_bsize": 4096,
+    "f_frsize": 4096,
+    "findmnt": "/tmp tmpfs tmpfs rw,nosuid,nodev,nr_inodes=1048576,inode64,usrquota",
+    "fstype": "tmpfs",
+    "mount_point": "/tmp",
+    "path": "/tmp/mmx-v09-coldattn-bench-_dkmmnpl"
+  },
+  "block_sizes": [
+    16,
+    64,
+    256
+  ],
+  "budget_end": {
+    "current": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "peak": [
+      0,
+      0,
+      565568,
+      34368,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rejected_reservations": 0,
+    "total_current": 0,
+    "total_peak": 569216
+  },
+  "conditioning_note": "cold passes call fsync + posix_fadvise(POSIX_FADV_DONTNEED) on a separate fd for the store file only; no global page-cache drop, no O_DIRECT, no io_uring. This is best-effort: fadvise is file-local and advisory, dirty pages cannot be dropped until writeback completes, and kernel readahead/other processes may affect measurements. Warm passes repeat immediately without fadvise. Times are single-layer single-token decode only; no tokens/sec improvement is claimed.",
+  "contexts": [
+    128,
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "cpu_count": 4,
+  "host_pressure_memory": "some avg10=0.00 avg60=0.00 avg300=0.11 total=240666162\nfull avg10=0.00 avg60=0.00 avg300=0.09 total=212465186",
+  "library": "/tmp/mmx-v09-build/libmmx-tensor.so",
+  "memory_snapshots": {
+    "end": {
+      "cgroup": {
+        "current_bytes": 10510336,
+        "max_bytes": 943718400,
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798822844-682835.service",
+        "peak_bytes": 15228928,
+        "swap_current_bytes": 0
+      },
+      "host_meminfo_kb": {
+        "Cached": 1134184,
+        "Dirty": 1140,
+        "MemAvailable": 1583380,
+        "MemFree": 748568,
+        "MemTotal": 3921144,
+        "SwapFree": 1871472,
+        "SwapTotal": 4194300,
+        "Writeback": 0
+      },
+      "label": "end",
+      "proc_vm_hwm_kb": 20888,
+      "proc_vm_rss_kb": 20632
+    },
+    "start": {
+      "cgroup": {
+        "current_bytes": 10211328,
+        "max_bytes": 943718400,
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/mmx-v06-1798822844-682835.service",
+        "peak_bytes": 10473472,
+        "swap_current_bytes": 0
+      },
+      "host_meminfo_kb": {
+        "Cached": 1134164,
+        "Dirty": 944,
+        "MemAvailable": 1585644,
+        "MemFree": 750844,
+        "MemTotal": 3921144,
+        "SwapFree": 1871456,
+        "SwapTotal": 4194300,
+        "Writeback": 0
+      },
+      "label": "start",
+      "proc_vm_hwm_kb": 19320,
+      "proc_vm_rss_kb": 19312
+    }
+  },
+  "platform": "Linux-6.18.71-2-lts-x86_64-with-glibc2.44",
+  "python": "3.14.10",
+  "results": {
+    "bt16_ctx1024": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 2408493,
+          "mean": 2085506.0,
+          "median": 2183367,
+          "min": 1732491,
+          "p95": 2190918
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "blocks": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 1074176,
+          "mean": 1074176.0,
+          "median": 1074176,
+          "min": 1074176,
+          "p95": 1074176
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 3641624,
+          "mean": 3557436.4,
+          "median": 3567394,
+          "min": 3422088,
+          "p95": 3602212
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 1732491,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 1074176,
+            "checksum_ns": 3422088,
+            "read_io_ns": 3721898,
+            "store_bytes_read": 1074176,
+            "store_io_ns": 242408,
+            "store_read_calls": 64,
+            "total_ns": 5454389,
+            "wall_ns": 5487272
+          },
+          {
+            "arithmetic_ns": 2190918,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 1074176,
+            "checksum_ns": 3602212,
+            "read_io_ns": 4386551,
+            "store_bytes_read": 1074176,
+            "store_io_ns": 618952,
+            "store_read_calls": 64,
+            "total_ns": 6577469,
+            "wall_ns": 6874832
+          },
+          {
+            "arithmetic_ns": 2408493,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 1074176,
+            "checksum_ns": 3567394,
+            "read_io_ns": 4310928,
+            "store_bytes_read": 1074176,
+            "store_io_ns": 645007,
+            "store_read_calls": 64,
+            "total_ns": 6719421,
+            "wall_ns": 6750817
+          },
+          {
+            "arithmetic_ns": 2183367,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 1074176,
+            "checksum_ns": 3641624,
+            "read_io_ns": 4021026,
+            "store_bytes_read": 1074176,
+            "store_io_ns": 298180,
+            "store_read_calls": 64,
+            "total_ns": 6204393,
+            "wall_ns": 6251682
+          },
+          {
+            "arithmetic_ns": 1912261,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 1074176,
+            "checksum_ns": 3553864,
+            "read_io_ns": 3998751,
+            "store_bytes_read": 1074176,
+            "store_io_ns": 373269,
+            "store_read_calls": 64,
+            "total_ns": 5911012,
+            "wall_ns": 5951399
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 4386551,
+          "mean": 4087830.8,
+          "median": 4021026,
+          "min": 3721898,
+          "p95": 4310928
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 1074176,
+          "mean": 1074176.0,
+          "median": 1074176,
+          "min": 1074176,
+          "p95": 1074176
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 645007,
+          "mean": 435563.2,
+          "median": 373269,
+          "min": 242408,
+          "p95": 618952
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 6719421,
+          "mean": 6173336.8,
+          "median": 6204393,
+          "min": 5454389,
+          "p95": 6577469
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 6874832,
+          "mean": 6263200.4,
+          "median": 6251682,
+          "min": 5487272,
+          "p95": 6750817
+        }
+      },
+      "block_tokens": 16,
+      "cold_blocks": 64,
+      "context_tokens": 1024,
+      "create_ns": 92796,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 64,
+      "expected_bytes_read_per_decode": 1074176,
+      "scratch": {
+        "block_buffer_bytes": 16640,
+        "block_tokens": 16,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 41344,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 1082432,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 2374747,
+          "mean": 1871201.4,
+          "median": 1767963,
+          "min": 1670184,
+          "p95": 1816991
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "blocks": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 1074176,
+          "mean": 1074176.0,
+          "median": 1074176,
+          "min": 1074176,
+          "p95": 1074176
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 3860667,
+          "mean": 3503694.6,
+          "median": 3422847,
+          "min": 3273553,
+          "p95": 3556614
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 1670184,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 1074176,
+            "checksum_ns": 3273553,
+            "read_io_ns": 3496923,
+            "store_bytes_read": 1074176,
+            "store_io_ns": 176243,
+            "store_read_calls": 64,
+            "total_ns": 5167107,
+            "wall_ns": 5179486
+          },
+          {
+            "arithmetic_ns": 2374747,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 1074176,
+            "checksum_ns": 3860667,
+            "read_io_ns": 5029911,
+            "store_bytes_read": 1074176,
+            "store_io_ns": 935809,
+            "store_read_calls": 64,
+            "total_ns": 7404658,
+            "wall_ns": 7427689
+          },
+          {
+            "arithmetic_ns": 1816991,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 1074176,
+            "checksum_ns": 3556614,
+            "read_io_ns": 3864204,
+            "store_bytes_read": 1074176,
+            "store_io_ns": 250424,
+            "store_read_calls": 64,
+            "total_ns": 5681195,
+            "wall_ns": 5713538
+          },
+          {
+            "arithmetic_ns": 1726122,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 1074176,
+            "checksum_ns": 3404792,
+            "read_io_ns": 3680097,
+            "store_bytes_read": 1074176,
+            "store_io_ns": 223912,
+            "store_read_calls": 64,
+            "total_ns": 5406219,
+            "wall_ns": 5432916
+          },
+          {
+            "arithmetic_ns": 1767963,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 1074176,
+            "checksum_ns": 3422847,
+            "read_io_ns": 3834110,
+            "store_bytes_read": 1074176,
+            "store_io_ns": 337016,
+            "store_read_calls": 64,
+            "total_ns": 5602073,
+            "wall_ns": 5624178
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 5029911,
+          "mean": 3981049.0,
+          "median": 3834110,
+          "min": 3496923,
+          "p95": 3864204
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 1074176,
+          "mean": 1074176.0,
+          "median": 1074176,
+          "min": 1074176,
+          "p95": 1074176
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 935809,
+          "mean": 384680.8,
+          "median": 250424,
+          "min": 176243,
+          "p95": 337016
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 7404658,
+          "mean": 5852250.4,
+          "median": 5602073,
+          "min": 5167107,
+          "p95": 5681195
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 7427689,
+          "mean": 5875561.4,
+          "median": 5624178,
+          "min": 5179486,
+          "p95": 5713538
+        }
+      },
+      "write_ns": 4532012
+    },
+    "bt16_ctx128": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 216003,
+          "mean": 215719.2,
+          "median": 215681,
+          "min": 215376,
+          "p95": 215955
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "blocks": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 134272,
+          "mean": 134272.0,
+          "median": 134272,
+          "min": 134272,
+          "p95": 134272
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 437794,
+          "mean": 412016.2,
+          "median": 405604,
+          "min": 405527,
+          "p95": 405615
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 215955,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 134272,
+            "checksum_ns": 405615,
+            "read_io_ns": 431503,
+            "store_bytes_read": 134272,
+            "store_io_ns": 20207,
+            "store_read_calls": 8,
+            "total_ns": 647458,
+            "wall_ns": 658723
+          },
+          {
+            "arithmetic_ns": 215581,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 134272,
+            "checksum_ns": 405541,
+            "read_io_ns": 431541,
+            "store_bytes_read": 134272,
+            "store_io_ns": 20119,
+            "store_read_calls": 8,
+            "total_ns": 647122,
+            "wall_ns": 657924
+          },
+          {
+            "arithmetic_ns": 215681,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 134272,
+            "checksum_ns": 405604,
+            "read_io_ns": 431197,
+            "store_bytes_read": 134272,
+            "store_io_ns": 19766,
+            "store_read_calls": 8,
+            "total_ns": 646878,
+            "wall_ns": 657540
+          },
+          {
+            "arithmetic_ns": 215376,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 134272,
+            "checksum_ns": 405527,
+            "read_io_ns": 430508,
+            "store_bytes_read": 134272,
+            "store_io_ns": 19218,
+            "store_read_calls": 8,
+            "total_ns": 645884,
+            "wall_ns": 656280
+          },
+          {
+            "arithmetic_ns": 216003,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 134272,
+            "checksum_ns": 437794,
+            "read_io_ns": 464908,
+            "store_bytes_read": 134272,
+            "store_io_ns": 20349,
+            "store_read_calls": 8,
+            "total_ns": 680911,
+            "wall_ns": 692033
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 464908,
+          "mean": 437931.4,
+          "median": 431503,
+          "min": 430508,
+          "p95": 431541
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 134272,
+          "mean": 134272.0,
+          "median": 134272,
+          "min": 134272,
+          "p95": 134272
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 20349,
+          "mean": 19931.8,
+          "median": 20119,
+          "min": 19218,
+          "p95": 20207
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 680911,
+          "mean": 653650.6,
+          "median": 647122,
+          "min": 645884,
+          "p95": 647458
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 692033,
+          "mean": 664500.0,
+          "median": 657924,
+          "min": 656280,
+          "p95": 658723
+        }
+      },
+      "block_tokens": 16,
+      "cold_blocks": 8,
+      "context_tokens": 128,
+      "create_ns": 120931,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 8,
+      "expected_bytes_read_per_decode": 134272,
+      "scratch": {
+        "block_buffer_bytes": 16640,
+        "block_tokens": 16,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 41344,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 138944,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 237151,
+          "mean": 220036.6,
+          "median": 215564,
+          "min": 215470,
+          "p95": 216463
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "blocks": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 134272,
+          "mean": 134272.0,
+          "median": 134272,
+          "min": 134272,
+          "p95": 134272
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 416449,
+          "mean": 407763.4,
+          "median": 405602,
+          "min": 405532,
+          "p95": 405671
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 216463,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 134272,
+            "checksum_ns": 405671,
+            "read_io_ns": 434357,
+            "store_bytes_read": 134272,
+            "store_io_ns": 22671,
+            "store_read_calls": 8,
+            "total_ns": 650820,
+            "wall_ns": 664921
+          },
+          {
+            "arithmetic_ns": 215564,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 134272,
+            "checksum_ns": 405602,
+            "read_io_ns": 431990,
+            "store_bytes_read": 134272,
+            "store_io_ns": 20591,
+            "store_read_calls": 8,
+            "total_ns": 647554,
+            "wall_ns": 658348
+          },
+          {
+            "arithmetic_ns": 215470,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 134272,
+            "checksum_ns": 405563,
+            "read_io_ns": 431640,
+            "store_bytes_read": 134272,
+            "store_io_ns": 20313,
+            "store_read_calls": 8,
+            "total_ns": 647110,
+            "wall_ns": 657413
+          },
+          {
+            "arithmetic_ns": 215535,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 134272,
+            "checksum_ns": 405532,
+            "read_io_ns": 431462,
+            "store_bytes_read": 134272,
+            "store_io_ns": 20154,
+            "store_read_calls": 8,
+            "total_ns": 646997,
+            "wall_ns": 657197
+          },
+          {
+            "arithmetic_ns": 237151,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 134272,
+            "checksum_ns": 416449,
+            "read_io_ns": 443418,
+            "store_bytes_read": 134272,
+            "store_io_ns": 21031,
+            "store_read_calls": 8,
+            "total_ns": 680569,
+            "wall_ns": 691217
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 443418,
+          "mean": 434573.4,
+          "median": 431990,
+          "min": 431462,
+          "p95": 434357
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 134272,
+          "mean": 134272.0,
+          "median": 134272,
+          "min": 134272,
+          "p95": 134272
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 22671,
+          "mean": 20952.0,
+          "median": 20591,
+          "min": 20154,
+          "p95": 21031
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 680569,
+          "mean": 654610.0,
+          "median": 647554,
+          "min": 646997,
+          "p95": 650820
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 691217,
+          "mean": 665819.2,
+          "median": 658348,
+          "min": 657197,
+          "p95": 664921
+        }
+      },
+      "write_ns": 604966
+    },
+    "bt16_ctx2048": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 3955586,
+          "mean": 3552111.4,
+          "median": 3420793,
+          "min": 3355648,
+          "p95": 3609653
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 128,
+          "mean": 128.0,
+          "median": 128,
+          "min": 128,
+          "p95": 128
+        },
+        "blocks": {
+          "count": 5,
+          "max": 128,
+          "mean": 128.0,
+          "median": 128,
+          "min": 128,
+          "p95": 128
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 2148352,
+          "mean": 2148352.0,
+          "median": 2148352,
+          "min": 2148352,
+          "p95": 2148352
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 7036143,
+          "mean": 6687208.8,
+          "median": 6625989,
+          "min": 6547310,
+          "p95": 6677884
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 3418877,
+            "block_read_calls": 128,
+            "blocks": 128,
+            "bytes_read": 2148352,
+            "checksum_ns": 6548718,
+            "read_io_ns": 7082170,
+            "store_bytes_read": 2148352,
+            "store_io_ns": 423741,
+            "store_read_calls": 128,
+            "total_ns": 10501047,
+            "wall_ns": 10526903
+          },
+          {
+            "arithmetic_ns": 3609653,
+            "block_read_calls": 128,
+            "blocks": 128,
+            "bytes_read": 2148352,
+            "checksum_ns": 6677884,
+            "read_io_ns": 7220690,
+            "store_bytes_read": 2148352,
+            "store_io_ns": 434757,
+            "store_read_calls": 128,
+            "total_ns": 10830343,
+            "wall_ns": 10857135
+          },
+          {
+            "arithmetic_ns": 3955586,
+            "block_read_calls": 128,
+            "blocks": 128,
+            "bytes_read": 2148352,
+            "checksum_ns": 7036143,
+            "read_io_ns": 8534063,
+            "store_bytes_read": 2148352,
+            "store_io_ns": 1237976,
+            "store_read_calls": 128,
+            "total_ns": 12489649,
+            "wall_ns": 12519721
+          },
+          {
+            "arithmetic_ns": 3355648,
+            "block_read_calls": 128,
+            "blocks": 128,
+            "bytes_read": 2148352,
+            "checksum_ns": 6625989,
+            "read_io_ns": 7155619,
+            "store_bytes_read": 2148352,
+            "store_io_ns": 428227,
+            "store_read_calls": 128,
+            "total_ns": 10511267,
+            "wall_ns": 10539659
+          },
+          {
+            "arithmetic_ns": 3420793,
+            "block_read_calls": 128,
+            "blocks": 128,
+            "bytes_read": 2148352,
+            "checksum_ns": 6547310,
+            "read_io_ns": 7047582,
+            "store_bytes_read": 2148352,
+            "store_io_ns": 398996,
+            "store_read_calls": 128,
+            "total_ns": 10468375,
+            "wall_ns": 10488697
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 8534063,
+          "mean": 7408024.8,
+          "median": 7155619,
+          "min": 7047582,
+          "p95": 7220690
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 2148352,
+          "mean": 2148352.0,
+          "median": 2148352,
+          "min": 2148352,
+          "p95": 2148352
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 1237976,
+          "mean": 584739.4,
+          "median": 428227,
+          "min": 398996,
+          "p95": 434757
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 128,
+          "mean": 128.0,
+          "median": 128,
+          "min": 128,
+          "p95": 128
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 12489649,
+          "mean": 10960136.2,
+          "median": 10511267,
+          "min": 10468375,
+          "p95": 10830343
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 12519721,
+          "mean": 10986423.0,
+          "median": 10539659,
+          "min": 10488697,
+          "p95": 10857135
+        }
+      },
+      "block_tokens": 16,
+      "cold_blocks": 128,
+      "context_tokens": 2048,
+      "create_ns": 144664,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 128,
+      "expected_bytes_read_per_decode": 2148352,
+      "scratch": {
+        "block_buffer_bytes": 16640,
+        "block_tokens": 16,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 41344,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 2160704,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 4230705,
+          "mean": 3724624.4,
+          "median": 3482775,
+          "min": 3385993,
+          "p95": 4069210
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 128,
+          "mean": 128.0,
+          "median": 128,
+          "min": 128,
+          "p95": 128
+        },
+        "blocks": {
+          "count": 5,
+          "max": 128,
+          "mean": 128.0,
+          "median": 128,
+          "min": 128,
+          "p95": 128
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 2148352,
+          "mean": 2148352.0,
+          "median": 2148352,
+          "min": 2148352,
+          "p95": 2148352
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 7182096,
+          "mean": 6894031.0,
+          "median": 6840544,
+          "min": 6633442,
+          "p95": 7084046
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 3454439,
+            "block_read_calls": 128,
+            "blocks": 128,
+            "bytes_read": 2148352,
+            "checksum_ns": 6840544,
+            "read_io_ns": 7401088,
+            "store_bytes_read": 2148352,
+            "store_io_ns": 451543,
+            "store_read_calls": 128,
+            "total_ns": 10855527,
+            "wall_ns": 10882654
+          },
+          {
+            "arithmetic_ns": 4069210,
+            "block_read_calls": 128,
+            "blocks": 128,
+            "bytes_read": 2148352,
+            "checksum_ns": 7084046,
+            "read_io_ns": 8459267,
+            "store_bytes_read": 2148352,
+            "store_io_ns": 1088955,
+            "store_read_calls": 128,
+            "total_ns": 12528477,
+            "wall_ns": 12559418
+          },
+          {
+            "arithmetic_ns": 3385993,
+            "block_read_calls": 128,
+            "blocks": 128,
+            "bytes_read": 2148352,
+            "checksum_ns": 6633442,
+            "read_io_ns": 7162253,
+            "store_bytes_read": 2148352,
+            "store_io_ns": 426541,
+            "store_read_calls": 128,
+            "total_ns": 10548246,
+            "wall_ns": 10573455
+          },
+          {
+            "arithmetic_ns": 3482775,
+            "block_read_calls": 128,
+            "blocks": 128,
+            "bytes_read": 2148352,
+            "checksum_ns": 6730027,
+            "read_io_ns": 7349461,
+            "store_bytes_read": 2148352,
+            "store_io_ns": 510834,
+            "store_read_calls": 128,
+            "total_ns": 10832236,
+            "wall_ns": 10859889
+          },
+          {
+            "arithmetic_ns": 4230705,
+            "block_read_calls": 128,
+            "blocks": 128,
+            "bytes_read": 2148352,
+            "checksum_ns": 7182096,
+            "read_io_ns": 8605098,
+            "store_bytes_read": 2148352,
+            "store_io_ns": 1130399,
+            "store_read_calls": 128,
+            "total_ns": 12835803,
+            "wall_ns": 12866299
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 8605098,
+          "mean": 7795433.4,
+          "median": 7401088,
+          "min": 7162253,
+          "p95": 8459267
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 2148352,
+          "mean": 2148352.0,
+          "median": 2148352,
+          "min": 2148352,
+          "p95": 2148352
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 1130399,
+          "mean": 721654.4,
+          "median": 510834,
+          "min": 426541,
+          "p95": 1088955
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 128,
+          "mean": 128.0,
+          "median": 128,
+          "min": 128,
+          "p95": 128
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 12835803,
+          "mean": 11520057.8,
+          "median": 10855527,
+          "min": 10548246,
+          "p95": 12528477
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 12866299,
+          "mean": 11548343.0,
+          "median": 10882654,
+          "min": 10573455,
+          "p95": 12559418
+        }
+      },
+      "write_ns": 12457508
+    },
+    "bt16_ctx4096": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 10044625,
+          "mean": 8007937.2,
+          "median": 7559499,
+          "min": 7162762,
+          "p95": 7955992
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 256,
+          "mean": 256.0,
+          "median": 256,
+          "min": 256,
+          "p95": 256
+        },
+        "blocks": {
+          "count": 5,
+          "max": 256,
+          "mean": 256.0,
+          "median": 256,
+          "min": 256,
+          "p95": 256
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 4296704,
+          "mean": 4296704.0,
+          "median": 4296704,
+          "min": 4296704,
+          "p95": 4296704
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 14922028,
+          "mean": 14102142.4,
+          "median": 14053271,
+          "min": 13332609,
+          "p95": 14378731
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 7559499,
+            "block_read_calls": 256,
+            "blocks": 256,
+            "bytes_read": 4296704,
+            "checksum_ns": 13824073,
+            "read_io_ns": 15875369,
+            "store_bytes_read": 4296704,
+            "store_io_ns": 1560447,
+            "store_read_calls": 256,
+            "total_ns": 23434868,
+            "wall_ns": 23465169
+          },
+          {
+            "arithmetic_ns": 7162762,
+            "block_read_calls": 256,
+            "blocks": 256,
+            "bytes_read": 4296704,
+            "checksum_ns": 13332609,
+            "read_io_ns": 14800611,
+            "store_bytes_read": 4296704,
+            "store_io_ns": 1137718,
+            "store_read_calls": 256,
+            "total_ns": 21963373,
+            "wall_ns": 22107064
+          },
+          {
+            "arithmetic_ns": 7955992,
+            "block_read_calls": 256,
+            "blocks": 256,
+            "bytes_read": 4296704,
+            "checksum_ns": 14378731,
+            "read_io_ns": 17110471,
+            "store_bytes_read": 4296704,
+            "store_io_ns": 2114520,
+            "store_read_calls": 256,
+            "total_ns": 25066463,
+            "wall_ns": 25117158
+          },
+          {
+            "arithmetic_ns": 7316808,
+            "block_read_calls": 256,
+            "blocks": 256,
+            "bytes_read": 4296704,
+            "checksum_ns": 14053271,
+            "read_io_ns": 15613856,
+            "store_bytes_read": 4296704,
+            "store_io_ns": 1183164,
+            "store_read_calls": 256,
+            "total_ns": 22930664,
+            "wall_ns": 22980069
+          },
+          {
+            "arithmetic_ns": 10044625,
+            "block_read_calls": 256,
+            "blocks": 256,
+            "bytes_read": 4296704,
+            "checksum_ns": 14922028,
+            "read_io_ns": 18007516,
+            "store_bytes_read": 4296704,
+            "store_io_ns": 2375854,
+            "store_read_calls": 256,
+            "total_ns": 28052141,
+            "wall_ns": 28113194
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 18007516,
+          "mean": 16281564.6,
+          "median": 15875369,
+          "min": 14800611,
+          "p95": 17110471
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 4296704,
+          "mean": 4296704.0,
+          "median": 4296704,
+          "min": 4296704,
+          "p95": 4296704
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 2375854,
+          "mean": 1674340.6,
+          "median": 1560447,
+          "min": 1137718,
+          "p95": 2114520
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 256,
+          "mean": 256.0,
+          "median": 256,
+          "min": 256,
+          "p95": 256
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 28052141,
+          "mean": 24289501.8,
+          "median": 23434868,
+          "min": 21963373,
+          "p95": 25066463
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 28113194,
+          "mean": 24356530.8,
+          "median": 23465169,
+          "min": 22107064,
+          "p95": 25117158
+        }
+      },
+      "block_tokens": 16,
+      "cold_blocks": 256,
+      "context_tokens": 4096,
+      "create_ns": 152318,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 256,
+      "expected_bytes_read_per_decode": 4296704,
+      "scratch": {
+        "block_buffer_bytes": 16640,
+        "block_tokens": 16,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 41344,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 4317248,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 8413140,
+          "mean": 7645721.8,
+          "median": 7541462,
+          "min": 6902158,
+          "p95": 7892406
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 256,
+          "mean": 256.0,
+          "median": 256,
+          "min": 256,
+          "p95": 256
+        },
+        "blocks": {
+          "count": 5,
+          "max": 256,
+          "mean": 256.0,
+          "median": 256,
+          "min": 256,
+          "p95": 256
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 4296704,
+          "mean": 4296704.0,
+          "median": 4296704,
+          "min": 4296704,
+          "p95": 4296704
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 14052741,
+          "mean": 13810776.6,
+          "median": 13842264,
+          "min": 13437738,
+          "p95": 13916519
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 8413140,
+            "block_read_calls": 256,
+            "blocks": 256,
+            "bytes_read": 4296704,
+            "checksum_ns": 14052741,
+            "read_io_ns": 16303830,
+            "store_bytes_read": 4296704,
+            "store_io_ns": 1720517,
+            "store_read_calls": 256,
+            "total_ns": 24716970,
+            "wall_ns": 24771156
+          },
+          {
+            "arithmetic_ns": 7479443,
+            "block_read_calls": 256,
+            "blocks": 256,
+            "bytes_read": 4296704,
+            "checksum_ns": 13804621,
+            "read_io_ns": 15773717,
+            "store_bytes_read": 4296704,
+            "store_io_ns": 1501182,
+            "store_read_calls": 256,
+            "total_ns": 23253160,
+            "wall_ns": 23286711
+          },
+          {
+            "arithmetic_ns": 6902158,
+            "block_read_calls": 256,
+            "blocks": 256,
+            "bytes_read": 4296704,
+            "checksum_ns": 13437738,
+            "read_io_ns": 14678177,
+            "store_bytes_read": 4296704,
+            "store_io_ns": 970571,
+            "store_read_calls": 256,
+            "total_ns": 21580335,
+            "wall_ns": 21613294
+          },
+          {
+            "arithmetic_ns": 7892406,
+            "block_read_calls": 256,
+            "blocks": 256,
+            "bytes_read": 4296704,
+            "checksum_ns": 13842264,
+            "read_io_ns": 15983809,
+            "store_bytes_read": 4296704,
+            "store_io_ns": 1660268,
+            "store_read_calls": 256,
+            "total_ns": 23876215,
+            "wall_ns": 23908760
+          },
+          {
+            "arithmetic_ns": 7541462,
+            "block_read_calls": 256,
+            "blocks": 256,
+            "bytes_read": 4296704,
+            "checksum_ns": 13916519,
+            "read_io_ns": 15912413,
+            "store_bytes_read": 4296704,
+            "store_io_ns": 1599122,
+            "store_read_calls": 256,
+            "total_ns": 23453875,
+            "wall_ns": 23485251
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 16303830,
+          "mean": 15730389.2,
+          "median": 15912413,
+          "min": 14678177,
+          "p95": 15983809
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 4296704,
+          "mean": 4296704.0,
+          "median": 4296704,
+          "min": 4296704,
+          "p95": 4296704
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 1720517,
+          "mean": 1490332.0,
+          "median": 1599122,
+          "min": 970571,
+          "p95": 1660268
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 256,
+          "mean": 256.0,
+          "median": 256,
+          "min": 256,
+          "p95": 256
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 24716970,
+          "mean": 23376111.0,
+          "median": 23453875,
+          "min": 21580335,
+          "p95": 23876215
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 24771156,
+          "mean": 23413034.4,
+          "median": 23485251,
+          "min": 21613294,
+          "p95": 23908760
+        }
+      },
+      "write_ns": 21973806
+    },
+    "bt16_ctx512": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 1221951,
+          "mean": 967625.2,
+          "median": 904649,
+          "min": 893447,
+          "p95": 914334
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "blocks": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 537088,
+          "mean": 537088.0,
+          "median": 537088,
+          "min": 537088,
+          "p95": 537088
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 2050071,
+          "mean": 1801676.6,
+          "median": 1751955,
+          "min": 1685725,
+          "p95": 1768809
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 1221951,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 537088,
+            "checksum_ns": 2050071,
+            "read_io_ns": 2961851,
+            "store_bytes_read": 537088,
+            "store_io_ns": 737641,
+            "store_read_calls": 32,
+            "total_ns": 4183802,
+            "wall_ns": 4217402
+          },
+          {
+            "arithmetic_ns": 893447,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 537088,
+            "checksum_ns": 1751823,
+            "read_io_ns": 1884040,
+            "store_bytes_read": 537088,
+            "store_io_ns": 109722,
+            "store_read_calls": 32,
+            "total_ns": 2777487,
+            "wall_ns": 2800412
+          },
+          {
+            "arithmetic_ns": 914334,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 537088,
+            "checksum_ns": 1751955,
+            "read_io_ns": 1873385,
+            "store_bytes_read": 537088,
+            "store_io_ns": 99430,
+            "store_read_calls": 32,
+            "total_ns": 2787719,
+            "wall_ns": 2803473
+          },
+          {
+            "arithmetic_ns": 904649,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 537088,
+            "checksum_ns": 1768809,
+            "read_io_ns": 1912216,
+            "store_bytes_read": 537088,
+            "store_io_ns": 98354,
+            "store_read_calls": 32,
+            "total_ns": 2816865,
+            "wall_ns": 2832969
+          },
+          {
+            "arithmetic_ns": 903745,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 537088,
+            "checksum_ns": 1685725,
+            "read_io_ns": 1807175,
+            "store_bytes_read": 537088,
+            "store_io_ns": 98061,
+            "store_read_calls": 32,
+            "total_ns": 2710920,
+            "wall_ns": 2728782
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 2961851,
+          "mean": 2087733.4,
+          "median": 1884040,
+          "min": 1807175,
+          "p95": 1912216
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 537088,
+          "mean": 537088.0,
+          "median": 537088,
+          "min": 537088,
+          "p95": 537088
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 737641,
+          "mean": 228641.6,
+          "median": 99430,
+          "min": 98061,
+          "p95": 109722
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 4183802,
+          "mean": 3055358.6,
+          "median": 2787719,
+          "min": 2710920,
+          "p95": 2816865
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 4217402,
+          "mean": 3076607.6,
+          "median": 2803473,
+          "min": 2728782,
+          "p95": 2832969
+        }
+      },
+      "block_tokens": 16,
+      "cold_blocks": 32,
+      "context_tokens": 512,
+      "create_ns": 89427,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 32,
+      "expected_bytes_read_per_decode": 537088,
+      "scratch": {
+        "block_buffer_bytes": 16640,
+        "block_tokens": 16,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 41344,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 543296,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 1097092,
+          "mean": 913268.2,
+          "median": 867465,
+          "min": 826444,
+          "p95": 948855
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "blocks": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 537088,
+          "mean": 537088.0,
+          "median": 537088,
+          "min": 537088,
+          "p95": 537088
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 2012729,
+          "mean": 1758342.2,
+          "median": 1689778,
+          "min": 1622253,
+          "p95": 1797754
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 867465,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 537088,
+            "checksum_ns": 1689778,
+            "read_io_ns": 1824640,
+            "store_bytes_read": 537088,
+            "store_io_ns": 112799,
+            "store_read_calls": 32,
+            "total_ns": 2692105,
+            "wall_ns": 2717793
+          },
+          {
+            "arithmetic_ns": 826444,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 537088,
+            "checksum_ns": 1669197,
+            "read_io_ns": 1783791,
+            "store_bytes_read": 537088,
+            "store_io_ns": 94593,
+            "store_read_calls": 32,
+            "total_ns": 2610235,
+            "wall_ns": 2628170
+          },
+          {
+            "arithmetic_ns": 826485,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 537088,
+            "checksum_ns": 1622253,
+            "read_io_ns": 1732072,
+            "store_bytes_read": 537088,
+            "store_io_ns": 89369,
+            "store_read_calls": 32,
+            "total_ns": 2558557,
+            "wall_ns": 2572307
+          },
+          {
+            "arithmetic_ns": 948855,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 537088,
+            "checksum_ns": 2012729,
+            "read_io_ns": 2205706,
+            "store_bytes_read": 537088,
+            "store_io_ns": 157885,
+            "store_read_calls": 32,
+            "total_ns": 3154561,
+            "wall_ns": 3178886
+          },
+          {
+            "arithmetic_ns": 1097092,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 537088,
+            "checksum_ns": 1797754,
+            "read_io_ns": 2029090,
+            "store_bytes_read": 537088,
+            "store_io_ns": 187086,
+            "store_read_calls": 32,
+            "total_ns": 3126182,
+            "wall_ns": 3175592
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 2205706,
+          "mean": 1915059.8,
+          "median": 1824640,
+          "min": 1732072,
+          "p95": 2029090
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 537088,
+          "mean": 537088.0,
+          "median": 537088,
+          "min": 537088,
+          "p95": 537088
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 187086,
+          "mean": 128346.4,
+          "median": 112799,
+          "min": 89369,
+          "p95": 157885
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 3154561,
+          "mean": 2828328.0,
+          "median": 2692105,
+          "min": 2558557,
+          "p95": 3126182
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 3178886,
+          "mean": 2854549.6,
+          "median": 2717793,
+          "min": 2572307,
+          "p95": 3175592
+        }
+      },
+      "write_ns": 2384552
+    },
+    "bt256_ctx1024": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 1866290,
+          "mean": 1741727.8,
+          "median": 1692466,
+          "min": 1685786,
+          "p95": 1773631
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 4,
+          "mean": 4.0,
+          "median": 4,
+          "min": 4,
+          "p95": 4
+        },
+        "blocks": {
+          "count": 5,
+          "max": 4,
+          "mean": 4.0,
+          "median": 4,
+          "min": 4,
+          "p95": 4
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 1065536,
+          "mean": 1065536.0,
+          "median": 1065536,
+          "min": 1065536,
+          "p95": 1065536
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 3614610,
+          "mean": 3349238.6,
+          "median": 3319531,
+          "min": 3234908,
+          "p95": 3333520
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 1866290,
+            "block_read_calls": 4,
+            "blocks": 4,
+            "bytes_read": 1065536,
+            "checksum_ns": 3614610,
+            "read_io_ns": 3882193,
+            "store_bytes_read": 1065536,
+            "store_io_ns": 191867,
+            "store_read_calls": 4,
+            "total_ns": 5748483,
+            "wall_ns": 5777462
+          },
+          {
+            "arithmetic_ns": 1773631,
+            "block_read_calls": 4,
+            "blocks": 4,
+            "bytes_read": 1065536,
+            "checksum_ns": 3319531,
+            "read_io_ns": 3556932,
+            "store_bytes_read": 1065536,
+            "store_io_ns": 168469,
+            "store_read_calls": 4,
+            "total_ns": 5330563,
+            "wall_ns": 5351026
+          },
+          {
+            "arithmetic_ns": 1685786,
+            "block_read_calls": 4,
+            "blocks": 4,
+            "bytes_read": 1065536,
+            "checksum_ns": 3243624,
+            "read_io_ns": 3472895,
+            "store_bytes_read": 1065536,
+            "store_io_ns": 161729,
+            "store_read_calls": 4,
+            "total_ns": 5158681,
+            "wall_ns": 5175893
+          },
+          {
+            "arithmetic_ns": 1692466,
+            "block_read_calls": 4,
+            "blocks": 4,
+            "bytes_read": 1065536,
+            "checksum_ns": 3333520,
+            "read_io_ns": 3558747,
+            "store_bytes_read": 1065536,
+            "store_io_ns": 155915,
+            "store_read_calls": 4,
+            "total_ns": 5251213,
+            "wall_ns": 5266642
+          },
+          {
+            "arithmetic_ns": 1690466,
+            "block_read_calls": 4,
+            "blocks": 4,
+            "bytes_read": 1065536,
+            "checksum_ns": 3234908,
+            "read_io_ns": 3450392,
+            "store_bytes_read": 1065536,
+            "store_io_ns": 148932,
+            "store_read_calls": 4,
+            "total_ns": 5140858,
+            "wall_ns": 5156269
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 3882193,
+          "mean": 3584231.8,
+          "median": 3556932,
+          "min": 3450392,
+          "p95": 3558747
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 1065536,
+          "mean": 1065536.0,
+          "median": 1065536,
+          "min": 1065536,
+          "p95": 1065536
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 191867,
+          "mean": 165382.4,
+          "median": 161729,
+          "min": 148932,
+          "p95": 168469
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 4,
+          "mean": 4.0,
+          "median": 4,
+          "min": 4,
+          "p95": 4
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 5748483,
+          "mean": 5325959.6,
+          "median": 5251213,
+          "min": 5140858,
+          "p95": 5330563
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 5777462,
+          "mean": 5345458.4,
+          "median": 5266642,
+          "min": 5156269,
+          "p95": 5351026
+        }
+      },
+      "block_tokens": 256,
+      "cold_blocks": 4,
+      "context_tokens": 1024,
+      "create_ns": 236634,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 4,
+      "expected_bytes_read_per_decode": 1065536,
+      "scratch": {
+        "block_buffer_bytes": 266240,
+        "block_tokens": 256,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 290944,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 1069952,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 2924373,
+          "mean": 1960038.8,
+          "median": 1726089,
+          "min": 1669170,
+          "p95": 1791286
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 4,
+          "mean": 4.0,
+          "median": 4,
+          "min": 4,
+          "p95": 4
+        },
+        "blocks": {
+          "count": 5,
+          "max": 4,
+          "mean": 4.0,
+          "median": 4,
+          "min": 4,
+          "p95": 4
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 1065536,
+          "mean": 1065536.0,
+          "median": 1065536,
+          "min": 1065536,
+          "p95": 1065536
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 3735997,
+          "mean": 3411837.8,
+          "median": 3416373,
+          "min": 3212579,
+          "p95": 3431717
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 1726089,
+            "block_read_calls": 4,
+            "blocks": 4,
+            "bytes_read": 1065536,
+            "checksum_ns": 3431717,
+            "read_io_ns": 3698990,
+            "store_bytes_read": 1065536,
+            "store_io_ns": 196560,
+            "store_read_calls": 4,
+            "total_ns": 5425079,
+            "wall_ns": 5442921
+          },
+          {
+            "arithmetic_ns": 1791286,
+            "block_read_calls": 4,
+            "blocks": 4,
+            "bytes_read": 1065536,
+            "checksum_ns": 3416373,
+            "read_io_ns": 3646860,
+            "store_bytes_read": 1065536,
+            "store_io_ns": 160175,
+            "store_read_calls": 4,
+            "total_ns": 5438146,
+            "wall_ns": 5460168
+          },
+          {
+            "arithmetic_ns": 1689276,
+            "block_read_calls": 4,
+            "blocks": 4,
+            "bytes_read": 1065536,
+            "checksum_ns": 3212579,
+            "read_io_ns": 3449540,
+            "store_bytes_read": 1065536,
+            "store_io_ns": 170000,
+            "store_read_calls": 4,
+            "total_ns": 5138816,
+            "wall_ns": 5160157
+          },
+          {
+            "arithmetic_ns": 1669170,
+            "block_read_calls": 4,
+            "blocks": 4,
+            "bytes_read": 1065536,
+            "checksum_ns": 3262523,
+            "read_io_ns": 3500172,
+            "store_bytes_read": 1065536,
+            "store_io_ns": 168271,
+            "store_read_calls": 4,
+            "total_ns": 5169342,
+            "wall_ns": 5193639
+          },
+          {
+            "arithmetic_ns": 2924373,
+            "block_read_calls": 4,
+            "blocks": 4,
+            "bytes_read": 1065536,
+            "checksum_ns": 3735997,
+            "read_io_ns": 4807743,
+            "store_bytes_read": 1065536,
+            "store_io_ns": 248602,
+            "store_read_calls": 4,
+            "total_ns": 7732116,
+            "wall_ns": 7754964
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 4807743,
+          "mean": 3820661.0,
+          "median": 3646860,
+          "min": 3449540,
+          "p95": 3698990
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 1065536,
+          "mean": 1065536.0,
+          "median": 1065536,
+          "min": 1065536,
+          "p95": 1065536
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 248602,
+          "mean": 188721.6,
+          "median": 170000,
+          "min": 160175,
+          "p95": 196560
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 4,
+          "mean": 4.0,
+          "median": 4,
+          "min": 4,
+          "p95": 4
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 7732116,
+          "mean": 5780699.8,
+          "median": 5425079,
+          "min": 5138816,
+          "p95": 5438146
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 7754964,
+          "mean": 5802369.8,
+          "median": 5442921,
+          "min": 5160157,
+          "p95": 5460168
+        }
+      },
+      "write_ns": 5862069
+    },
+    "bt256_ctx2048": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 4283650,
+          "mean": 3582351.0,
+          "median": 3398499,
+          "min": 3385329,
+          "p95": 3454447
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "blocks": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 2131072,
+          "mean": 2131072.0,
+          "median": 2131072,
+          "min": 2131072,
+          "p95": 2131072
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 7315537,
+          "mean": 6673774.4,
+          "median": 6508263,
+          "min": 6479968,
+          "p95": 6571960
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 3389830,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 2131072,
+            "checksum_ns": 6508263,
+            "read_io_ns": 7003763,
+            "store_bytes_read": 2131072,
+            "store_io_ns": 340948,
+            "store_read_calls": 8,
+            "total_ns": 10393593,
+            "wall_ns": 10416990
+          },
+          {
+            "arithmetic_ns": 3454447,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 2131072,
+            "checksum_ns": 6571960,
+            "read_io_ns": 7079981,
+            "store_bytes_read": 2131072,
+            "store_io_ns": 363213,
+            "store_read_calls": 8,
+            "total_ns": 10534428,
+            "wall_ns": 10554723
+          },
+          {
+            "arithmetic_ns": 4283650,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 2131072,
+            "checksum_ns": 7315537,
+            "read_io_ns": 8727483,
+            "store_bytes_read": 2131072,
+            "store_io_ns": 908228,
+            "store_read_calls": 8,
+            "total_ns": 13011133,
+            "wall_ns": 13041185
+          },
+          {
+            "arithmetic_ns": 3385329,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 2131072,
+            "checksum_ns": 6493144,
+            "read_io_ns": 7011988,
+            "store_bytes_read": 2131072,
+            "store_io_ns": 375742,
+            "store_read_calls": 8,
+            "total_ns": 10397317,
+            "wall_ns": 10419647
+          },
+          {
+            "arithmetic_ns": 3398499,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 2131072,
+            "checksum_ns": 6479968,
+            "read_io_ns": 6925599,
+            "store_bytes_read": 2131072,
+            "store_io_ns": 303093,
+            "store_read_calls": 8,
+            "total_ns": 10324098,
+            "wall_ns": 10342277
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 8727483,
+          "mean": 7349762.8,
+          "median": 7011988,
+          "min": 6925599,
+          "p95": 7079981
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 2131072,
+          "mean": 2131072.0,
+          "median": 2131072,
+          "min": 2131072,
+          "p95": 2131072
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 908228,
+          "mean": 458244.8,
+          "median": 363213,
+          "min": 303093,
+          "p95": 375742
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 13011133,
+          "mean": 10932113.8,
+          "median": 10397317,
+          "min": 10324098,
+          "p95": 10534428
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 13041185,
+          "mean": 10954964.4,
+          "median": 10419647,
+          "min": 10342277,
+          "p95": 10554723
+        }
+      },
+      "block_tokens": 256,
+      "cold_blocks": 8,
+      "context_tokens": 2048,
+      "create_ns": 290312,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 8,
+      "expected_bytes_read_per_decode": 2131072,
+      "scratch": {
+        "block_buffer_bytes": 266240,
+        "block_tokens": 256,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 290944,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 2135744,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 4788145,
+          "mean": 3951421.2,
+          "median": 3446400,
+          "min": 3387839,
+          "p95": 4718474
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "blocks": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 2131072,
+          "mean": 2131072.0,
+          "median": 2131072,
+          "min": 2131072,
+          "p95": 2131072
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 7336995,
+          "mean": 6801201.8,
+          "median": 6555798,
+          "min": 6473496,
+          "p95": 7113632
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 3416248,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 2131072,
+            "checksum_ns": 6473496,
+            "read_io_ns": 6947717,
+            "store_bytes_read": 2131072,
+            "store_io_ns": 333245,
+            "store_read_calls": 8,
+            "total_ns": 10363965,
+            "wall_ns": 10381607
+          },
+          {
+            "arithmetic_ns": 4788145,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 2131072,
+            "checksum_ns": 7336995,
+            "read_io_ns": 8360675,
+            "store_bytes_read": 2131072,
+            "store_io_ns": 481792,
+            "store_read_calls": 8,
+            "total_ns": 13148820,
+            "wall_ns": 13174194
+          },
+          {
+            "arithmetic_ns": 3387839,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 2131072,
+            "checksum_ns": 6555798,
+            "read_io_ns": 7067645,
+            "store_bytes_read": 2131072,
+            "store_io_ns": 364463,
+            "store_read_calls": 8,
+            "total_ns": 10455484,
+            "wall_ns": 10480049
+          },
+          {
+            "arithmetic_ns": 3446400,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 2131072,
+            "checksum_ns": 6526088,
+            "read_io_ns": 7018496,
+            "store_bytes_read": 2131072,
+            "store_io_ns": 339620,
+            "store_read_calls": 8,
+            "total_ns": 10464896,
+            "wall_ns": 10485184
+          },
+          {
+            "arithmetic_ns": 4718474,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 2131072,
+            "checksum_ns": 7113632,
+            "read_io_ns": 7990387,
+            "store_bytes_read": 2131072,
+            "store_io_ns": 603091,
+            "store_read_calls": 8,
+            "total_ns": 12708861,
+            "wall_ns": 12735317
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 8360675,
+          "mean": 7476984.0,
+          "median": 7067645,
+          "min": 6947717,
+          "p95": 7990387
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 2131072,
+          "mean": 2131072.0,
+          "median": 2131072,
+          "min": 2131072,
+          "p95": 2131072
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 603091,
+          "mean": 424442.2,
+          "median": 364463,
+          "min": 333245,
+          "p95": 481792
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 13148820,
+          "mean": 11428405.2,
+          "median": 10464896,
+          "min": 10363965,
+          "p95": 12708861
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 13174194,
+          "mean": 11451270.2,
+          "median": 10485184,
+          "min": 10381607,
+          "p95": 12735317
+        }
+      },
+      "write_ns": 10691172
+    },
+    "bt256_ctx4096": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 8023573,
+          "mean": 7469092.6,
+          "median": 7759592,
+          "min": 6779107,
+          "p95": 7936483
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "blocks": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 4262144,
+          "mean": 4262144.0,
+          "median": 4262144,
+          "min": 4262144,
+          "p95": 4262144
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 13680601,
+          "mean": 13404392.0,
+          "median": 13610297,
+          "min": 13020049,
+          "p95": 13672198
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 8023573,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 4262144,
+            "checksum_ns": 13672198,
+            "read_io_ns": 15975587,
+            "store_bytes_read": 4262144,
+            "store_io_ns": 1776964,
+            "store_read_calls": 16,
+            "total_ns": 23999160,
+            "wall_ns": 24034004
+          },
+          {
+            "arithmetic_ns": 6846708,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 4262144,
+            "checksum_ns": 13020049,
+            "read_io_ns": 14058085,
+            "store_bytes_read": 4262144,
+            "store_io_ns": 747630,
+            "store_read_calls": 16,
+            "total_ns": 20904793,
+            "wall_ns": 20932781
+          },
+          {
+            "arithmetic_ns": 7936483,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 4262144,
+            "checksum_ns": 13610297,
+            "read_io_ns": 15401387,
+            "store_bytes_read": 4262144,
+            "store_io_ns": 1103009,
+            "store_read_calls": 16,
+            "total_ns": 23337870,
+            "wall_ns": 23367734
+          },
+          {
+            "arithmetic_ns": 7759592,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 4262144,
+            "checksum_ns": 13680601,
+            "read_io_ns": 15398171,
+            "store_bytes_read": 4262144,
+            "store_io_ns": 1094408,
+            "store_read_calls": 16,
+            "total_ns": 23157763,
+            "wall_ns": 23189133
+          },
+          {
+            "arithmetic_ns": 6779107,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 4262144,
+            "checksum_ns": 13038815,
+            "read_io_ns": 14062231,
+            "store_bytes_read": 4262144,
+            "store_io_ns": 728464,
+            "store_read_calls": 16,
+            "total_ns": 20841338,
+            "wall_ns": 20867954
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 15975587,
+          "mean": 14979092.2,
+          "median": 15398171,
+          "min": 14058085,
+          "p95": 15401387
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 4262144,
+          "mean": 4262144.0,
+          "median": 4262144,
+          "min": 4262144,
+          "p95": 4262144
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 1776964,
+          "mean": 1090095.0,
+          "median": 1094408,
+          "min": 728464,
+          "p95": 1103009
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 23999160,
+          "mean": 22448184.8,
+          "median": 23157763,
+          "min": 20841338,
+          "p95": 23337870
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 24034004,
+          "mean": 22478321.2,
+          "median": 23189133,
+          "min": 20867954,
+          "p95": 23367734
+        }
+      },
+      "block_tokens": 256,
+      "cold_blocks": 16,
+      "context_tokens": 4096,
+      "create_ns": 282459,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 16,
+      "expected_bytes_read_per_decode": 4262144,
+      "scratch": {
+        "block_buffer_bytes": 266240,
+        "block_tokens": 256,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 290944,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 4267328,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 8404986,
+          "mean": 7671986.6,
+          "median": 7906702,
+          "min": 6795660,
+          "p95": 8046788
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "blocks": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 4262144,
+          "mean": 4262144.0,
+          "median": 4262144,
+          "min": 4262144,
+          "p95": 4262144
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 13603444,
+          "mean": 13425681.0,
+          "median": 13478920,
+          "min": 13217105,
+          "p95": 13538528
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 6795660,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 4262144,
+            "checksum_ns": 13217105,
+            "read_io_ns": 14262747,
+            "store_bytes_read": 4262144,
+            "store_io_ns": 739893,
+            "store_read_calls": 16,
+            "total_ns": 21058407,
+            "wall_ns": 21087709
+          },
+          {
+            "arithmetic_ns": 8404986,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 4262144,
+            "checksum_ns": 13478920,
+            "read_io_ns": 15277078,
+            "store_bytes_read": 4262144,
+            "store_io_ns": 926427,
+            "store_read_calls": 16,
+            "total_ns": 23682064,
+            "wall_ns": 23713218
+          },
+          {
+            "arithmetic_ns": 8046788,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 4262144,
+            "checksum_ns": 13538528,
+            "read_io_ns": 15077152,
+            "store_bytes_read": 4262144,
+            "store_io_ns": 839468,
+            "store_read_calls": 16,
+            "total_ns": 23123940,
+            "wall_ns": 23157009
+          },
+          {
+            "arithmetic_ns": 7205797,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 4262144,
+            "checksum_ns": 13290408,
+            "read_io_ns": 14399058,
+            "store_bytes_read": 4262144,
+            "store_io_ns": 778948,
+            "store_read_calls": 16,
+            "total_ns": 21604855,
+            "wall_ns": 21637601
+          },
+          {
+            "arithmetic_ns": 7906702,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 4262144,
+            "checksum_ns": 13603444,
+            "read_io_ns": 15382657,
+            "store_bytes_read": 4262144,
+            "store_io_ns": 1266614,
+            "store_read_calls": 16,
+            "total_ns": 23289359,
+            "wall_ns": 23320222
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 15382657,
+          "mean": 14879738.4,
+          "median": 15077152,
+          "min": 14262747,
+          "p95": 15277078
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 4262144,
+          "mean": 4262144.0,
+          "median": 4262144,
+          "min": 4262144,
+          "p95": 4262144
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 1266614,
+          "mean": 910270.0,
+          "median": 839468,
+          "min": 739893,
+          "p95": 926427
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 23682064,
+          "mean": 22551725.0,
+          "median": 23123940,
+          "min": 21058407,
+          "p95": 23289359
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 23713218,
+          "mean": 22583151.8,
+          "median": 23157009,
+          "min": 21087709,
+          "p95": 23320222
+        }
+      },
+      "write_ns": 18678849
+    },
+    "bt256_ctx512": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 1044686,
+          "mean": 909055.6,
+          "median": 874861,
+          "min": 837252,
+          "p95": 948730
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "blocks": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 532768,
+          "mean": 532768.0,
+          "median": 532768,
+          "min": 532768,
+          "p95": 532768
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 1715953,
+          "mean": 1652569.2,
+          "median": 1637175,
+          "min": 1630429,
+          "p95": 1642165
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 837252,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 532768,
+            "checksum_ns": 1637124,
+            "read_io_ns": 1750035,
+            "store_bytes_read": 532768,
+            "store_io_ns": 78665,
+            "store_read_calls": 2,
+            "total_ns": 2587287,
+            "wall_ns": 2600609
+          },
+          {
+            "arithmetic_ns": 1044686,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 532768,
+            "checksum_ns": 1630429,
+            "read_io_ns": 1742839,
+            "store_bytes_read": 532768,
+            "store_io_ns": 77158,
+            "store_read_calls": 2,
+            "total_ns": 2787525,
+            "wall_ns": 2810772
+          },
+          {
+            "arithmetic_ns": 948730,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 532768,
+            "checksum_ns": 1715953,
+            "read_io_ns": 1914129,
+            "store_bytes_read": 532768,
+            "store_io_ns": 134881,
+            "store_read_calls": 2,
+            "total_ns": 2862859,
+            "wall_ns": 2902185
+          },
+          {
+            "arithmetic_ns": 839749,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 532768,
+            "checksum_ns": 1637175,
+            "read_io_ns": 1754345,
+            "store_bytes_read": 532768,
+            "store_io_ns": 82238,
+            "store_read_calls": 2,
+            "total_ns": 2594094,
+            "wall_ns": 2612827
+          },
+          {
+            "arithmetic_ns": 874861,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 532768,
+            "checksum_ns": 1642165,
+            "read_io_ns": 1755411,
+            "store_bytes_read": 532768,
+            "store_io_ns": 79118,
+            "store_read_calls": 2,
+            "total_ns": 2630272,
+            "wall_ns": 2644469
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 1914129,
+          "mean": 1783351.8,
+          "median": 1754345,
+          "min": 1742839,
+          "p95": 1755411
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 532768,
+          "mean": 532768.0,
+          "median": 532768,
+          "min": 532768,
+          "p95": 532768
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 134881,
+          "mean": 90412.0,
+          "median": 79118,
+          "min": 77158,
+          "p95": 82238
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 2862859,
+          "mean": 2692407.4,
+          "median": 2630272,
+          "min": 2587287,
+          "p95": 2787525
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 2902185,
+          "mean": 2714172.4,
+          "median": 2644469,
+          "min": 2600609,
+          "p95": 2810772
+        }
+      },
+      "block_tokens": 256,
+      "cold_blocks": 2,
+      "context_tokens": 512,
+      "create_ns": 298782,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 2,
+      "expected_bytes_read_per_decode": 532768,
+      "scratch": {
+        "block_buffer_bytes": 266240,
+        "block_tokens": 256,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 290944,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 537056,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 937062,
+          "mean": 869227.2,
+          "median": 839577,
+          "min": 838576,
+          "p95": 892310
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "blocks": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 532768,
+          "mean": 532768.0,
+          "median": 532768,
+          "min": 532768,
+          "p95": 532768
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 1841980,
+          "mean": 1688938.6,
+          "median": 1656424,
+          "min": 1606067,
+          "p95": 1699326
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 937062,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 532768,
+            "checksum_ns": 1841980,
+            "read_io_ns": 2321851,
+            "store_bytes_read": 532768,
+            "store_io_ns": 433188,
+            "store_read_calls": 2,
+            "total_ns": 3258913,
+            "wall_ns": 3382430
+          },
+          {
+            "arithmetic_ns": 839577,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 532768,
+            "checksum_ns": 1699326,
+            "read_io_ns": 1824350,
+            "store_bytes_read": 532768,
+            "store_io_ns": 88634,
+            "store_read_calls": 2,
+            "total_ns": 2663927,
+            "wall_ns": 2684949
+          },
+          {
+            "arithmetic_ns": 838611,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 532768,
+            "checksum_ns": 1656424,
+            "read_io_ns": 1770222,
+            "store_bytes_read": 532768,
+            "store_io_ns": 78806,
+            "store_read_calls": 2,
+            "total_ns": 2608833,
+            "wall_ns": 2623868
+          },
+          {
+            "arithmetic_ns": 892310,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 532768,
+            "checksum_ns": 1640896,
+            "read_io_ns": 1777684,
+            "store_bytes_read": 532768,
+            "store_io_ns": 79950,
+            "store_read_calls": 2,
+            "total_ns": 2669994,
+            "wall_ns": 2683878
+          },
+          {
+            "arithmetic_ns": 838576,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 532768,
+            "checksum_ns": 1606067,
+            "read_io_ns": 1723607,
+            "store_bytes_read": 532768,
+            "store_io_ns": 83743,
+            "store_read_calls": 2,
+            "total_ns": 2562183,
+            "wall_ns": 2576815
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 2321851,
+          "mean": 1883542.8,
+          "median": 1777684,
+          "min": 1723607,
+          "p95": 1824350
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 532768,
+          "mean": 532768.0,
+          "median": 532768,
+          "min": 532768,
+          "p95": 532768
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 433188,
+          "mean": 152864.2,
+          "median": 83743,
+          "min": 78806,
+          "p95": 88634
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 3258913,
+          "mean": 2752770.0,
+          "median": 2663927,
+          "min": 2562183,
+          "p95": 2669994
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 3382430,
+          "mean": 2790388.0,
+          "median": 2683878,
+          "min": 2576815,
+          "p95": 2684949
+        }
+      },
+      "write_ns": 1995409
+    },
+    "bt64_ctx1024": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 2430213,
+          "mean": 1979190.0,
+          "median": 1724086,
+          "min": 1680608,
+          "p95": 2349412
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "blocks": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 1067264,
+          "mean": 1067264.0,
+          "median": 1067264,
+          "min": 1067264,
+          "p95": 1067264
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 4231040,
+          "mean": 3581432.6,
+          "median": 3409236,
+          "min": 3241944,
+          "p95": 3618317
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 1680608,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 1067264,
+            "checksum_ns": 3241944,
+            "read_io_ns": 3447521,
+            "store_bytes_read": 1067264,
+            "store_io_ns": 149312,
+            "store_read_calls": 16,
+            "total_ns": 5128129,
+            "wall_ns": 5144579
+          },
+          {
+            "arithmetic_ns": 2430213,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 1067264,
+            "checksum_ns": 3618317,
+            "read_io_ns": 4617044,
+            "store_bytes_read": 1067264,
+            "store_io_ns": 653969,
+            "store_read_calls": 16,
+            "total_ns": 7047257,
+            "wall_ns": 7069633
+          },
+          {
+            "arithmetic_ns": 1724086,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 1067264,
+            "checksum_ns": 3406626,
+            "read_io_ns": 3656325,
+            "store_bytes_read": 1067264,
+            "store_io_ns": 190572,
+            "store_read_calls": 16,
+            "total_ns": 5380411,
+            "wall_ns": 5403682
+          },
+          {
+            "arithmetic_ns": 1711631,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 1067264,
+            "checksum_ns": 3409236,
+            "read_io_ns": 3661088,
+            "store_bytes_read": 1067264,
+            "store_io_ns": 193067,
+            "store_read_calls": 16,
+            "total_ns": 5372719,
+            "wall_ns": 5393823
+          },
+          {
+            "arithmetic_ns": 2349412,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 1067264,
+            "checksum_ns": 4231040,
+            "read_io_ns": 5027972,
+            "store_bytes_read": 1067264,
+            "store_io_ns": 476790,
+            "store_read_calls": 16,
+            "total_ns": 7377384,
+            "wall_ns": 7405795
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 5027972,
+          "mean": 4081990.0,
+          "median": 3661088,
+          "min": 3447521,
+          "p95": 4617044
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 1067264,
+          "mean": 1067264.0,
+          "median": 1067264,
+          "min": 1067264,
+          "p95": 1067264
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 653969,
+          "mean": 332742.0,
+          "median": 193067,
+          "min": 149312,
+          "p95": 476790
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 7377384,
+          "mean": 6061180.0,
+          "median": 5380411,
+          "min": 5128129,
+          "p95": 7047257
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 7405795,
+          "mean": 6083502.4,
+          "median": 5403682,
+          "min": 5144579,
+          "p95": 7069633
+        }
+      },
+      "block_tokens": 64,
+      "cold_blocks": 16,
+      "context_tokens": 1024,
+      "create_ns": 101126,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 16,
+      "expected_bytes_read_per_decode": 1067264,
+      "scratch": {
+        "block_buffer_bytes": 66560,
+        "block_tokens": 64,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 91264,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 1072448,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 2270727,
+          "mean": 1814192.8,
+          "median": 1706613,
+          "min": 1662510,
+          "p95": 1759807
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "blocks": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 1067264,
+          "mean": 1067264.0,
+          "median": 1067264,
+          "min": 1067264,
+          "p95": 1067264
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 3641380,
+          "mean": 3388482.6,
+          "median": 3321798,
+          "min": 3252606,
+          "p95": 3430479
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 2270727,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 1067264,
+            "checksum_ns": 3641380,
+            "read_io_ns": 4368950,
+            "store_bytes_read": 1067264,
+            "store_io_ns": 493487,
+            "store_read_calls": 16,
+            "total_ns": 6639677,
+            "wall_ns": 6724190
+          },
+          {
+            "arithmetic_ns": 1759807,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 1067264,
+            "checksum_ns": 3430479,
+            "read_io_ns": 3827586,
+            "store_bytes_read": 1067264,
+            "store_io_ns": 334042,
+            "store_read_calls": 16,
+            "total_ns": 5587393,
+            "wall_ns": 5773720
+          },
+          {
+            "arithmetic_ns": 1706613,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 1067264,
+            "checksum_ns": 3296150,
+            "read_io_ns": 3530378,
+            "store_bytes_read": 1067264,
+            "store_io_ns": 173659,
+            "store_read_calls": 16,
+            "total_ns": 5236991,
+            "wall_ns": 5261614
+          },
+          {
+            "arithmetic_ns": 1671307,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 1067264,
+            "checksum_ns": 3321798,
+            "read_io_ns": 3540554,
+            "store_bytes_read": 1067264,
+            "store_io_ns": 161918,
+            "store_read_calls": 16,
+            "total_ns": 5211861,
+            "wall_ns": 5230072
+          },
+          {
+            "arithmetic_ns": 1662510,
+            "block_read_calls": 16,
+            "blocks": 16,
+            "bytes_read": 1067264,
+            "checksum_ns": 3252606,
+            "read_io_ns": 3479031,
+            "store_bytes_read": 1067264,
+            "store_io_ns": 150245,
+            "store_read_calls": 16,
+            "total_ns": 5141541,
+            "wall_ns": 5156998
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 4368950,
+          "mean": 3749299.8,
+          "median": 3540554,
+          "min": 3479031,
+          "p95": 3827586
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 1067264,
+          "mean": 1067264.0,
+          "median": 1067264,
+          "min": 1067264,
+          "p95": 1067264
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 493487,
+          "mean": 262670.2,
+          "median": 173659,
+          "min": 150245,
+          "p95": 334042
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 16,
+          "mean": 16.0,
+          "median": 16,
+          "min": 16,
+          "p95": 16
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 6639677,
+          "mean": 5563492.6,
+          "median": 5236991,
+          "min": 5141541,
+          "p95": 5587393
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 6724190,
+          "mean": 5629318.8,
+          "median": 5261614,
+          "min": 5156998,
+          "p95": 5773720
+        }
+      },
+      "write_ns": 4172475
+    },
+    "bt64_ctx128": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 401548,
+          "mean": 379992.6,
+          "median": 379838,
+          "min": 346752,
+          "p95": 399849
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "blocks": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 133408,
+          "mean": 133408.0,
+          "median": 133408,
+          "min": 133408,
+          "p95": 133408
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 499992,
+          "mean": 477424.4,
+          "median": 475050,
+          "min": 463319,
+          "p95": 482788
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 379838,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 133408,
+            "checksum_ns": 465973,
+            "read_io_ns": 518796,
+            "store_bytes_read": 133408,
+            "store_io_ns": 35386,
+            "store_read_calls": 2,
+            "total_ns": 898634,
+            "wall_ns": 948200
+          },
+          {
+            "arithmetic_ns": 399849,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 133408,
+            "checksum_ns": 482788,
+            "read_io_ns": 547522,
+            "store_bytes_read": 133408,
+            "store_io_ns": 49463,
+            "store_read_calls": 2,
+            "total_ns": 947371,
+            "wall_ns": 1005084
+          },
+          {
+            "arithmetic_ns": 371976,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 133408,
+            "checksum_ns": 475050,
+            "read_io_ns": 543520,
+            "store_bytes_read": 133408,
+            "store_io_ns": 51519,
+            "store_read_calls": 2,
+            "total_ns": 915496,
+            "wall_ns": 966461
+          },
+          {
+            "arithmetic_ns": 401548,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 133408,
+            "checksum_ns": 463319,
+            "read_io_ns": 527643,
+            "store_bytes_read": 133408,
+            "store_io_ns": 48735,
+            "store_read_calls": 2,
+            "total_ns": 929191,
+            "wall_ns": 978266
+          },
+          {
+            "arithmetic_ns": 346752,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 133408,
+            "checksum_ns": 499992,
+            "read_io_ns": 574668,
+            "store_bytes_read": 133408,
+            "store_io_ns": 56082,
+            "store_read_calls": 2,
+            "total_ns": 921420,
+            "wall_ns": 970323
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 574668,
+          "mean": 542429.8,
+          "median": 543520,
+          "min": 518796,
+          "p95": 547522
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 133408,
+          "mean": 133408.0,
+          "median": 133408,
+          "min": 133408,
+          "p95": 133408
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 56082,
+          "mean": 48237.0,
+          "median": 49463,
+          "min": 35386,
+          "p95": 51519
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 947371,
+          "mean": 922422.4,
+          "median": 921420,
+          "min": 898634,
+          "p95": 929191
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 1005084,
+          "mean": 973666.8,
+          "median": 970323,
+          "min": 948200,
+          "p95": 978266
+        }
+      },
+      "block_tokens": 64,
+      "cold_blocks": 2,
+      "context_tokens": 128,
+      "create_ns": 391919,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 2,
+      "expected_bytes_read_per_decode": 133408,
+      "scratch": {
+        "block_buffer_bytes": 66560,
+        "block_tokens": 64,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 91264,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 137696,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 400903,
+          "mean": 382544.2,
+          "median": 377300,
+          "min": 366055,
+          "p95": 398901
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "blocks": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 133408,
+          "mean": 133408.0,
+          "median": 133408,
+          "min": 133408,
+          "p95": 133408
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 531733,
+          "mean": 489322.8,
+          "median": 478275,
+          "min": 465027,
+          "p95": 496572
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 377300,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 133408,
+            "checksum_ns": 496572,
+            "read_io_ns": 571347,
+            "store_bytes_read": 133408,
+            "store_io_ns": 59288,
+            "store_read_calls": 2,
+            "total_ns": 948647,
+            "wall_ns": 992948
+          },
+          {
+            "arithmetic_ns": 398901,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 133408,
+            "checksum_ns": 475007,
+            "read_io_ns": 548426,
+            "store_bytes_read": 133408,
+            "store_io_ns": 53572,
+            "store_read_calls": 2,
+            "total_ns": 947327,
+            "wall_ns": 1003733
+          },
+          {
+            "arithmetic_ns": 369562,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 133408,
+            "checksum_ns": 465027,
+            "read_io_ns": 525530,
+            "store_bytes_read": 133408,
+            "store_io_ns": 43449,
+            "store_read_calls": 2,
+            "total_ns": 895092,
+            "wall_ns": 957267
+          },
+          {
+            "arithmetic_ns": 366055,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 133408,
+            "checksum_ns": 531733,
+            "read_io_ns": 606219,
+            "store_bytes_read": 133408,
+            "store_io_ns": 47235,
+            "store_read_calls": 2,
+            "total_ns": 972274,
+            "wall_ns": 1028773
+          },
+          {
+            "arithmetic_ns": 400903,
+            "block_read_calls": 2,
+            "blocks": 2,
+            "bytes_read": 133408,
+            "checksum_ns": 478275,
+            "read_io_ns": 567771,
+            "store_bytes_read": 133408,
+            "store_io_ns": 59194,
+            "store_read_calls": 2,
+            "total_ns": 968674,
+            "wall_ns": 1025558
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 606219,
+          "mean": 563858.6,
+          "median": 567771,
+          "min": 525530,
+          "p95": 571347
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 133408,
+          "mean": 133408.0,
+          "median": 133408,
+          "min": 133408,
+          "p95": 133408
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 59288,
+          "mean": 52547.6,
+          "median": 53572,
+          "min": 43449,
+          "p95": 59194
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "min": 2,
+          "p95": 2
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 972274,
+          "mean": 946402.8,
+          "median": 948647,
+          "min": 895092,
+          "p95": 968674
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 1028773,
+          "mean": 1001655.8,
+          "median": 1003733,
+          "min": 957267,
+          "p95": 1025558
+        }
+      },
+      "write_ns": 713752
+    },
+    "bt64_ctx2048": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 4915668,
+          "mean": 3925215.6,
+          "median": 3637023,
+          "min": 3330497,
+          "p95": 4356431
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "blocks": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 2134528,
+          "mean": 2134528.0,
+          "median": 2134528,
+          "min": 2134528,
+          "p95": 2134528
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 7028132,
+          "mean": 6843236.6,
+          "median": 6829536,
+          "min": 6696465,
+          "p95": 6939536
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 3330497,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 2134528,
+            "checksum_ns": 6722514,
+            "read_io_ns": 7186140,
+            "store_bytes_read": 2134528,
+            "store_io_ns": 347982,
+            "store_read_calls": 32,
+            "total_ns": 10516637,
+            "wall_ns": 10539537
+          },
+          {
+            "arithmetic_ns": 4356431,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 2134528,
+            "checksum_ns": 6939536,
+            "read_io_ns": 8472367,
+            "store_bytes_read": 2134528,
+            "store_io_ns": 1218941,
+            "store_read_calls": 32,
+            "total_ns": 12828798,
+            "wall_ns": 12861753
+          },
+          {
+            "arithmetic_ns": 3386459,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 2134528,
+            "checksum_ns": 6696465,
+            "read_io_ns": 7187042,
+            "store_bytes_read": 2134528,
+            "store_io_ns": 374871,
+            "store_read_calls": 32,
+            "total_ns": 10573501,
+            "wall_ns": 10602111
+          },
+          {
+            "arithmetic_ns": 3637023,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 2134528,
+            "checksum_ns": 6829536,
+            "read_io_ns": 7397640,
+            "store_bytes_read": 2134528,
+            "store_io_ns": 438707,
+            "store_read_calls": 32,
+            "total_ns": 11034663,
+            "wall_ns": 11064206
+          },
+          {
+            "arithmetic_ns": 4915668,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 2134528,
+            "checksum_ns": 7028132,
+            "read_io_ns": 8222216,
+            "store_bytes_read": 2134528,
+            "store_io_ns": 870373,
+            "store_read_calls": 32,
+            "total_ns": 13137884,
+            "wall_ns": 13175138
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 8472367,
+          "mean": 7693081.0,
+          "median": 7397640,
+          "min": 7186140,
+          "p95": 8222216
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 2134528,
+          "mean": 2134528.0,
+          "median": 2134528,
+          "min": 2134528,
+          "p95": 2134528
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 1218941,
+          "mean": 650174.8,
+          "median": 438707,
+          "min": 347982,
+          "p95": 870373
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 13137884,
+          "mean": 11618296.6,
+          "median": 11034663,
+          "min": 10516637,
+          "p95": 12828798
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 13175138,
+          "mean": 11648549.0,
+          "median": 11064206,
+          "min": 10539537,
+          "p95": 12861753
+        }
+      },
+      "block_tokens": 64,
+      "cold_blocks": 32,
+      "context_tokens": 2048,
+      "create_ns": 111315,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 32,
+      "expected_bytes_read_per_decode": 2134528,
+      "scratch": {
+        "block_buffer_bytes": 66560,
+        "block_tokens": 64,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 91264,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 2140736,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 4088494,
+          "mean": 3659322.8,
+          "median": 3427158,
+          "min": 3364365,
+          "p95": 4015762
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "blocks": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 2134528,
+          "mean": 2134528.0,
+          "median": 2134528,
+          "min": 2134528,
+          "p95": 2134528
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 7383774,
+          "mean": 6913021.6,
+          "median": 6829510,
+          "min": 6542337,
+          "p95": 7109392
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 4015762,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 2134528,
+            "checksum_ns": 7109392,
+            "read_io_ns": 8427008,
+            "store_bytes_read": 2134528,
+            "store_io_ns": 861655,
+            "store_read_calls": 32,
+            "total_ns": 12442770,
+            "wall_ns": 12471216
+          },
+          {
+            "arithmetic_ns": 3427158,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 2134528,
+            "checksum_ns": 6829510,
+            "read_io_ns": 7328698,
+            "store_bytes_read": 2134528,
+            "store_io_ns": 381806,
+            "store_read_calls": 32,
+            "total_ns": 10755856,
+            "wall_ns": 10781589
+          },
+          {
+            "arithmetic_ns": 3364365,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 2134528,
+            "checksum_ns": 6542337,
+            "read_io_ns": 7025052,
+            "store_bytes_read": 2134528,
+            "store_io_ns": 366858,
+            "store_read_calls": 32,
+            "total_ns": 10389417,
+            "wall_ns": 10414815
+          },
+          {
+            "arithmetic_ns": 4088494,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 2134528,
+            "checksum_ns": 7383774,
+            "read_io_ns": 8745670,
+            "store_bytes_read": 2134528,
+            "store_io_ns": 1060139,
+            "store_read_calls": 32,
+            "total_ns": 12834164,
+            "wall_ns": 12866724
+          },
+          {
+            "arithmetic_ns": 3400835,
+            "block_read_calls": 32,
+            "blocks": 32,
+            "bytes_read": 2134528,
+            "checksum_ns": 6700095,
+            "read_io_ns": 7182013,
+            "store_bytes_read": 2134528,
+            "store_io_ns": 365015,
+            "store_read_calls": 32,
+            "total_ns": 10582848,
+            "wall_ns": 10609565
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 8745670,
+          "mean": 7741688.2,
+          "median": 7328698,
+          "min": 7025052,
+          "p95": 8427008
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 2134528,
+          "mean": 2134528.0,
+          "median": 2134528,
+          "min": 2134528,
+          "p95": 2134528
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 1060139,
+          "mean": 607094.6,
+          "median": 381806,
+          "min": 365015,
+          "p95": 861655
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 32,
+          "mean": 32.0,
+          "median": 32,
+          "min": 32,
+          "p95": 32
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 12834164,
+          "mean": 11401011.0,
+          "median": 10755856,
+          "min": 10389417,
+          "p95": 12442770
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 12866724,
+          "mean": 11428781.8,
+          "median": 10781589,
+          "min": 10414815,
+          "p95": 12471216
+        }
+      },
+      "write_ns": 8518695
+    },
+    "bt64_ctx4096": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 9148736,
+          "mean": 8032487.4,
+          "median": 8134456,
+          "min": 7339295,
+          "p95": 8183306
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "blocks": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 4269056,
+          "mean": 4269056.0,
+          "median": 4269056,
+          "min": 4269056,
+          "p95": 4269056
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 14246141,
+          "mean": 13948114.8,
+          "median": 14047667,
+          "min": 13532168,
+          "p95": 14068550
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 7356644,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 4269056,
+            "checksum_ns": 14068550,
+            "read_io_ns": 15802559,
+            "store_bytes_read": 4269056,
+            "store_io_ns": 1264845,
+            "store_read_calls": 64,
+            "total_ns": 23159203,
+            "wall_ns": 23195194
+          },
+          {
+            "arithmetic_ns": 7339295,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 4269056,
+            "checksum_ns": 13846048,
+            "read_io_ns": 15499033,
+            "store_bytes_read": 4269056,
+            "store_io_ns": 1222990,
+            "store_read_calls": 64,
+            "total_ns": 22838328,
+            "wall_ns": 22872015
+          },
+          {
+            "arithmetic_ns": 8183306,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 4269056,
+            "checksum_ns": 13532168,
+            "read_io_ns": 15337079,
+            "store_bytes_read": 4269056,
+            "store_io_ns": 1300622,
+            "store_read_calls": 64,
+            "total_ns": 23520385,
+            "wall_ns": 23590245
+          },
+          {
+            "arithmetic_ns": 8134456,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 4269056,
+            "checksum_ns": 14047667,
+            "read_io_ns": 15416493,
+            "store_bytes_read": 4269056,
+            "store_io_ns": 1037910,
+            "store_read_calls": 64,
+            "total_ns": 23550949,
+            "wall_ns": 23596589
+          },
+          {
+            "arithmetic_ns": 9148736,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 4269056,
+            "checksum_ns": 14246141,
+            "read_io_ns": 16420424,
+            "store_bytes_read": 4269056,
+            "store_io_ns": 1597681,
+            "store_read_calls": 64,
+            "total_ns": 25569160,
+            "wall_ns": 25612516
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 16420424,
+          "mean": 15695117.6,
+          "median": 15499033,
+          "min": 15337079,
+          "p95": 15802559
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 4269056,
+          "mean": 4269056.0,
+          "median": 4269056,
+          "min": 4269056,
+          "p95": 4269056
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 1597681,
+          "mean": 1284809.6,
+          "median": 1264845,
+          "min": 1037910,
+          "p95": 1300622
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 25569160,
+          "mean": 23727605.0,
+          "median": 23520385,
+          "min": 22838328,
+          "p95": 23550949
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 25612516,
+          "mean": 23773311.8,
+          "median": 23590245,
+          "min": 22872015,
+          "p95": 23596589
+        }
+      },
+      "block_tokens": 64,
+      "cold_blocks": 64,
+      "context_tokens": 4096,
+      "create_ns": 128334,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 64,
+      "expected_bytes_read_per_decode": 4269056,
+      "scratch": {
+        "block_buffer_bytes": 66560,
+        "block_tokens": 64,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 91264,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 4277312,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 8269274,
+          "mean": 7920201.4,
+          "median": 8063209,
+          "min": 7328739,
+          "p95": 8105180
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "blocks": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 4269056,
+          "mean": 4269056.0,
+          "median": 4269056,
+          "min": 4269056,
+          "p95": 4269056
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 14096607,
+          "mean": 13857910.2,
+          "median": 14004274,
+          "min": 13477798,
+          "p95": 14010220
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 8063209,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 4269056,
+            "checksum_ns": 14010220,
+            "read_io_ns": 16304055,
+            "store_bytes_read": 4269056,
+            "store_io_ns": 1591425,
+            "store_read_calls": 64,
+            "total_ns": 24367264,
+            "wall_ns": 24490865
+          },
+          {
+            "arithmetic_ns": 8105180,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 4269056,
+            "checksum_ns": 14004274,
+            "read_io_ns": 16057016,
+            "store_bytes_read": 4269056,
+            "store_io_ns": 1530535,
+            "store_read_calls": 64,
+            "total_ns": 24162196,
+            "wall_ns": 24211465
+          },
+          {
+            "arithmetic_ns": 8269274,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 4269056,
+            "checksum_ns": 14096607,
+            "read_io_ns": 16343177,
+            "store_bytes_read": 4269056,
+            "store_io_ns": 1686249,
+            "store_read_calls": 64,
+            "total_ns": 24612451,
+            "wall_ns": 24645892
+          },
+          {
+            "arithmetic_ns": 7328739,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 4269056,
+            "checksum_ns": 13477798,
+            "read_io_ns": 15167819,
+            "store_bytes_read": 4269056,
+            "store_io_ns": 1186452,
+            "store_read_calls": 64,
+            "total_ns": 22496558,
+            "wall_ns": 22530421
+          },
+          {
+            "arithmetic_ns": 7834605,
+            "block_read_calls": 64,
+            "blocks": 64,
+            "bytes_read": 4269056,
+            "checksum_ns": 13700652,
+            "read_io_ns": 15382963,
+            "store_bytes_read": 4269056,
+            "store_io_ns": 1234512,
+            "store_read_calls": 64,
+            "total_ns": 23217568,
+            "wall_ns": 23253934
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 16343177,
+          "mean": 15851006.0,
+          "median": 16057016,
+          "min": 15167819,
+          "p95": 16304055
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 4269056,
+          "mean": 4269056.0,
+          "median": 4269056,
+          "min": 4269056,
+          "p95": 4269056
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 1686249,
+          "mean": 1445834.6,
+          "median": 1530535,
+          "min": 1186452,
+          "p95": 1591425
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 64,
+          "mean": 64.0,
+          "median": 64,
+          "min": 64,
+          "p95": 64
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 24612451,
+          "mean": 23771207.4,
+          "median": 24162196,
+          "min": 22496558,
+          "p95": 24367264
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 24645892,
+          "mean": 23826515.4,
+          "median": 24211465,
+          "min": 22530421,
+          "p95": 24490865
+        }
+      },
+      "write_ns": 19801746
+    },
+    "bt64_ctx512": {
+      "best_effort_cold": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 1474067,
+          "mean": 1069003.4,
+          "median": 900379,
+          "min": 897418,
+          "p95": 1172933
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "blocks": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 533632,
+          "mean": 533632.0,
+          "median": 533632,
+          "min": 533632,
+          "p95": 533632
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 2126346,
+          "mean": 1835894.0,
+          "median": 1768297,
+          "min": 1737496,
+          "p95": 1809825
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 1474067,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 533632,
+            "checksum_ns": 1809825,
+            "read_io_ns": 2099992,
+            "store_bytes_read": 533632,
+            "store_io_ns": 133306,
+            "store_read_calls": 8,
+            "total_ns": 3574059,
+            "wall_ns": 3688434
+          },
+          {
+            "arithmetic_ns": 1172933,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 533632,
+            "checksum_ns": 2126346,
+            "read_io_ns": 2586623,
+            "store_bytes_read": 533632,
+            "store_io_ns": 368686,
+            "store_read_calls": 8,
+            "total_ns": 3759556,
+            "wall_ns": 3982208
+          },
+          {
+            "arithmetic_ns": 900379,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 533632,
+            "checksum_ns": 1737496,
+            "read_io_ns": 1854479,
+            "store_bytes_read": 533632,
+            "store_io_ns": 86350,
+            "store_read_calls": 8,
+            "total_ns": 2754858,
+            "wall_ns": 2776723
+          },
+          {
+            "arithmetic_ns": 897418,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 533632,
+            "checksum_ns": 1737506,
+            "read_io_ns": 1845071,
+            "store_bytes_read": 533632,
+            "store_io_ns": 77175,
+            "store_read_calls": 8,
+            "total_ns": 2742489,
+            "wall_ns": 2757966
+          },
+          {
+            "arithmetic_ns": 900220,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 533632,
+            "checksum_ns": 1768297,
+            "read_io_ns": 1878827,
+            "store_bytes_read": 533632,
+            "store_io_ns": 79017,
+            "store_read_calls": 8,
+            "total_ns": 2779047,
+            "wall_ns": 2792344
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 2586623,
+          "mean": 2052998.4,
+          "median": 1878827,
+          "min": 1845071,
+          "p95": 2099992
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 533632,
+          "mean": 533632.0,
+          "median": 533632,
+          "min": 533632,
+          "p95": 533632
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 368686,
+          "mean": 148906.8,
+          "median": 86350,
+          "min": 77175,
+          "p95": 133306
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 3759556,
+          "mean": 3122001.8,
+          "median": 2779047,
+          "min": 2742489,
+          "p95": 3574059
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 3982208,
+          "mean": 3199535.0,
+          "median": 2792344,
+          "min": 2757966,
+          "p95": 3688434
+        }
+      },
+      "block_tokens": 64,
+      "cold_blocks": 8,
+      "context_tokens": 512,
+      "create_ns": 190762,
+      "decode_calls_total": 11,
+      "expected_block_reads_per_decode": 8,
+      "expected_bytes_read_per_decode": 533632,
+      "scratch": {
+        "block_buffer_bytes": 66560,
+        "block_tokens": 64,
+        "constant_in_context": true,
+        "metadata_bytes": 320,
+        "output_bytes": 8192,
+        "scratch_bytes": 91264,
+        "state_bytes": 16512
+      },
+      "store_file_bytes": 538304,
+      "warm": {
+        "arithmetic_ns": {
+          "count": 5,
+          "max": 1722030,
+          "mean": 1190255.6,
+          "median": 1047333,
+          "min": 948156,
+          "p95": 1202990
+        },
+        "block_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "blocks": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "bytes_read": {
+          "count": 5,
+          "max": 533632,
+          "mean": 533632.0,
+          "median": 533632,
+          "min": 533632,
+          "p95": 533632
+        },
+        "checksum_ns": {
+          "count": 5,
+          "max": 1868807,
+          "mean": 1805084.4,
+          "median": 1797182,
+          "min": 1776138,
+          "p95": 1805440
+        },
+        "passes": [
+          {
+            "arithmetic_ns": 1722030,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 533632,
+            "checksum_ns": 1868807,
+            "read_io_ns": 2474898,
+            "store_bytes_read": 533632,
+            "store_io_ns": 388603,
+            "store_read_calls": 8,
+            "total_ns": 4196928,
+            "wall_ns": 4732185
+          },
+          {
+            "arithmetic_ns": 1202990,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 533632,
+            "checksum_ns": 1805440,
+            "read_io_ns": 2131857,
+            "store_bytes_read": 533632,
+            "store_io_ns": 248883,
+            "store_read_calls": 8,
+            "total_ns": 3334847,
+            "wall_ns": 3382454
+          },
+          {
+            "arithmetic_ns": 948156,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 533632,
+            "checksum_ns": 1797182,
+            "read_io_ns": 1976461,
+            "store_bytes_read": 533632,
+            "store_io_ns": 139561,
+            "store_read_calls": 8,
+            "total_ns": 2924617,
+            "wall_ns": 2953931
+          },
+          {
+            "arithmetic_ns": 1030769,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 533632,
+            "checksum_ns": 1776138,
+            "read_io_ns": 1941397,
+            "store_bytes_read": 533632,
+            "store_io_ns": 126326,
+            "store_read_calls": 8,
+            "total_ns": 2972166,
+            "wall_ns": 3006559
+          },
+          {
+            "arithmetic_ns": 1047333,
+            "block_read_calls": 8,
+            "blocks": 8,
+            "bytes_read": 533632,
+            "checksum_ns": 1777855,
+            "read_io_ns": 1928149,
+            "store_bytes_read": 533632,
+            "store_io_ns": 114113,
+            "store_read_calls": 8,
+            "total_ns": 2975482,
+            "wall_ns": 3019718
+          }
+        ],
+        "read_io_ns": {
+          "count": 5,
+          "max": 2474898,
+          "mean": 2090552.4,
+          "median": 1976461,
+          "min": 1928149,
+          "p95": 2131857
+        },
+        "store_bytes_read": {
+          "count": 5,
+          "max": 533632,
+          "mean": 533632.0,
+          "median": 533632,
+          "min": 533632,
+          "p95": 533632
+        },
+        "store_io_ns": {
+          "count": 5,
+          "max": 388603,
+          "mean": 203497.2,
+          "median": 139561,
+          "min": 114113,
+          "p95": 248883
+        },
+        "store_read_calls": {
+          "count": 5,
+          "max": 8,
+          "mean": 8.0,
+          "median": 8,
+          "min": 8,
+          "p95": 8
+        },
+        "total_ns": {
+          "count": 5,
+          "max": 4196928,
+          "mean": 3280808.0,
+          "median": 2975482,
+          "min": 2924617,
+          "p95": 3334847
+        },
+        "wall_ns": {
+          "count": 5,
+          "max": 4732185,
+          "mean": 3418969.4,
+          "median": 3019718,
+          "min": 2953931,
+          "p95": 3382454
+        }
+      },
+      "write_ns": 2689788
+    }
+  },
+  "runs": 5,
+  "stage": "v0.9-stage2b1",
+  "temp_dir_used": "/tmp/mmx-v09-coldattn-bench-_dkmmnpl",
+  "work_dir": "/tmp"
+}

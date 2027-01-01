@@ -1,0 +1,45 @@
+Safety gate: MemAvailable=1276120 KiB; MemoryMax=768M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798823006-686685.service
+== ASan+UBSan cold attention ==
+test_adversarial_score_magnitudes_stable (__main__.ColdAttentionTests.test_adversarial_score_magnitudes_stable) ... ok
+test_all_layers_and_query_heads (__main__.ColdAttentionTests.test_all_layers_and_query_heads) ... ok
+test_block_size_mismatch_and_hot_cache_validation (__main__.ColdAttentionTests.test_block_size_mismatch_and_hot_cache_validation) ... ok
+test_block_tokens_bounds_and_budget_accounting (__main__.ColdAttentionTests.test_block_tokens_bounds_and_budget_accounting) ... ok
+test_cancellation_before_and_during_reads (__main__.ColdAttentionTests.test_cancellation_before_and_during_reads) ... ok
+test_cold_attention_matches_oracle_varied_configs (__main__.ColdAttentionTests.test_cold_attention_matches_oracle_varied_configs) ... ok
+test_enumeration_sorted_filters_pending_capacity_cancel (__main__.ColdAttentionTests.test_enumeration_sorted_filters_pending_capacity_cancel) ... ok
+test_io_faults_corruption_and_recovery_preserve_output (__main__.ColdAttentionTests.test_io_faults_corruption_and_recovery_preserve_output) ... ok
+test_local_only_and_minimal_history (__main__.ColdAttentionTests.test_local_only_and_minimal_history) ... ok
+test_malformed_descriptors_open_rejection_and_attention_gap (__main__.ColdAttentionTests.test_malformed_descriptors_open_rejection_and_attention_gap)
+Store open rejects overlapping/inconsistent committed descriptors ... ok
+test_missing_overlapping_and_straddling_prefix_rejected (__main__.ColdAttentionTests.test_missing_overlapping_and_straddling_prefix_rejected) ... ok
+test_scalar_and_avx2_agreement (__main__.ColdAttentionTests.test_scalar_and_avx2_agreement) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 4.543s
+
+OK
+== TSan cold attention ==
+test_adversarial_score_magnitudes_stable (__main__.ColdAttentionTests.test_adversarial_score_magnitudes_stable) ... ok
+test_all_layers_and_query_heads (__main__.ColdAttentionTests.test_all_layers_and_query_heads) ... ok
+test_block_size_mismatch_and_hot_cache_validation (__main__.ColdAttentionTests.test_block_size_mismatch_and_hot_cache_validation) ... ok
+test_block_tokens_bounds_and_budget_accounting (__main__.ColdAttentionTests.test_block_tokens_bounds_and_budget_accounting) ... ok
+test_cancellation_before_and_during_reads (__main__.ColdAttentionTests.test_cancellation_before_and_during_reads) ... ok
+test_cold_attention_matches_oracle_varied_configs (__main__.ColdAttentionTests.test_cold_attention_matches_oracle_varied_configs) ... ok
+test_enumeration_sorted_filters_pending_capacity_cancel (__main__.ColdAttentionTests.test_enumeration_sorted_filters_pending_capacity_cancel) ... ok
+test_io_faults_corruption_and_recovery_preserve_output (__main__.ColdAttentionTests.test_io_faults_corruption_and_recovery_preserve_output) ... ok
+test_local_only_and_minimal_history (__main__.ColdAttentionTests.test_local_only_and_minimal_history) ... ok
+test_malformed_descriptors_open_rejection_and_attention_gap (__main__.ColdAttentionTests.test_malformed_descriptors_open_rejection_and_attention_gap)
+Store open rejects overlapping/inconsistent committed descriptors ... ok
+test_missing_overlapping_and_straddling_prefix_rejected (__main__.ColdAttentionTests.test_missing_overlapping_and_straddling_prefix_rejected) ... ok
+test_scalar_and_avx2_agreement (__main__.ColdAttentionTests.test_scalar_and_avx2_agreement) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 5.182s
+
+OK
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 10.568s
+             CPU time consumed: 10.196s
+                   Memory peak: 381.2M (swap: 0B)

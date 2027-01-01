@@ -1,0 +1,23 @@
+Safety gate: MemAvailable=1330048 KiB; MemoryMax=900M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798823136-688221.service
+bt16_ctx128: blocks=8 warm_med=0.680ms cold_med=0.644ms arith_med=0.221ms scratch=41344B
+bt16_ctx512: blocks=32 warm_med=2.605ms cold_med=2.892ms arith_med=0.862ms scratch=41344B
+bt16_ctx1024: blocks=64 warm_med=5.203ms cold_med=5.245ms arith_med=1.708ms scratch=41344B
+bt16_ctx2048: blocks=128 warm_med=10.613ms cold_med=10.741ms arith_med=3.412ms scratch=41344B
+bt16_ctx4096: blocks=256 warm_med=22.753ms cold_med=22.938ms arith_med=7.487ms scratch=41344B
+bt64_ctx128: blocks=2 warm_med=0.707ms cold_med=0.693ms arith_med=0.235ms scratch=91264B
+bt64_ctx512: blocks=8 warm_med=2.801ms cold_med=2.950ms arith_med=0.930ms scratch=91264B
+bt64_ctx1024: blocks=16 warm_med=5.229ms cold_med=5.585ms arith_med=1.742ms scratch=91264B
+bt64_ctx2048: blocks=32 warm_med=10.831ms cold_med=11.077ms arith_med=3.604ms scratch=91264B
+bt64_ctx4096: blocks=64 warm_med=23.106ms cold_med=22.749ms arith_med=7.647ms scratch=91264B
+bt256_ctx128: blocks=1 warm_med=0.694ms cold_med=0.654ms arith_med=0.217ms scratch=290944B
+bt256_ctx512: blocks=2 warm_med=2.589ms cold_med=2.584ms arith_med=0.867ms scratch=290944B
+bt256_ctx1024: blocks=4 warm_med=5.239ms cold_med=5.196ms arith_med=1.724ms scratch=290944B
+bt256_ctx2048: blocks=8 warm_med=10.503ms cold_med=11.468ms arith_med=3.481ms scratch=290944B
+bt256_ctx4096: blocks=16 warm_med=23.263ms cold_med=23.458ms arith_med=8.049ms scratch=290944B
+wrote results/v09-stage2b1-bench-tmpfs-final.json
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 2.917s
+             CPU time consumed: 2.874s
+                   Memory peak: 14.3M (swap: 0B)

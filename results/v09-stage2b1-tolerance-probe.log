@@ -1,0 +1,15 @@
+Safety gate: MemAvailable=1591828 KiB; MemoryMax=900M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798822702-680883.service
+basic          n=   64 cold=   48 hot=  16 bt= 16 max_abs=1.192e-07 rms=2.171e-08 rel_rms=3.427e-09 t=0.31ms
+adversarial_q  n=   96 cold=   64 hot=  32 bt= 16 max_abs=9.537e-07 rms=1.739e-07 rel_rms=1.357e-09 t=0.39ms
+all_cold       n=  256 cold=  256 hot=   0 bt= 64 max_abs=1.043e-07 rms=2.107e-08 rel_rms=6.577e-09 t=1.70ms
+long512        n=  512 cold=  512 hot=   0 bt= 64 max_abs=1.192e-07 rms=2.107e-08 rel_rms=9.355e-09 t=2.56ms
+long1024       n= 1024 cold=  768 hot= 256 bt= 64 max_abs=1.192e-07 rms=2.032e-08 rel_rms=1.278e-08 t=4.41ms
+long2048       n= 2048 cold= 2048 hot=   0 bt=128 max_abs=1.639e-07 rms=2.037e-08 rel_rms=1.788e-08 t=12.34ms
+long4096       n= 4096 cold= 4096 hot=   0 bt=256 max_abs=1.080e-07 rms=1.852e-08 rel_rms=2.422e-08 t=23.28ms
+long4096bt16   n= 4096 cold= 4096 hot=   0 bt= 16 max_abs=1.043e-07 rms=2.005e-08 rel_rms=2.543e-08 t=22.18ms
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 7.948s
+             CPU time consumed: 7.887s
+                   Memory peak: 323.7M (swap: 0B)

@@ -139,6 +139,14 @@ namespace kv {
 int append_impl(mmx_kv_cache* cache, uint64_t past, uint64_t n_positions,
                 const float* const* k_layers, const float* const* v_layers,
                 const int32_t* cancel);
+
+// INT8 query/key dot used by resident INT8 attention, exposed so Stage 2B1
+// cold attention keeps the same scalar/AVX2 dispatch and reduction order as
+// the resident v0.8 INT8 oracle. Dispatch is resolved once per decode by the
+// caller via int8_use_avx2(); the two kernels match dot_q_i8 exactly.
+bool int8_use_avx2();
+float int8_key_dot_scalar(const float* q, const int8_t* x, uint64_t n);
+float int8_key_dot_avx2(const float* q, const int8_t* x, uint64_t n);
 } // namespace kv
 } // namespace mmx
 

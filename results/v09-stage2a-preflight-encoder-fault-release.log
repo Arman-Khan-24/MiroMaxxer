@@ -1,0 +1,14 @@
+Safety gate: MemAvailable=1331916 KiB; MemoryMax=512M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798817256-544912.service
+test_shared_transaction_injected_encoder_error_atomicity (__main__.KVBackendTests.test_shared_transaction_injected_encoder_error_atomicity)
+Stage 2A preflight: a genuine codec encoder error (MMX_E_IO from ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.553s
+
+OK
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 3.046s
+             CPU time consumed: 823ms
+                   Memory peak: 52.3M (swap: 0B)

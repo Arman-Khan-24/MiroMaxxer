@@ -1,0 +1,102 @@
+Safety gate: MemAvailable=1316484 KiB; MemoryMax=900M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798823059-687354.service
+== scalar v0.8 + stage2a ==
+test_bytes_per_token_int8_int4 (__main__.KVBackendTests.test_bytes_per_token_int8_int4) ... ok
+test_create_validation_and_budget_accounting (__main__.KVBackendTests.test_create_validation_and_budget_accounting) ... ok
+test_exact_attention_matches_independent_oracle (__main__.KVBackendTests.test_exact_attention_matches_independent_oracle) ... ok
+test_int4_group_and_per_head_layouts (__main__.KVBackendTests.test_int4_group_and_per_head_layouts) ... ok
+test_int8_attention_error_and_scalar_avx2_agreement (__main__.KVBackendTests.test_int8_attention_error_and_scalar_avx2_agreement) ... ok
+test_shared_all_exact_window_matches_exact_backend (__main__.KVBackendTests.test_shared_all_exact_window_matches_exact_backend) ... ok
+test_shared_codec_train_window_exact_and_rollback (__main__.KVBackendTests.test_shared_codec_train_window_exact_and_rollback) ... ok
+test_shared_transaction_injected_encoder_error_atomicity (__main__.KVBackendTests.test_shared_transaction_injected_encoder_error_atomicity)
+Stage 2A preflight: a genuine codec encoder error (MMX_E_IO from ... ok
+test_shared_transaction_partial_failure_atomicity (__main__.KVBackendTests.test_shared_transaction_partial_failure_atomicity)
+A failed/cancelled append inside a shared transaction must not ... ok
+test_transaction_rollback_cancel_each_backend (__main__.KVBackendTests.test_transaction_rollback_cancel_each_backend) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.130s
+
+OK
+test_bounded_scratch_metadata_and_block_sizes (__main__.ColdStoreTests.test_bounded_scratch_metadata_and_block_sizes) ... ok
+test_create_open_int8_byte_exact_and_budget (__main__.ColdStoreTests.test_create_open_int8_byte_exact_and_budget) ... ok
+test_file_format_fields_layout_and_marker (__main__.ColdStoreTests.test_file_format_fields_layout_and_marker) ... ok
+test_invalid_args_overflow_budget_and_exclusive_writer (__main__.ColdStoreTests.test_invalid_args_overflow_budget_and_exclusive_writer) ... ok
+test_io_faults_short_eintr_error_and_cancel (__main__.ColdStoreTests.test_io_faults_short_eintr_error_and_cancel) ... ok
+test_transaction_visibility_rollback_commit_reopen_unreachable (__main__.ColdStoreTests.test_transaction_visibility_rollback_commit_reopen_unreachable) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.952s
+
+OK
+== ASan+UBSan v0.8 + stage2a ==
+test_bytes_per_token_int8_int4 (__main__.KVBackendTests.test_bytes_per_token_int8_int4) ... ok
+test_create_validation_and_budget_accounting (__main__.KVBackendTests.test_create_validation_and_budget_accounting) ... ok
+test_exact_attention_matches_independent_oracle (__main__.KVBackendTests.test_exact_attention_matches_independent_oracle) ... ok
+test_int4_group_and_per_head_layouts (__main__.KVBackendTests.test_int4_group_and_per_head_layouts) ... ok
+test_int8_attention_error_and_scalar_avx2_agreement (__main__.KVBackendTests.test_int8_attention_error_and_scalar_avx2_agreement) ... ok
+test_shared_all_exact_window_matches_exact_backend (__main__.KVBackendTests.test_shared_all_exact_window_matches_exact_backend) ... ok
+test_shared_codec_train_window_exact_and_rollback (__main__.KVBackendTests.test_shared_codec_train_window_exact_and_rollback) ... ok
+test_shared_transaction_injected_encoder_error_atomicity (__main__.KVBackendTests.test_shared_transaction_injected_encoder_error_atomicity)
+Stage 2A preflight: a genuine codec encoder error (MMX_E_IO from ... ok
+test_shared_transaction_partial_failure_atomicity (__main__.KVBackendTests.test_shared_transaction_partial_failure_atomicity)
+A failed/cancelled append inside a shared transaction must not ... ok
+test_transaction_rollback_cancel_each_backend (__main__.KVBackendTests.test_transaction_rollback_cancel_each_backend) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 6.483s
+
+OK
+test_bounded_scratch_metadata_and_block_sizes (__main__.ColdStoreTests.test_bounded_scratch_metadata_and_block_sizes) ... ok
+test_create_open_int8_byte_exact_and_budget (__main__.ColdStoreTests.test_create_open_int8_byte_exact_and_budget) ... ok
+test_file_format_fields_layout_and_marker (__main__.ColdStoreTests.test_file_format_fields_layout_and_marker) ... ok
+test_invalid_args_overflow_budget_and_exclusive_writer (__main__.ColdStoreTests.test_invalid_args_overflow_budget_and_exclusive_writer) ... ok
+test_io_faults_short_eintr_error_and_cancel (__main__.ColdStoreTests.test_io_faults_short_eintr_error_and_cancel) ... ok
+test_transaction_visibility_rollback_commit_reopen_unreachable (__main__.ColdStoreTests.test_transaction_visibility_rollback_commit_reopen_unreachable) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.292s
+
+OK
+== TSan v0.8 + stage2a ==
+test_bytes_per_token_int8_int4 (__main__.KVBackendTests.test_bytes_per_token_int8_int4) ... ok
+test_create_validation_and_budget_accounting (__main__.KVBackendTests.test_create_validation_and_budget_accounting) ... ok
+test_exact_attention_matches_independent_oracle (__main__.KVBackendTests.test_exact_attention_matches_independent_oracle) ... ok
+test_int4_group_and_per_head_layouts (__main__.KVBackendTests.test_int4_group_and_per_head_layouts) ... ok
+test_int8_attention_error_and_scalar_avx2_agreement (__main__.KVBackendTests.test_int8_attention_error_and_scalar_avx2_agreement) ... ok
+test_shared_all_exact_window_matches_exact_backend (__main__.KVBackendTests.test_shared_all_exact_window_matches_exact_backend) ... ok
+test_shared_codec_train_window_exact_and_rollback (__main__.KVBackendTests.test_shared_codec_train_window_exact_and_rollback) ... ok
+test_shared_transaction_injected_encoder_error_atomicity (__main__.KVBackendTests.test_shared_transaction_injected_encoder_error_atomicity)
+Stage 2A preflight: a genuine codec encoder error (MMX_E_IO from ... ok
+test_shared_transaction_partial_failure_atomicity (__main__.KVBackendTests.test_shared_transaction_partial_failure_atomicity)
+A failed/cancelled append inside a shared transaction must not ... ok
+test_transaction_rollback_cancel_each_backend (__main__.KVBackendTests.test_transaction_rollback_cancel_each_backend) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 18.512s
+
+OK
+test_bounded_scratch_metadata_and_block_sizes (__main__.ColdStoreTests.test_bounded_scratch_metadata_and_block_sizes) ... ok
+test_create_open_int8_byte_exact_and_budget (__main__.ColdStoreTests.test_create_open_int8_byte_exact_and_budget) ... ok
+test_file_format_fields_layout_and_marker (__main__.ColdStoreTests.test_file_format_fields_layout_and_marker) ... ok
+test_invalid_args_overflow_budget_and_exclusive_writer (__main__.ColdStoreTests.test_invalid_args_overflow_budget_and_exclusive_writer) ... ok
+test_io_faults_short_eintr_error_and_cancel (__main__.ColdStoreTests.test_io_faults_short_eintr_error_and_cancel) ... ok
+test_transaction_visibility_rollback_commit_reopen_unreachable (__main__.ColdStoreTests.test_transaction_visibility_rollback_commit_reopen_unreachable) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.407s
+
+OK
+== ctest new test ==
+Test project /tmp/mmx-v09-build
+    Start 20: v09-cold-attention-correctness
+1/1 Test #20: v09-cold-attention-correctness ...   Passed    2.55 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   2.56 sec
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 37.524s
+             CPU time consumed: 35.738s
+                   Memory peak: 398.2M (swap: 0B)

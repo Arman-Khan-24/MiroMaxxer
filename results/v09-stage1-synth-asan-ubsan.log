@@ -1,0 +1,22 @@
+Safety gate: MemAvailable=1423904 KiB; MemoryMax=768M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798807662-326244.service
+test_bytes_per_token_int8_int4 (__main__.KVBackendTests.test_bytes_per_token_int8_int4) ... ok
+test_create_validation_and_budget_accounting (__main__.KVBackendTests.test_create_validation_and_budget_accounting) ... ok
+test_exact_attention_matches_independent_oracle (__main__.KVBackendTests.test_exact_attention_matches_independent_oracle) ... ok
+test_int4_group_and_per_head_layouts (__main__.KVBackendTests.test_int4_group_and_per_head_layouts) ... ok
+test_int8_attention_error_and_scalar_avx2_agreement (__main__.KVBackendTests.test_int8_attention_error_and_scalar_avx2_agreement) ... ok
+test_shared_all_exact_window_matches_exact_backend (__main__.KVBackendTests.test_shared_all_exact_window_matches_exact_backend) ... ok
+test_shared_codec_train_window_exact_and_rollback (__main__.KVBackendTests.test_shared_codec_train_window_exact_and_rollback) ... ok
+test_shared_transaction_partial_failure_atomicity (__main__.KVBackendTests.test_shared_transaction_partial_failure_atomicity)
+A failed/cancelled append inside a shared transaction must not ... ok
+test_transaction_rollback_cancel_each_backend (__main__.KVBackendTests.test_transaction_rollback_cancel_each_backend) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.204s
+
+OK
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 5.548s
+             CPU time consumed: 5.485s
+                   Memory peak: 391.1M (swap: 0B)

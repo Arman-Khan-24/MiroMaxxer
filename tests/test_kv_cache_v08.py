@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from v06_common import (  # noqa: E402
     BudgetCfgV04, BudgetStatsV04, F32P, KV_BYTES_PER_TOKEN, MMX_E_BUDGET,
-    MMX_E_CANCELLED, MMX_E_INVALID, MMX_E_IO, MMX_E_RANGE, MMX_OK,
+    MMX_E_CANCELLED, MMX_E_INVALID, MMX_E_IO, MMX_E_RANGE, MMX_E_STATE, MMX_OK,
 )
 from pathlib import Path as _P  # noqa: E402
 
@@ -99,6 +99,8 @@ class KVLib:
             F32P, F32P, c.c_uint64, c.c_uint32, c.c_uint32, c.c_uint32,
             c.c_uint32, c.c_char_p, c.POINTER(CodecStats)]
         L.mmx_kv_codec_train.restype = c.c_int
+        L.mmx_kv_codec_inject_encode_error.argtypes = [c.c_int32]
+        L.mmx_kv_codec_inject_encode_error.restype = c.c_int
 
     def budget(self, total=256 << 20, limits=None):
         if limits is None:
@@ -463,6 +465,357 @@ class KVBackendTests(unittest.TestCase):
                 self.assertEqual(kv.L.mmx_kv_cache_rollback(cache, 2), MMX_OK)
                 self.assertEqual(kv.inspect(cache).length, 2)
                 kv.L.mmx_kv_cache_destroy(cache)
+
+    def test_shared_transaction_partial_failure_atomicity(self):
+        """A failed/cancelled append inside a shared transaction must not
+        corrupt earlier successful appends or the transaction undo state.
+        Reproduces the v0.8 bug where the second append's cancel reverted all
+        exact window rows to transaction start while leaving length after the
+        first append, so attention at the current length returned INVALID."""
+        kv = self.kv
+        rng = random.Random(2027)
+        n_train = 48
+        k, v = make_kv(rng, n_train)
+        for l in range(LAYERS):
+            for t in range(n_train):
+                base = t / n_train
+                for d in range(KW):
+                    v[l][t * KW + d] = (
+                        0.25 * math.sin(0.02 * d + 4 * base) +
+                        rng.gauss(0, 0.02))
+        q_by_pos = {}
+        for pos in range(n_train):
+            src = [rng.gauss(0, 0.5) for _ in range(HIDDEN)]
+            row = []
+            for h in range(QH):
+                row.extend(rope(src[h * KD:(h + 1) * KD], pos))
+            q_by_pos[pos] = row
+        with tempfile.TemporaryDirectory() as td:
+            cpath = os.path.join(td, 'codec.bin')
+            kf = (c.c_float * (LAYERS * n_train * KW))(
+                *[x for l in range(LAYERS) for x in k[l]])
+            vf = (c.c_float * (LAYERS * n_train * KW))(
+                *[x for l in range(LAYERS) for x in v[l]])
+            cst = CodecStats()
+            rc = kv.L.mmx_kv_codec_train(
+                c.cast(kf, F32P), c.cast(vf, F32P), n_train, 16, 8, 2, 17,
+                cpath.encode(), c.byref(cst))
+            self.assertEqual(rc, MMX_OK)
+            self.assertEqual(cst.status, MMX_OK)
+
+            window, sinks, capacity = 4, 2, 32
+
+            def new_cache():
+                rc_, cache, _ = kv.create(
+                    self.budget, 3, capacity, recent_window=window,
+                    sinks=sinks, codec_path=cpath.encode())
+                self.assertEqual(rc_, MMX_OK)
+                return cache
+
+            def attention_snapshot(cache, past):
+                outs = []
+                for l in range(LAYERS):
+                    lk = k[l][past * KW:(past + 1) * KW]
+                    lv = v[l][past * KW:(past + 1) * KW]
+                    rc_, out = kv.attention(
+                        cache, l, q_by_pos[past], past, lk, lv)
+                    self.assertEqual(
+                        rc_, MMX_OK,
+                        f'shared attention layer={l} past={past} rc={rc_}')
+                    outs.append(out)
+                return outs
+
+            def assert_same(a, b, label):
+                for l in range(LAYERS):
+                    self.assertEqual(len(a[l]), len(b[l]))
+                    self.assertLessEqual(
+                        max_abs(a[l], b[l]), 1e-7,
+                        f'{label}: layer={l} max_abs={max_abs(a[l], b[l])}')
+
+            shared = new_cache()
+            ref = new_cache()
+            try:
+                prefix = 7  # sinks 0..1, coded token 2, window 3..6
+                self.assertEqual(
+                    kv.append(shared, 0, slice_layers(k, 0, prefix),
+                              slice_layers(v, 0, prefix)), MMX_OK)
+                self.assertEqual(
+                    kv.append(ref, 0, slice_layers(k, 0, prefix),
+                              slice_layers(v, 0, prefix)), MMX_OK)
+                snap_prefix = attention_snapshot(shared, prefix)
+                self.assertEqual(kv.inspect(shared).length, prefix)
+                bs0 = kv.stats(self.budget)
+                budget0 = (list(bs0.current), bs0.total_current,
+                           bs0.total_peak, bs0.rejected_reservations)
+
+                # Transaction: append A succeeds, mutating all 6 layers/window.
+                self.assertEqual(kv.L.mmx_kv_cache_begin_tx(shared), MMX_OK)
+                self.assertEqual(kv.L.mmx_kv_cache_begin_tx(shared), MMX_E_STATE)
+                self.assertEqual(
+                    kv.append(shared, prefix, slice_layers(k, prefix, 2),
+                              slice_layers(v, prefix, 2)), MMX_OK)
+                self.assertEqual(kv.inspect(shared).length, prefix + 2)
+                snap_a = attention_snapshot(shared, prefix + 2)
+
+                # Invalid/out-of-range appends inside the tx do not mutate.
+                self.assertEqual(
+                    kv.append(shared, prefix, slice_layers(k, prefix, 1),
+                              slice_layers(v, prefix, 1)), MMX_E_STATE)
+                self.assertEqual(
+                    kv.append(shared, prefix + 2, slice_layers(k, 0, 40),
+                              slice_layers(v, 0, 40)), MMX_E_RANGE)
+                self.assertEqual(kv.inspect(shared).length, prefix + 2)
+
+                # Later append B is cancelled. Before the fix this restored
+                # all touched window slots to tx start while length stayed at
+                # A's end, so attention at the current length returned INVALID.
+                cancel = c.c_int32(1)
+                rc = kv.append(shared, prefix + 2,
+                               slice_layers(k, prefix + 2, 2),
+                               slice_layers(v, prefix + 2, 2), cancel=cancel)
+                self.assertEqual(rc, MMX_E_CANCELLED)
+                self.assertEqual(kv.inspect(shared).length, prefix + 2)
+                snap_after_cancel = attention_snapshot(shared, prefix + 2)
+                assert_same(snap_a, snap_after_cancel,
+                            'cancelled append changed visible state')
+
+                # Rollback restores the exact transaction-start state.
+                self.assertEqual(kv.L.mmx_kv_cache_rollback_tx(shared), MMX_OK)
+                self.assertEqual(kv.inspect(shared).length, prefix)
+                assert_same(snap_prefix, attention_snapshot(shared, prefix),
+                            'rollback_tx did not restore prefix state')
+
+                # Repeated rollback/cleanup stays rejected, state intact.
+                self.assertEqual(
+                    kv.L.mmx_kv_cache_rollback_tx(shared), MMX_E_STATE)
+                self.assertEqual(
+                    kv.L.mmx_kv_cache_commit_tx(shared), MMX_E_STATE)
+                self.assertEqual(kv.inspect(shared).length, prefix)
+                assert_same(snap_prefix, attention_snapshot(shared, prefix),
+                            'repeated rollback changed state')
+                bs1 = kv.stats(self.budget)
+                self.assertEqual(
+                    (list(bs1.current), bs1.total_current, bs1.total_peak,
+                     bs1.rejected_reservations), budget0,
+                    'transaction failure changed MemoryBudget state')
+
+                # Multi-append tx whose window slots wrap and are overwritten
+                # more than once, then a later append is cancelled.
+                self.assertEqual(kv.L.mmx_kv_cache_begin_tx(shared), MMX_OK)
+                self.assertEqual(
+                    kv.append(shared, prefix, slice_layers(k, prefix, 2),
+                              slice_layers(v, prefix, 2)), MMX_OK)
+                self.assertEqual(
+                    kv.append(shared, prefix + 2,
+                              slice_layers(k, prefix + 2, 3),
+                              slice_layers(v, prefix + 2, 3)), MMX_OK)
+                self.assertEqual(kv.inspect(shared).length, prefix + 5)
+                snap_wrap = attention_snapshot(shared, prefix + 5)
+                rc = kv.append(shared, prefix + 5,
+                               slice_layers(k, prefix + 5, 2),
+                               slice_layers(v, prefix + 5, 2), cancel=cancel)
+                self.assertEqual(rc, MMX_E_CANCELLED)
+                assert_same(snap_wrap,
+                            attention_snapshot(shared, prefix + 5),
+                            'cancel after wrapped multi-append changed state')
+                self.assertEqual(kv.L.mmx_kv_cache_rollback_tx(shared), MMX_OK)
+                self.assertEqual(kv.inspect(shared).length, prefix)
+                assert_same(snap_prefix, attention_snapshot(shared, prefix),
+                            'wrapped multi-append rollback changed state')
+
+                # A subsequent valid transaction matches a clean reference
+                # cache that committed the same tokens in one append.
+                self.assertEqual(kv.L.mmx_kv_cache_begin_tx(shared), MMX_OK)
+                self.assertEqual(
+                    kv.append(shared, prefix, slice_layers(k, prefix, 2),
+                              slice_layers(v, prefix, 2)), MMX_OK)
+                self.assertEqual(
+                    kv.append(shared, prefix + 2,
+                              slice_layers(k, prefix + 2, 3),
+                              slice_layers(v, prefix + 2, 3)), MMX_OK)
+                self.assertEqual(
+                    kv.L.mmx_kv_cache_commit_tx(shared), MMX_OK)
+                self.assertEqual(
+                    kv.append(ref, prefix, slice_layers(k, prefix, 5),
+                              slice_layers(v, prefix, 5)), MMX_OK)
+                self.assertEqual(kv.inspect(shared).length, prefix + 5)
+                snap_committed = attention_snapshot(shared, prefix + 5)
+                assert_same(snap_committed,
+                            attention_snapshot(ref, prefix + 5),
+                            'valid tx differs from clean reference')
+                self.assertEqual(
+                    kv.L.mmx_kv_cache_rollback_tx(shared), MMX_E_STATE)
+                assert_same(attention_snapshot(shared, prefix + 5),
+                            snap_committed,
+                            'rollback after commit changed committed state')
+
+                # Cancelled append outside a transaction leaves state usable
+                # and a following valid append matches the reference.
+                past = prefix + 5
+                rc = kv.append(shared, past, slice_layers(k, past, 2),
+                               slice_layers(v, past, 2), cancel=cancel)
+                self.assertEqual(rc, MMX_E_CANCELLED)
+                self.assertEqual(kv.inspect(shared).length, past)
+                assert_same(snap_committed,
+                            attention_snapshot(shared, past),
+                            'non-tx cancelled append changed state')
+                self.assertEqual(
+                    kv.append(shared, past, slice_layers(k, past, 2),
+                              slice_layers(v, past, 2)), MMX_OK)
+                self.assertEqual(
+                    kv.append(ref, past, slice_layers(k, past, 2),
+                              slice_layers(v, past, 2)), MMX_OK)
+                assert_same(attention_snapshot(shared, past + 2),
+                            attention_snapshot(ref, past + 2),
+                            'append after non-tx cancel differs from reference')
+            finally:
+                kv.L.mmx_kv_cache_destroy(shared)
+                kv.L.mmx_kv_cache_destroy(ref)
+
+    def test_shared_transaction_injected_encoder_error_atomicity(self):
+        """Stage 2A preflight: a genuine codec encoder error (MMX_E_IO from
+        encode_token, not cancellation) injected partway through a later append
+        in an active transaction must preserve earlier successful appends and
+        rollback exactly, and the next valid transaction must match a clean
+        reference cache."""
+        kv = self.kv
+        rng = random.Random(20270101)
+        n_train = 40
+        k, v = make_kv(rng, n_train)
+        for l in range(LAYERS):
+            for t in range(n_train):
+                base = t / n_train
+                for d in range(KW):
+                    v[l][t * KW + d] = (
+                        0.25 * math.sin(0.02 * d + 4 * base) +
+                        rng.gauss(0, 0.02))
+        q_by_pos = {}
+        for pos in range(n_train):
+            src = [rng.gauss(0, 0.5) for _ in range(HIDDEN)]
+            row = []
+            for h in range(QH):
+                row.extend(rope(src[h * KD:(h + 1) * KD], pos))
+            q_by_pos[pos] = row
+        with tempfile.TemporaryDirectory() as td:
+            cpath = os.path.join(td, 'codec.bin')
+            kf = (c.c_float * (LAYERS * n_train * KW))(
+                *[x for l in range(LAYERS) for x in k[l]])
+            vf = (c.c_float * (LAYERS * n_train * KW))(
+                *[x for l in range(LAYERS) for x in v[l]])
+            cst = CodecStats()
+            rc = kv.L.mmx_kv_codec_train(
+                c.cast(kf, F32P), c.cast(vf, F32P), n_train, 16, 8, 2, 19,
+                cpath.encode(), c.byref(cst))
+            self.assertEqual(rc, MMX_OK)
+            self.assertEqual(cst.status, MMX_OK)
+            window, sinks, capacity = 4, 2, 32
+
+            def new_cache():
+                rc_, cache, _ = kv.create(
+                    self.budget, 3, capacity, recent_window=window,
+                    sinks=sinks, codec_path=cpath.encode())
+                self.assertEqual(rc_, MMX_OK)
+                return cache
+
+            def snapshot(cache, past):
+                outs = []
+                for l in range(LAYERS):
+                    rc_, out = kv.attention(
+                        cache, l, q_by_pos[past], past,
+                        k[l][past * KW:(past + 1) * KW],
+                        v[l][past * KW:(past + 1) * KW])
+                    self.assertEqual(rc_, MMX_OK,
+                                     f'layer={l} past={past} rc={rc_}')
+                    outs.append(out)
+                return outs
+
+            def assert_same(a, b, label):
+                for l in range(LAYERS):
+                    self.assertLessEqual(
+                        max_abs(a[l], b[l]), 1e-7, f'{label} layer={l}')
+
+            shared, ref = new_cache(), new_cache()
+            try:
+                prefix = 7
+                for c_ in (shared, ref):
+                    self.assertEqual(
+                        kv.append(c_, 0, slice_layers(k, 0, prefix),
+                                  slice_layers(v, 0, prefix)), MMX_OK)
+                snap_prefix = snapshot(shared, prefix)
+                bs0 = kv.stats(self.budget)
+                budget0 = (list(bs0.current), bs0.total_current,
+                           bs0.total_peak, bs0.rejected_reservations)
+
+                self.assertEqual(kv.L.mmx_kv_cache_begin_tx(shared), MMX_OK)
+                self.assertEqual(
+                    kv.append(shared, prefix, slice_layers(k, prefix, 2),
+                              slice_layers(v, prefix, 2)), MMX_OK)
+                self.assertEqual(kv.inspect(shared).length, prefix + 2)
+                snap_a = snapshot(shared, prefix + 2)
+
+                # Allow one token of append B to encode (invisible code rows
+                # at >= length), then the real encoder returns MMX_E_IO.
+                self.assertEqual(
+                    kv.L.mmx_kv_codec_inject_encode_error(1), MMX_OK)
+                rc = kv.append(shared, prefix + 2,
+                               slice_layers(k, prefix + 2, 3),
+                               slice_layers(v, prefix + 2, 3))
+                self.assertEqual(rc, MMX_E_IO)
+                self.assertNotEqual(rc, MMX_E_CANCELLED)
+                self.assertEqual(kv.inspect(shared).length, prefix + 2)
+                assert_same(snap_a, snapshot(shared, prefix + 2),
+                            'injected encoder error changed visible state')
+
+                self.assertEqual(
+                    kv.L.mmx_kv_cache_rollback_tx(shared), MMX_OK)
+                self.assertEqual(kv.inspect(shared).length, prefix)
+                assert_same(snap_prefix, snapshot(shared, prefix),
+                            'rollback after encoder error did not restore')
+                self.assertEqual(
+                    kv.L.mmx_kv_cache_rollback_tx(shared), MMX_E_STATE)
+                self.assertEqual(
+                    kv.L.mmx_kv_cache_commit_tx(shared), MMX_E_STATE)
+                bs1 = kv.stats(self.budget)
+                self.assertEqual(
+                    (list(bs1.current), bs1.total_current, bs1.total_peak,
+                     bs1.rejected_reservations), budget0,
+                    'encoder failure changed MemoryBudget state')
+
+                # Subsequent valid transaction must match a clean reference.
+                self.assertEqual(kv.L.mmx_kv_cache_begin_tx(shared), MMX_OK)
+                self.assertEqual(
+                    kv.append(shared, prefix, slice_layers(k, prefix, 5),
+                              slice_layers(v, prefix, 5)), MMX_OK)
+                self.assertEqual(kv.L.mmx_kv_cache_commit_tx(shared), MMX_OK)
+                self.assertEqual(
+                    kv.append(ref, prefix, slice_layers(k, prefix, 5),
+                              slice_layers(v, prefix, 5)), MMX_OK)
+                self.assertEqual(kv.inspect(shared).length, prefix + 5)
+                assert_same(snapshot(shared, prefix + 5),
+                            snapshot(ref, prefix + 5),
+                            'post-error transaction differs from reference')
+                # Injected encoder error outside a transaction also leaves
+                # state usable and the next append matches the reference.
+                past = prefix + 5
+                self.assertEqual(
+                    kv.L.mmx_kv_codec_inject_encode_error(0), MMX_OK)
+                self.assertEqual(
+                    kv.append(shared, past, slice_layers(k, past, 2),
+                              slice_layers(v, past, 2)), MMX_E_IO)
+                self.assertEqual(kv.inspect(shared).length, past)
+                self.assertEqual(
+                    kv.append(shared, past, slice_layers(k, past, 2),
+                              slice_layers(v, past, 2)), MMX_OK)
+                self.assertEqual(
+                    kv.append(ref, past, slice_layers(k, past, 2),
+                              slice_layers(v, past, 2)), MMX_OK)
+                assert_same(snapshot(shared, past + 2),
+                            snapshot(ref, past + 2),
+                            'post-error non-tx append differs from reference')
+            finally:
+                kv.L.mmx_kv_codec_inject_encode_error(-1)
+                kv.L.mmx_kv_cache_destroy(shared)
+                kv.L.mmx_kv_cache_destroy(ref)
 
     def test_shared_codec_train_window_exact_and_rollback(self):
         kv = self.kv

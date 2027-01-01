@@ -1,0 +1,14 @@
+Safety gate: MemAvailable=1942168 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798818216-575889.service
+Test project /tmp/mmx-v09-build
+    Start 14: v07-generate-correctness
+1/1 Test #14: v07-generate-correctness .........   Passed   84.98 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =  85.18 sec
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 1min 26.059s
+             CPU time consumed: 1min 7.608s
+                   Memory peak: 1.1G (swap: 0B)

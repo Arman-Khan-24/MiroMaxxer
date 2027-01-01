@@ -1,0 +1,7 @@
+test_shared_transaction_partial_failure_atomicity (__main__.KVBackendTests.test_shared_transaction_partial_failure_atomicity)
+A failed/cancelled append inside a shared transaction must not ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.884s
+
+OK
