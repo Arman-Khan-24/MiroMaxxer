@@ -62,7 +62,7 @@ The project is built around three commitments:
 - **Independent verification.** Every layer, state update, logit, and generation path is checked against test-only double-precision oracles written from the GGUF bytes. No llama.cpp or ggml code is linked, called, or used as an oracle.
 - **Honest performance.** This is correctness and memory discipline first on hardware that has neither spare RAM nor a GPU. On the recorded test laptop one full weight pass is tens of seconds, not milliseconds.
 
-The repository contains the complete native 24-block full-model forward engine (v0.6) plus the native tokenizer, sampler, and autoregressive generation runtime (v0.7).
+The repository contains the complete native 24-block full-model forward engine (v0.6), the native tokenizer, sampler, and autoregressive generation runtime (v0.7), compressed resident KV-cache backends (v0.8), and a disk-backed INT8 cold-block KV store with streaming attention over committed cold blocks (v0.9 Stage 1/2A/2B1).
 
 ## Final goal
 
@@ -120,6 +120,16 @@ Concretely, the end state is:
       Cache append, attention, rollback, cancellation and reset are transactional for every backend; the exact v0.7 session path and exact cache remain available and unchanged. No v0.8 compressed tolerance replaces a v0.7 bound.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Disk-backed INT8 cold KV store (v0.9 Stage 2A)</strong><br/>
+      Synchronous append-only store with CRC-64 records, committed-only visibility, exclusive writer lock, explicit caller path, bounded scratch/metadata, and deterministic IO-fault/cancellation tests. Committed blocks can be enumerated sorted by layer and token range.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Streaming cold-block attention (v0.9 Stage 2B1)</strong><br/>
+      Single-token decode attends committed cold INT8 blocks one at a time through a blockwise online softmax, then folds the resident hot INT8 tail and local row — bounded scratch, cancellation-safe, no eviction or prefetch yet. Stage 1 also adds deterministic encoder preflight fault injection for transaction rollback proofs.
+    </td>
+  </tr>
 </table>
 
 ## The runtime
@@ -144,6 +154,10 @@ The v0.7 tokenizer parses the actual GGUF metadata, validates the `gpt2`/`qwen35
 
 v0.8 adds a native KV-cache abstraction with exact, symmetric INT8, experimental INT4, and isolated shared cross-layer INT4 codecs. Attention reads the compressed history directly: INT8 uses per-head scales with AVX2 dot/axpy helpers, INT4 uses symmetric group or per-head scales, and the shared backend keeps exact sink and recent-window rows while scoring historical codes directly in compressed space. The exact cache remains the default and the correctness reference; compressed backends never replace v0.7 tolerances. Architecture direction for future weight, KV, recurrent-state, and scheduler managers is in [docs/v08-resource-architecture.md](docs/v08-resource-architecture.md).
 
+### 06 · Store cold KV blocks and attend across them
+
+v0.9 Stage 2A adds a native synchronous INT8 cold-block KV store: explicit-path append-only files with a superblock, CRC-64-protected records, transactional commit markers, committed-only visibility, and a single block-sized scratch buffer accounted under `MemoryBudget`. Stage 2B1 adds streaming cold-block attention: a single-token decode walks committed cold blocks in `(layer, start_token)` order, materializes one block at a time, reuses the exact v0.8 INT8 codes/scales/masking and dot kernels, runs a double-precision blockwise online softmax, then folds the resident hot INT8 tail and the local K/V row. Scratch is constant per `block_tokens` (41,344 / 91,264 / 290,944 B at 16 / 64 / 256 tokens). Enumeration validates committed descriptors, rejects gaps/overlaps/straddles, and is metadata-only. This stage is read-path only: there is no eviction, hot/cold migration, background prefetch, async I/O, or scheduler, and the v0.8 resident path remains the reference and fallback. See [Stage 2A report](results/v09-stage2a-report.md), [Stage 2B1 report](results/v09-stage2b1-report.md), and the [consolidated v0.9 report](results/v09-stage2b1-consolidated-report.md).
+
 <div align="right">
 
 [Back to top](#readme-top)
@@ -161,6 +175,8 @@ v0.8 adds a native KV-cache abstraction with exact, symmetric INT8, experimental
 | Make the tokenizer faithful | GGUF metadata parser, GPT-2 byte→Unicode alphabet, `qwen35` pre-tokenization, minimum-rank BPE, 33 special tokens, incremental UTF-8 decode. | [Tokenizer](src/tokenizer_v07.cpp) · [C ABI](include/mmx_tokenizer_v07.h) · [Reference](tests/ref_tokenizer_v07.py) · [Tests](tests/test_tokenizer_v07.py) |
 | Generate without hot-path allocations | Preallocated eval workspace (shadow state, hidden ping-pong, logits) and sampler arrays; workspace logits are sampled in place. | [Generator](src/generate_v07.cpp) · [Generation ABI](include/mmx_generate_v07.h) · [Eval workspace](include/mmx_eval_v07.h) · [Tests](tests/test_generate_v07.py) |
 | Measure the real bottleneck | Single controlled full-graph benchmark that records per-block time, logical bytes, tile counts, cache residency, RSS, cgroup memory, and I/O vs compute time. | [Benchmark script](scripts/run_v06_fullgraph_bench.py) · [Results JSON](results/v06-fullgraph-benchmarks.json) |
+| Persist cold KV without unbounded RAM | Synchronous append-only INT8 cold-block store: CRC-64 records, committed-only reads, transactional markers, one block buffer, metadata/scratch independent of context length. | [Cold store ABI](include/mmx_kv_cold_store.h) · [Implementation](src/kv_cold_store.cpp) · [Tests](tests/test_cold_store_v09.py) · [Stage 2A report](results/v09-stage2a-report.md) |
+| Stream cold attention safely | Single-token decode over committed blocks with blockwise double precision online softmax, exact v0.8 INT8 layout/kernels, resident hot tail, bounded scratch, cancellation and corruption isolation. | [Cold attention ABI](include/mmx_kv_cold_attention.h) · [Implementation](src/kv_cold_attention.cpp) · [Tests](tests/test_cold_attention_v09.py) · [Stage 2B1 report](results/v09-stage2b1-report.md) |
 
 These are implementation details readers can inspect in the repository. The performance numbers below are measured on one specific 4 GB laptop; they are not a claim about other hardware.
 
@@ -297,10 +313,31 @@ The v0.7 baseline at the same 1.25 GiB operating point is 2.21–2.23 s/token (~
 
 Raw data: `results/v08-micro-final.json` (final build; earlier `results/v08-micro.json`), `results/v08-e2e.json` (valid warm run; the final-build retry aborted without writing because page-cache conditioning did not converge, see `results/v08-e2e-final.log`), `results/v08-e2e-cold.json`, `results/v08-session-metrics-scalar-final.json`, `results/v08-shared-metrics-scalar-final.json`, `results/v08-shared-metrics-asan-release-final.json`, `results/v08-codec-train.json`.
 
+### Cold KV storage and streaming attention — v0.9 Stage 1/2A/2B1 (recorded)
+
+**Stage 2A cold-store benchmark** (6 layers × 4096 tokens/layer, 3 repeated safe runs per block size, `/tmp` tmpfs, no real-HDD claim in Stage 2A): cold file bytes ~25.60–25.88 MB depending on block size, wire overhead 0.156–1.235%, bounded scratch 25,024 / 41,664 / 74,944 / 141,504 B for 16/32/64/128 tokens/block. Post-fadvise read latency 69.5 / 121.3 / 228.7 / 445.2 µs and throughput 204 / 239 / 255 / 258 MiB/s; CRC-64 is 69–85% of read wall time on tmpfs. Cold file bytes sit in OS page cache (~25.6 MB), not process RSS (~20–21 MB); the engine reservation stays at scratch + metadata (~287–404 KB). Full detail: [Stage 2A report](results/v09-stage2a-report.md).
+
+**Stage 2B1 cold attention benchmark** (single-layer single-token decode, synthetic committed blocks, 9 measured passes after one warmup; contexts 128/512/1024/2048/4096 × block size 16/64/256; warm vs best-effort cold with per-file `fsync` + `POSIX_FADV_DONTNEED`, no global cache drop). These are attention-layer timings only — **no tokens/sec claim**. Backing measured explicitly: `/tmp` tmpfs and a unique temp directory on `/home/aakaa` (`/dev/sda2`, ext4, rotational=1; removed after run):
+
+| Backing | Config (block, ctx) | Cold blocks | Bytes read/decode | Warm median ms | Best-effort cold median ms (min–max) | Cold `pread` ms | Cold CRC ms | Cold arithmetic ms | Scratch B |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| tmpfs `/tmp` | 16, 4096 | 256 | 4,296,704 | 22.75 | 22.94 (21.14–25.82) | 1.51 | 13.63 | 7.40 | 41,344 |
+| tmpfs `/tmp` | 64, 4096 | 64 | 4,269,056 | 23.11 | 22.75 (20.75–23.30) | 1.19 | 13.46 | 7.44 | 91,264 |
+| tmpfs `/tmp` | 256, 4096 | 16 | 4,262,144 | 23.26 | 23.46 (20.74–24.24) | 0.86 | 13.69 | 8.20 | 290,944 |
+| HDD `/dev/sda2` | 16, 4096 | 256 | 4,296,704 | 22.72 | 55.12 (51.94–153.70) | 26.82 | 18.95 | 9.99 | 41,344 |
+| HDD `/dev/sda2` | 64, 4096 | 64 | 4,269,056 | 22.05 | 65.15 (59.41–181.94) | 38.07 | 16.38 | 9.42 | 91,264 |
+| HDD `/dev/sda2` | 256, 4096 | 16 | 4,262,144 | 22.84 | 64.73 (60.73–81.17) | 40.76 | 14.30 | 8.42 | 290,944 |
+
+At smaller contexts HDD cold medians scale with bytes read: 1.12/1.27/1.17 ms at 128, 3.63/4.44/4.48 ms at 512, 6.26/7.41/8.27 ms at 1024, 12.29/14.62/15.56 ms at 2048 (block 16/64/256). On tmpfs cold and warm are indistinguishable. Every decode rereads and re-CRCs every cold block; on the real HDD at context 4096 that reread dominates latency (~2.4–2.9× warm median). The cold numbers are conditioned under background desktop load with advisory cache eviction, so they are indications, not quiesced-disk guarantees. Correctness against the resident v0.8 INT8 oracle stayed at `max_abs` 1.04e-7–1.64e-7 (adversarial 9.54e-7) over contexts up to 4096, far inside the declared 1.5e-5 / 3e-6 / 0.9999999 bounds. Raw data: `results/v09-stage2b1-bench-tmpfs-final.json`, `results/v09-stage2b1-bench-hdd-final.json`. Full detail: [Stage 2B1 report](results/v09-stage2b1-report.md).
+
 ### Verification results
 
 | Suite | Result | Time |
 |---|---|---:|
+| v0.9 Stage 2A cold-store suite (Release AVX2 / scalar / ASan+UBSan / TSan) | 6/6 each | <1–3 s each |
+| v0.9 Stage 2B1 cold-attention suite (Release AVX2 / scalar / ASan+UBSan / TSan) | 12/12 each, zero sanitizer errors | 2.6 / 2.7 / 4.5 / 5.2 s |
+| v0.8 synthetic KV backend suite re-run under v0.9 (Release / scalar / ASan+UBSan / TSan) | 10/10 each | — |
+| Release CTest v0.9 entries 19–20 (`v09-cold-store-correctness`, `v09-cold-attention-correctness`) | Passed (cold attention 2.6 s) | — |
 | v0.8 synthetic KV backend suite (Release AVX2 / scalar / ASan+UBSan / UBSan / TSan, final build) | 8/8 each, zero sanitizer errors | 2.48 / 2.78 / 6.51 / 4.58 / 10.50 s |
 | v0.8 real session test (Release AVX2 / forced scalar, final build) | 3/3 each | 262.93 s / 225.31 s |
 | v0.8 real shared codec test (Release AVX2 / forced scalar / Release ASan+UBSan, final build) | 1/1 each, zero sanitizer diagnostics | 97.74 s / 118.80 s / 294.65 s |
@@ -334,13 +371,16 @@ flowchart TD
     BUDGET[MemoryBudget: 9 categories] -.-> SESS
     BUDGET -.-> WS
     BUDGET -.-> STREAM[TileStream: pread, staging ring, 2 workers]
+    BUDGET -.-> COLD[INT8 cold-block store on explicit file path]
+    COLD --> ATT[v0.9 streaming cold-block attention: online softmax, hot INT8 tail]
+    SESS -.-> ATT
     LAYERS --> STREAM
     STREAM --> GGUF
     GEN --> ABI[libmmx-tensor.so C ABI]
     ABI -. future .-> BLOOD[Blood control plane]
 ```
 
-Model validation happens once at open and produces a descriptor plan with exact tensor storage. The session owns persistent recurrent state and attention KV cache, reserved through `MemoryBudget`. Evaluation reserves a shadow recurrent state, stages KV appends, streams layer weights through `TileStream`, and commits atomically. The v0.7 workspace preallocates the shadow state, hidden ping-pong buffers, logits and sampler arrays once; generation reuses them without per-token heap allocation, and the sampler reads the logits view in place. The public C ABI in `libmmx-tensor.so` is the boundary intended for future external control planes; the engine itself does not depend on Blood.
+Model validation happens once at open and produces a descriptor plan with exact tensor storage. The session owns persistent recurrent state and attention KV cache, reserved through `MemoryBudget`. Evaluation reserves a shadow recurrent state, stages KV appends, streams layer weights through `TileStream`, and commits atomically. The v0.7 workspace preallocates the shadow state, hidden ping-pong buffers, logits and sampler arrays once; generation reuses them without per-token heap allocation, and the sampler reads the logits view in place. v0.9 adds an explicit-path cold store for committed INT8 KV blocks and streaming cold-block attention over them; it is separate from the resident session path (no eviction or migration yet) and the v0.8 resident path remains the fallback. The public C ABI in `libmmx-tensor.so` is the boundary intended for future external control planes; the engine itself does not depend on Blood.
 
 <details>
 <summary><strong>Repository structure</strong></summary>
@@ -357,6 +397,9 @@ micromaxxer-v0.1/
 │   ├── mmx_kv_cache.h             # v0.8 compressed KV cache C ABI
 │   ├── mmx_attention_v08.h        # v0.8 cache-backed attention runner ABI
 │   ├── mmx_session_v08.h          # v0.8 session/capture/training ABI
+│   ├── mmx_fault_v09.h            # v0.9 test-only fault injection header
+│   ├── mmx_kv_cold_store.h        # v0.9 Stage 2A/2B1 cold-block store ABI
+│   ├── mmx_kv_cold_attention.h    # v0.9 Stage 2B1 streaming cold attention ABI
 │   ├── mmx_resource_v08.h         # Future tier/scheduler interface contracts
 │   └── mmx_unicode_v07.hpp        # Generated Unicode category/whitespace table
 ├── src/                          # Native C++20 engine
@@ -371,12 +414,17 @@ micromaxxer-v0.1/
 │   ├── kv_cache.cpp               # Exact/INT8/INT4 backends, transactions, budget
 │   ├── kv_codec_runtime.cpp       # Shared cross-layer codec runtime + cache
 │   ├── kv_codec_train.cpp         # CPU codec fitter and error metrics
-│   └── layer_attention_v08.cpp    # Cache-backed attention block runner
+│   ├── layer_attention_v08.cpp    # Cache-backed attention block runner
+│   ├── kv_cold_store.cpp          # v0.9 Stage 2A/2B1 cold store + enumeration
+│   ├── kv_cold_store_internal.hpp # Cold store internal cursor/validation API
+│   └── kv_cold_attention.cpp      # v0.9 Stage 2B1 streaming cold attention
 ├── tests/                        # Python test suites + independent C++ oracles
 │   ├── oracle_*.cpp               # Test-only double-precision references
+│   ├── helper_int8_v09.cpp        # Test helper deciding INT8 KV blocks
 │   ├── v06_common.py              # ctypes harness, budget helpers, full oracle path
+│   ├── v09_common.py              # v0.9 ctypes bindings, CRC-64, block fixtures
 │   ├── ref_tokenizer_v07.py       # Independent tokenizer reference
-│   └── test_*.py                  # v0.2–v0.7 suites
+│   └── test_*.py                  # v0.2–v0.9 suites
 ├── scripts/                      # Benchmarks, safe runner, Unicode table generator
 ├── results/                      # Recorded logs, benchmark JSON, architecture reports
 ├── docs/                         # Research notes and README assets
@@ -481,6 +529,22 @@ MMX_TEST_MEMORY_MAX=1280M ./scripts/v06-safe-run.sh \
   --lib build-v06/libmmx-tensor.so
 ```
 
+Focused v0.9 cold-store and cold-attention suites and benchmarks (tmpfs or an explicit real-HDD work directory):
+
+```bash
+MMX_TEST_MEMORY_MAX=640M ./scripts/v06-safe-run.sh \
+  python3 tests/test_cold_store_v09.py build-v06/libmmx-tensor.so \
+  build-v06/libmmx-int8-dump-v09.so
+MMX_TEST_MEMORY_MAX=640M ./scripts/v06-safe-run.sh \
+  python3 tests/test_cold_attention_v09.py build-v06/libmmx-tensor.so \
+  build-v06/libmmx-int8-dump-v09.so
+MMX_TEST_MEMORY_MAX=900M ./scripts/v06-safe-run.sh \
+  python3 scripts/bench_cold_attention_v09.py build-v06/libmmx-tensor.so \
+  results/v09-stage2b1-bench-local.json 5 /tmp 16,64,256
+```
+
+For a real rotational-disk measurement, pass a disposable work directory on the HDD (never the model directory); the benchmark creates and removes its own temp subdirectory and reports the backing filesystem/device/rotational flag. `scripts/bench_cold_store_v09.py build-v06/libmmx-tensor.so [out.json] [runs]` runs the Stage 2A storage microbenchmark.
+
 <details>
 <summary><strong>Optional: Debug ASan + UBSan build</strong></summary>
 
@@ -510,7 +574,7 @@ MMX_FORCE_SCALAR=1 ctest --test-dir build-v06 -R "v06-(q6k|model|recurrent-full|
 python3 scripts/run_v06_fullgraph_bench.py
 ```
 
-The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/tensor/block foundations, v0.5 AVX2 kernels plus attention/pipeline, v0.6 Stage 1 Q6_K operations and Stage 2 full 24-block forward execution, and v0.7 native tokenizer + sampler + autoregressive generation, the allocation-free eval workspace, full-graph verification (all 248,320 logits, 1/2/4/8/16 tokens, continuation, chunking, rollback/cancel, AVX2 vs forced scalar), and the storage/cache telemetry matrix. Recorded evidence: [v0.6 Stage 2 report](results/v06-stage2-report.md), [v0.7 Task 1 report](results/v07-task1-verification.md), [v0.7 memory report](results/v07-memory-report.md).
+The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/tensor/block foundations, v0.5 AVX2 kernels plus attention/pipeline, v0.6 Stage 1 Q6_K operations and Stage 2 full 24-block forward execution, v0.7 native tokenizer + sampler + autoregressive generation + allocation-free eval workspace + full-graph verification (all 248,320 logits, 1/2/4/8/16 tokens, continuation, chunking, rollback/cancel, AVX2 vs forced scalar) + storage/cache telemetry matrix, v0.8 exact/INT8/INT4/shared compressed KV-cache backends, and v0.9 Stage 1 encoder-fault injection, Stage 2A native cold-block INT8 store, and Stage 2B1 streaming cold-block INT8 attention with committed-block enumeration. Recorded evidence: [v0.6 Stage 2 report](results/v06-stage2-report.md), [v0.7 Task 1 report](results/v07-task1-verification.md), [v0.7 memory report](results/v07-memory-report.md), [v0.8 final report](results/v08-final-report.md), [v0.9 Stage 2A report](results/v09-stage2a-report.md), [v0.9 Stage 2B1 report](results/v09-stage2b1-report.md), and [v0.9 consolidated report](results/v09-stage2b1-consolidated-report.md).
 
 <details>
 <summary><strong>Validation boundaries</strong></summary>
@@ -519,6 +583,7 @@ The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/
 - The recorded v0.6 benchmark and the v0.7 memory matrix are single controlled full-model eval runs per configuration, not statistical distributions; host-wide PSI, swap, and reclaim counters include unrelated desktop activity, and host swap is configured outside MicroMaxxer.
 - The native generation run is a single observed run on the test laptop; it is not yet a formal latency/throughput benchmark.
 - ASan+UBSan runs set `detect_leaks=0`; leak checks are covered by budget-accounting assertions and separate functional checks. The v0.7 full-graph suite is exercised in Release (including forced scalar); ASan+UBSan covers the v0.2–v0.6 suites plus the v0.7 tokenizer and generator suites.
+- The v0.9 Stage 2B1 benchmark times one attention layer over synthetic INT8 blocks; best-effort cold uses per-file `fsync` + `posix_fadvise(POSIX_FADV_DONTNEED)` without root/global cache drop and without `O_DIRECT`. It is not an end-to-end tokens/sec benchmark and does not claim RAM savings (no eviction implemented).
 
 </details>
 
@@ -534,6 +599,10 @@ The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/
 | [v0.6 tokenizer analysis](results/v06-tokenizer-analysis.md) | Verified GGUF tokenizer facts, special token table, byte alphabet |
 | [v0.7 Task 1 report](results/v07-task1-verification.md) | Full-graph verification: all 248,320 logits, continuation, chunking, rollback/cancel, AVX2 vs scalar |
 | [v0.7 memory report](results/v07-memory-report.md) | 16-configuration storage/cache/telemetry matrix, memory accounting separation, tied LM head audit |
+| [v0.8 final report](results/v08-final-report.md) | Compressed KV-cache backends, real-model verification, memory/attention/timing matrices, limitations |
+| [v0.9 Stage 2A report](results/v09-stage2a-report.md) | Native synchronous INT8 cold-block store: format, API, fault/CRC tests, storage accounting, tmpfs benchmark |
+| [v0.9 Stage 2B1 report](results/v09-stage2b1-report.md) | Committed-block enumeration, streaming online-softmax attention, correctness/tolerance matrix, tmpfs + real-HDD benchmarks, Stage 2B2 go/no-go |
+| [v0.9 consolidated report](results/v09-stage2b1-consolidated-report.md) | Parts A–H: workstreams A/B/C status, CPU prototypes, performance, memory, UAIM proposal, MoE readiness, integration plan, next actions |
 | [v0.6 full inference design](results/v06-full-inference-design.md) | Execution graph, contracts, and memory plan |
 | [External research audit](docs/external-research-integration-v06.md) | Evidence-tagged review of related projects and integration constraints |
 | [Source headers](include/) | Public C ABIs for tensor streaming, sessions, workspace eval, tokenizer, generator |
@@ -547,8 +616,9 @@ The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/
 - **Memory accounting:** the managed `MemoryBudget` excludes Python/interpreter overhead, thread stacks, caller buffers, and OS page cache. Page cache faulted from the model file is charged to the cgroup and can force reclaim; the recorded v0.6 run hit its 768 MiB cgroup cap through page cache without OOM.
 - **Generation surface:** v0.7 provides the native tokenizer, sampler, and generator through a C ABI and Python tests. There is no polished CLI/chat UI, server, or streaming chat protocol yet. Context capacity is configured on the session; long-context generation has not been benchmarked.
 - **v0.7 verification scope:** full-graph verification covers the recorded Qwen3.5 2B Q4_0 layout with the fixed 16-token prefix set; longer contexts and other layouts are not yet verified.
-- **No sparse/MoE, ternary, training, or Blood integration yet:** those are later roadmap milestones, not current features.
-- **Model weights are not distributed here:** you must provide your own read-only GGUF copy; the repository ships no model files.
+- **v0.9 cold tier is read-path only:** the cold store and streaming cold attention are implemented and tested, but there is no eviction, hot/cold migration, background prefetch, asynchronous I/O, `io_uring`, `O_DIRECT`, weight streaming, scheduler, or session-ownership change. The resident v0.8 path remains the reference and fallback.
+- **v0.9 cold tier has no RAM-savings or tokens/sec claim:** cold attention rereads and re-CRCs committed blocks each decode; the measured HDD cold cost at context 4096 is ~55–65 ms median per layer (conditioned under background load), and no eviction/RAM release is measured. Real-HDD cold numbers are advisory-fadvise conditioned, not quiesced-disk guarantees.
+- **No sparse/MoE, ternary, training, or Blood integration yet:** those are later roadmap milestones, not current features. The v0.9 UAIM/MoE workstream is research only (working definition "Unified Attention–Inference Memory plane", MoE verdict not ready); no UAIM or MoE code is in the tree.
 
 ## FAQ
 
@@ -583,7 +653,7 @@ No GPU is used or required. The safety runner disables swap (`MemorySwapMax=0`) 
 <details>
 <summary><strong>What can I run today?</strong></summary>
 
-The current tree provides the native library and test harnesses: full-model session evaluation, native tokenizer encode/decode, sampling, and autoregressive generation over the verified local Qwen3.5 2B Q4_0 model. The v0.7 suites exercise the tokenizer and generator end to end, including real greedy text generation (`The capital of France is` → ` Paris.`).
+The current tree provides the native library and test harnesses: full-model session evaluation, native tokenizer encode/decode, sampling, and autoregressive generation over the verified local Qwen3.5 2B Q4_0 model; v0.8 exact/INT8/INT4/shared compressed KV-cache backends; and v0.9 native cold-block INT8 storage plus streaming cold-block attention tests and benchmarks. The v0.7 suites exercise the tokenizer and generator end to end, including real greedy text generation (`The capital of France is` → ` Paris.`); the v0.9 suites exercise enumeration, cold attention, corruption/IO-fault/cancellation safety, and bounded-budget accounting.
 
 </details>
 
