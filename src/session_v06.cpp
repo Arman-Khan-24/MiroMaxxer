@@ -6,7 +6,9 @@
 #include "mmx_session_v08.h"
 #include "mmx_session_v09.h"
 #include "mmx_resource_v09.h"
+#include "mmx_resource_v10.h"
 #include "uaim_internal.hpp"
+#include "uaim_v10_internal.hpp"
 #include "kv_hot_cold_internal.hpp"
 #include "attention_v09_internal.hpp"
 #include "mmx_eval_v07.h"
@@ -80,6 +82,10 @@ struct SessionImpl {
     uint64_t uaim_overhead_by_category[9]{};
     bool uaim_admitted{false};
     mmx_uaim_admission_decision uaim_plan{};
+    // UAIM Stage 2 v10 adaptive-backend admission record.
+    bool uaim_v10{false};
+    uint32_t uaim_v10_backend{MMX_UAIM_BACKEND_NONE};
+    mmx_uaim_admission_decision_v10 uaim_v10_plan{};
 
     ~SessionImpl() {
         // Single ownership order: coordinator (undo -> cold attention ctx ->
@@ -685,6 +691,104 @@ int create_v09_session_impl(mmx_model_v06* model, void* budget_ptr,
     }
 }
 
+int create_resident_v10_impl(mmx_model_v06* model, MemoryBudget* budget,
+                             uint32_t prefill_chunk, int32_t* cancel_flag,
+                             const mmx_uaim_admission_decision_v10* plan,
+                             mmx_session_v06** out, int* err) {
+    const uint64_t capacity = model->context_capacity;
+    try {
+        auto s = std::make_unique<mmx_session_v06>();
+        SessionImpl& im = s->impl;
+        im.model = model;
+        im.budget = budget;
+        im.cancel_flag = cancel_flag;
+        im.prefill_chunk = prefill_chunk;
+        im.capacity = capacity;
+        im.use_cache = true;
+        int rc = im.rec_hold.acquire(budget, kRecurrentConvState, kRecStateBytes);
+        if (rc != MMX_OK) { if (err) *err = rc; return rc; }
+        const uint64_t meta_bytes = kSessionMetaReserve + model->plan.path.size() +
+                                    1 + capacity * sizeof(int32_t);
+        rc = im.meta_hold.acquire(budget, kSchedulerMetadata, meta_bytes);
+        if (rc != MMX_OK) { if (err) *err = rc; return rc; }
+        im.meta_bytes = meta_bytes;
+        mmx_kv_config kv{};
+        kv.kind = MMX_KV_KIND_INT8;
+        kv.flags = 0;
+        rc = mmx_kv_cache_create(budget, &kv, capacity, &im.cache, &rc);
+        if (rc != MMX_OK) { if (err) *err = rc; return rc; }
+        const uint64_t chunk_rows = uint64_t(kAttnLayers) * prefill_chunk;
+        const uint64_t chunk_bytes = chunk_rows * kAttnKvWidth * sizeof(float);
+        rc = im.chunk_hold.acquire(budget, kHiddenIo, 2 * chunk_bytes);
+        if (rc != MMX_OK) { if (err) *err = rc; return rc; }
+        im.rec_states = new (std::nothrow) float[kTotalRecStateFloats]();
+        im.chunk_k = new (std::nothrow) float[chunk_rows * kAttnKvWidth]();
+        im.chunk_v = new (std::nothrow) float[chunk_rows * kAttnKvWidth]();
+        im.token_history = new (std::nothrow) int32_t[capacity]();
+        if (!im.rec_states || !im.chunk_k || !im.chunk_v || !im.token_history) {
+            if (err) *err = MMX_E_BUDGET;
+            return MMX_E_BUDGET;
+        }
+        im.length = 0;
+        im.uaim_overhead_by_category[kRecurrentConvState] = kRecStateBytes;
+        im.uaim_overhead_by_category[kSchedulerMetadata] = meta_bytes;
+        im.uaim_overhead_by_category[kHiddenIo] = 2 * chunk_bytes;
+        im.uaim_overhead_bytes = kRecStateBytes + meta_bytes + 2 * chunk_bytes;
+        im.uaim_session_id = alloc_uaim_id();
+        im.uaim_kv_id = alloc_uaim_id();
+        im.uaim_v10 = true;
+        im.uaim_v10_backend = MMX_UAIM_BACKEND_RESIDENT_INT8;
+        if (plan) im.uaim_v10_plan = *plan;
+        *out = s.release();
+        if (err) *err = MMX_OK;
+        return MMX_OK;
+    } catch (const std::bad_alloc&) {
+        if (err) *err = MMX_E_BUDGET;
+        return MMX_E_BUDGET;
+    } catch (...) {
+        if (err) *err = MMX_E_INVALID;
+        return MMX_E_INVALID;
+    }
+}
+
+void fill_resident_kv_provider_info(const SessionImpl& s,
+                                    const mmx_kv_inspect& ki,
+                                    mmx_uaim_kv_provider_info* out) {
+    *out = mmx_uaim_kv_provider_info{};
+    out->abi_version = MMX_RESOURCE_V10_ABI_VERSION;
+    out->implemented = 1;
+    out->poisoned = s.poison_error != 0 ? 1u : 0u;
+    out->poison_error = s.poison_error;
+    out->health = s.poison_error != 0 ? MMX_RESOURCE_HEALTH_POISONED
+                                      : MMX_RESOURCE_HEALTH_OK;
+    out->kv_kind = MMX_KV_KIND_INT8;
+    out->ownership_flags = MMX_UAIM_KV_BORROWS_HOT_CACHE;
+    out->hot_capacity = ki.capacity;
+    out->hot_tokens = ki.length;
+    out->max_positions = s.prefill_chunk;
+    out->context_capacity = s.capacity;
+    out->logical_length = s.length;
+    out->bytes_per_token = kUaimHotRowBytes;
+    out->occupied_payload_bytes =
+        ki.length > UINT64_MAX / kUaimHotRowBytes
+            ? UINT64_MAX
+            : ki.length * kUaimHotRowBytes;
+    out->hot_data_bytes = ki.data_bytes;
+    out->hot_metadata_bytes = ki.metadata_bytes;
+    out->hot_scratch_bytes = ki.scratch_bytes;
+    out->hot_resident_bytes =
+        ki.data_bytes + ki.metadata_bytes + ki.scratch_bytes;
+    out->kv_persistent_bytes = out->hot_resident_bytes;
+    out->kv_temporary_bytes = 0;
+    out->kv_resident_bytes = out->hot_resident_bytes;
+    out->kv_peak_bytes = out->hot_resident_bytes;
+    out->kv_budget_current[MMX_BUDGET_CACHE] = ki.scratch_bytes;
+    out->kv_budget_current[MMX_BUDGET_SCHEDULER_METADATA] = ki.metadata_bytes;
+    out->kv_budget_current[MMX_BUDGET_ATTENTION_KV] = ki.data_bytes;
+    out->hot_attention_ns = ki.attention_ns;
+    out->hot_append_count = ki.append_count;
+}
+
 void fill_kv_provider_info(const mmx_session_v09_info& vi,
                            mmx_uaim_kv_provider_info* out) {
     *out = mmx_uaim_kv_provider_info{};
@@ -808,6 +912,39 @@ mmx_resource_descriptor build_kv_descriptor(
     d.capacity_tokens = vi.hot_capacity;
     d.occupied_tokens = vi.hot_tokens;
     d.cold_blocks = vi.cold_committed_blocks;
+    d.capacity_bytes = kv.kv_persistent_bytes;
+    d.occupied_bytes = sat_add_u64(kv.occupied_payload_bytes,
+                                   kv.kv_temporary_bytes);
+    d.reserved_bytes = kv.kv_resident_bytes;
+    d.persistent_bytes = kv.kv_persistent_bytes;
+    d.temporary_bytes = kv.kv_temporary_bytes;
+    d.resident_bytes = kv.kv_resident_bytes;
+    d.peak_bytes = kv.kv_peak_bytes;
+    d.file_backed_bytes = kv.cold_file_bytes;
+    uint32_t mask = 0;
+    for (int c = 0; c < MMX_UAIM_BUDGET_CATEGORIES; ++c) {
+        d.budget_bytes_by_category[c] = kv.kv_budget_current[c];
+        if (kv.kv_budget_current[c] != 0) mask |= (1u << c);
+    }
+    d.budget_categories_mask = mask;
+    return d;
+}
+
+mmx_resource_descriptor build_v10_kv_descriptor(
+    const SessionImpl& s, const mmx_uaim_kv_provider_info& kv) {
+    mmx_resource_descriptor d{};
+    d.abi_version = MMX_RESOURCE_V09_ABI_VERSION;
+    d.type = MMX_RESOURCE_TYPE_KV;
+    d.implemented = 1;
+    d.ownership = MMX_RESOURCE_OWNED;
+    d.lifecycle = MMX_RESOURCE_LIFECYCLE_ACTIVE;
+    d.health = kv.health;
+    d.resource_id = s.uaim_kv_id;
+    d.owner_id = s.uaim_session_id;
+    d.provider_id = s.uaim_kv_id;
+    d.capacity_tokens = kv.hot_capacity;
+    d.occupied_tokens = kv.hot_tokens;
+    d.cold_blocks = kv.cold_committed_blocks;
     d.capacity_bytes = kv.kv_persistent_bytes;
     d.occupied_bytes = sat_add_u64(kv.occupied_payload_bytes,
                                    kv.kv_temporary_bytes);
@@ -1367,6 +1504,230 @@ int mmx_session_v09_inspect(const mmx_session_v06* session,
 void* mmx_test_session_v09_hot_cache(const mmx_session_v06* session) {
     if (!session || !session->impl.hot_cold) return nullptr;
     return session->impl.cache;
+}
+
+int mmx_session_uaim_create_v10(mmx_model_v06* model, void* budget_ptr,
+                                const mmx_uaim_admission_request_v10* request,
+                                const mmx_uaim_admission_decision_v10* plan,
+                                mmx_session_v06** out, int* err) {
+    if (err) *err = MMX_E_INVALID;
+    if (out) *out = nullptr;
+    if (!model || !budget_ptr || !request || !plan || !out)
+        return MMX_E_INVALID;
+    auto* budget = static_cast<MemoryBudget*>(budget_ptr);
+    if (request->cancel_flag &&
+        (reinterpret_cast<uintptr_t>(request->cancel_flag) %
+         alignof(int32_t)) != 0)
+        return MMX_E_INVALID;
+    const uint64_t model_path_bytes = model->plan.path.size() + 1;
+    if (request->context_capacity != model->context_capacity ||
+        request->model_path_bytes != model_path_bytes)
+        return MMX_E_INVALID;
+
+    mmx_uaim_admission_decision_v10 fresh{};
+    int rc = mmx_uaim_admission_plan_v10(budget_ptr, request, &fresh);
+    if (rc != MMX_OK) {
+        int out_rc = rc;
+        if (rc == MMX_E_BUDGET) out_rc = MMX_E_STATE;
+        if (err) *err = out_rc;
+        return out_rc;
+    }
+    if (plan->abi_version != MMX_RESOURCE_V10_ABI_VERSION ||
+        plan->plan_version != MMX_UAIM_PLAN_V10_VERSION ||
+        !plan->admitted || plan->error != MMX_OK ||
+        (plan->selected_backend != MMX_UAIM_BACKEND_RESIDENT_INT8 &&
+         plan->selected_backend != MMX_UAIM_BACKEND_HOT_COLD_INT8) ||
+        !mmx::uaim_plan_v10_equal(*plan, fresh)) {
+        if (err) *err = MMX_E_STATE;
+        return MMX_E_STATE;
+    }
+
+    if (fresh.selected_backend == MMX_UAIM_BACKEND_RESIDENT_INT8) {
+        rc = create_resident_v10_impl(model, budget, fresh.prefill_chunk,
+                                      request->cancel_flag, &fresh, out, err);
+        if (err) *err = rc;
+        return rc;
+    }
+
+    if (!request->cold_path || !*request->cold_path) {
+        if (err) *err = MMX_E_INVALID;
+        return MMX_E_INVALID;
+    }
+    mmx_session_v09_config cfg{};
+    cfg.prefill_chunk = fresh.prefill_chunk;
+    cfg.cancel_flag = request->cancel_flag;
+    cfg.kv.kind = MMX_KV_KIND_INT8;
+    cfg.kv.flags = 0;
+    cfg.hot_capacity = fresh.selected_hot_capacity;
+    cfg.block_tokens = fresh.selected_block_tokens;
+    cfg.evict_tokens = fresh.selected_evict_tokens;
+    cfg.cold_max_blocks = fresh.selected_cold_max_blocks;
+    cfg.cold_path = request->cold_path;
+    cfg.flags = 0;
+    rc = create_v09_session_impl(model, budget_ptr, &cfg, nullptr, out, err);
+    if (rc == MMX_OK && out && *out) {
+        SessionImpl& im = (*out)->impl;
+        im.uaim_v10 = true;
+        im.uaim_v10_backend = MMX_UAIM_BACKEND_HOT_COLD_INT8;
+        im.uaim_v10_plan = fresh;
+    }
+    if (err) *err = rc;
+    return rc;
+}
+
+int mmx_uaim_kv_provider_inspect_v10(const mmx_session_v06* session,
+                                     mmx_uaim_kv_provider_info* out) {
+    if (!session || !out) return MMX_E_INVALID;
+    const SessionImpl& s = session->impl;
+    if (!s.cache) return MMX_E_INVALID;
+    if (s.hot_cold) {
+        mmx_session_v09_info vi{};
+        int rc = mmx_session_v09_inspect(session, &vi);
+        if (rc != MMX_OK) return rc;
+        fill_kv_provider_info(vi, out);
+        out->abi_version = MMX_RESOURCE_V10_ABI_VERSION;
+        return MMX_OK;
+    }
+    mmx_kv_inspect ki{};
+    int rc = mmx_kv_cache_inspect(s.cache, &ki);
+    if (rc != MMX_OK) return rc;
+    fill_resident_kv_provider_info(s, ki, out);
+    return MMX_OK;
+}
+
+int mmx_uaim_resident_kv_provider_inspect_v10(
+    const mmx_session_v06* session, mmx_uaim_kv_provider_info* out) {
+    if (!session || !out) return MMX_E_INVALID;
+    const SessionImpl& s = session->impl;
+    if (!s.cache || s.hot_cold) return MMX_E_INVALID;
+    mmx_kv_inspect ki{};
+    int rc = mmx_kv_cache_inspect(s.cache, &ki);
+    if (rc != MMX_OK) return rc;
+    fill_resident_kv_provider_info(s, ki, out);
+    return MMX_OK;
+}
+
+int mmx_session_uaim_resource_inspect_v10(
+    const mmx_session_v06* session, mmx_uaim_resource_snapshot_v10* out) {
+    if (!session || !out) return MMX_E_INVALID;
+    const SessionImpl& s = session->impl;
+    if (!s.uaim_v10 || !s.cache) return MMX_E_INVALID;
+    mmx_uaim_kv_provider_info kv{};
+    int rc = mmx_uaim_kv_provider_inspect_v10(session, &kv);
+    if (rc != MMX_OK) return rc;
+    const mmx::BudgetLimitsSnapshot bs = s.budget->snapshot();
+
+    *out = mmx_uaim_resource_snapshot_v10{};
+    out->abi_version = MMX_RESOURCE_V10_ABI_VERSION;
+    out->snapshot_version = MMX_UAIM_SNAPSHOT_V10_VERSION;
+    out->plan = s.uaim_v10_plan;
+    out->admitted = s.uaim_v10_plan.admitted;
+    out->requested_backend = s.uaim_v10_plan.requested_backend;
+    out->selected_backend = s.uaim_v10_backend;
+    out->preference = s.uaim_v10_plan.preference;
+    out->admission_reason = s.uaim_v10_plan.reason;
+    out->health = kv.health;
+    out->poisoned = kv.poisoned;
+    out->poison_error = kv.poison_error;
+    out->resource_count = 1;
+    out->session_id = s.uaim_session_id;
+    out->kv_resource_id = s.uaim_kv_id;
+
+    out->context_capacity = s.capacity;
+    out->hot_capacity = kv.hot_capacity;
+    out->block_tokens = kv.block_tokens;
+    out->evict_tokens = kv.evict_tokens;
+    out->prefill_chunk = s.prefill_chunk;
+    out->max_positions = kv.max_positions;
+    out->cold_max_blocks = kv.cold_max_blocks;
+    out->logical_length = s.length;
+    out->hot_tokens = kv.hot_tokens;
+    out->cold_tokens = kv.cold_tokens;
+    out->cold_committed_blocks = kv.cold_committed_blocks;
+
+    out->required_evaluation_reserve_bytes =
+        s.uaim_v10_plan.required_evaluation_reserve_bytes;
+    for (int c = 0; c < MMX_UAIM_BUDGET_CATEGORIES; ++c)
+        out->required_evaluation_reserve_by_category[c] =
+            s.uaim_v10_plan.required_evaluation_reserve_by_category[c];
+    if (s.uaim_v10_plan.resident.evaluated) {
+        const auto& f = s.uaim_v10_plan.resident;
+        out->resident_create_footprint_bytes = f.predicted_create_total_bytes;
+        out->resident_peak_footprint_bytes = f.predicted_peak_total_bytes;
+        for (int c = 0; c < MMX_UAIM_BUDGET_CATEGORIES; ++c) {
+            out->resident_create_by_category[c] =
+                f.predicted_create_by_category[c];
+            out->resident_peak_by_category[c] =
+                f.predicted_peak_by_category[c];
+        }
+    }
+    if (s.uaim_v10_plan.hot_cold.evaluated) {
+        const auto& f = s.uaim_v10_plan.hot_cold;
+        out->hot_cold_create_footprint_bytes = f.predicted_create_total_bytes;
+        out->hot_cold_peak_footprint_bytes = f.predicted_peak_total_bytes;
+        for (int c = 0; c < MMX_UAIM_BUDGET_CATEGORIES; ++c) {
+            out->hot_cold_create_by_category[c] =
+                f.predicted_create_by_category[c];
+            out->hot_cold_peak_by_category[c] =
+                f.predicted_peak_by_category[c];
+        }
+    }
+    out->selected_create_footprint_bytes =
+        s.uaim_v10_plan.predicted_create_total_bytes;
+    out->selected_peak_footprint_bytes =
+        s.uaim_v10_plan.predicted_peak_total_bytes;
+    for (int c = 0; c < MMX_UAIM_BUDGET_CATEGORIES; ++c) {
+        out->selected_create_by_category[c] =
+            s.uaim_v10_plan.predicted_create_by_category[c];
+        out->selected_peak_by_category[c] =
+            s.uaim_v10_plan.predicted_peak_by_category[c];
+    }
+
+    out->total_managed_resident_bytes = kv.kv_resident_bytes;
+    out->total_managed_persistent_bytes = kv.kv_persistent_bytes;
+    out->total_managed_temporary_bytes = kv.kv_temporary_bytes;
+    out->total_managed_peak_bytes = kv.kv_peak_bytes;
+    out->total_managed_reserved_bytes = kv.kv_resident_bytes;
+    out->total_managed_file_backed_bytes = kv.cold_file_bytes;
+    out->session_overhead_resident_bytes = s.uaim_overhead_bytes;
+    out->session_overhead_persistent_bytes = s.uaim_overhead_bytes;
+    for (int c = 0; c < MMX_UAIM_BUDGET_CATEGORIES; ++c)
+        out->session_overhead_by_category[c] =
+            s.uaim_overhead_by_category[c];
+    out->session_managed_resident_bytes =
+        sat_add_u64(kv.kv_resident_bytes, s.uaim_overhead_bytes);
+
+    out->resident_data_bytes = kv.hot_data_bytes;
+    out->resident_metadata_bytes = kv.hot_metadata_bytes;
+    out->resident_scratch_bytes = kv.hot_scratch_bytes;
+    out->resident_capacity_tokens = kv.hot_capacity;
+    out->resident_occupied_tokens = kv.hot_tokens;
+
+    if (s.uaim_v10_backend == MMX_UAIM_BACKEND_HOT_COLD_INT8) {
+        out->cold_store_file_bytes = kv.cold_file_bytes;
+        out->cold_record_bytes = kv.cold_record_bytes;
+        out->cold_marker_bytes = kv.cold_marker_bytes;
+        out->cold_blocks = kv.cold_committed_blocks;
+        out->cold_attention_meta_bytes = kv.cold_attention_meta_bytes;
+        out->cold_attention_scratch_bytes = kv.cold_attention_scratch_bytes;
+        out->cold_undo_current_bytes = kv.undo_bytes_current;
+        out->cold_undo_peak_bytes = kv.undo_bytes_peak;
+    }
+    out->temporary_working_bytes = kv.kv_temporary_bytes;
+    out->peak_working_bytes = kv.kv_peak_bytes;
+
+    out->budget_total_limit = bs.total_limit;
+    out->budget_total_current = bs.total_current;
+    out->budget_total_peak = bs.total_peak;
+    out->budget_rejected_reservations = bs.rejected;
+    for (int c = 0; c < MMX_UAIM_BUDGET_CATEGORIES; ++c) {
+        out->budget_category_current[c] = bs.current[c];
+        out->budget_category_peak[c] = bs.peak[c];
+        out->budget_category_limit[c] = bs.category_limit[c];
+    }
+    out->resources[0] = build_v10_kv_descriptor(s, kv);
+    out->kv = kv;
+    return MMX_OK;
 }
 
 int mmx_session_v08_inspect(const mmx_session_v06* session,

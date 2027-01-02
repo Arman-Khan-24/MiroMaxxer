@@ -1,0 +1,37 @@
+Safety gate: MemAvailable=1385468 KiB; MemoryMax=1024M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798877601-1802364.service
+test_01_resident_selection (__main__.T01ResidentSelectionTests.test_01_resident_selection) ... ok
+test_02_hot_cold_selection (__main__.T02HotColdSelectionTests.test_02_hot_cold_selection) ... ok
+test_03_latency_first (__main__.T03LatencyFirstTests.test_03_latency_first) ... ok
+test_04_memory_first (__main__.T04MemoryFirstTests.test_04_memory_first) ... ok
+test_05_small_context (__main__.T05SmallContextTests.test_05_small_context) ... ok
+test_06_large_context_budget_fallback (__main__.T06LargeContextFallbackTests.test_06_large_context_budget_fallback) ... ok
+test_07_total_budget_rejection (__main__.T07TotalBudgetRejectionTests.test_07_total_budget_rejection) ... ok
+test_08_category_budget_rejection (__main__.T08CategoryBudgetRejectionTests.test_08_category_budget_rejection) ... ok
+test_09_stale_plan (__main__.T09StalePlanTests.test_09_stale_plan) ... ok
+test_10_forged_plan (__main__.T10ForgedPlanTests.test_10_forged_plan) ... ok
+test_11_model_path_mismatch (__main__.T11ModelMismatchTests.test_11_model_path_mismatch) ... ok
+test_12_resident_provider_inspect (__main__.T12ResidentProviderInspectTests.test_12_resident_provider_inspect) ... ok
+test_13_hot_cold_provider_inspect (__main__.T13HotColdProviderInspectTests.test_13_hot_cold_provider_inspect) ... ok
+test_14_ownership_destruction (__main__.T14OwnershipDestructionTests.test_14_ownership_destruction) ... ok
+test_15_no_cold_file_in_resident_mode (__main__.T15NoColdFileResidentTests.test_15_no_cold_file_in_resident_mode) ... ok
+test_16_no_file_fd_lock_leak_failed_admission (__main__.T16FailedAdmissionNoLeakTests.test_16_no_file_fd_lock_leak_failed_admission) ... ok
+test_17_accounting_reconciliation (__main__.T17AccountingReconciliationTests.test_17_accounting_reconciliation) ... ok
+test_18_budget_reserve_real_eval (__main__.T18BudgetReserveRealEvalTests.test_18_budget_reserve_real_eval) ... skipped 'set MMX_V10_REAL_SESSION=1 for real-model evaluation'
+test_19_v08_compatibility (__main__.T19V08CompatibilityTests.test_19_v08_compatibility) ... ok
+test_20_v09_compatibility (__main__.T20V09CompatibilityTests.test_20_v09_compatibility) ... ok
+test_21_logits_equivalence (__main__.T21LogitsEquivalenceTests.test_21_logits_equivalence) ... skipped 'set MMX_V10_REAL_SESSION=1 for real-model evaluation'
+test_22_repeated_create_eval_destroy (__main__.T22RepeatedLifecycleTests.test_22_repeated_create_eval_destroy) ... skipped 'set MMX_V10_REAL_SESSION=1 for real-model evaluation'
+test_23_poisoned_session_inspect (__main__.T23PoisonedInspectTests.test_23_poisoned_session_inspect) ... skipped 'set MMX_V10_REAL_SESSION=1 for poisoned session'
+test_24_automatic_plan_determinism (__main__.T24AutomaticDeterminismTests.test_24_automatic_plan_determinism) ... ok
+test_25_request_geometry_validation_matrix (__main__.T25ValidationMatrixTests.test_25_request_geometry_validation_matrix) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 11.760s
+
+OK (skipped=4)
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 13.463s
+             CPU time consumed: 12.339s
+                   Memory peak: 228.2M (swap: 0B)

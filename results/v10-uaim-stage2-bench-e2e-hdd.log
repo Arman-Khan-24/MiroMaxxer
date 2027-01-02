@@ -1,0 +1,39 @@
+Safety gate: MemAvailable=1917608 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798900030-152747.service
+[stage2-e2e] ctx=64 planning
+[stage2-e2e] ctx=64 cond=warm pass=0 variant=v0.8_resident
+[stage2-e2e]   rc=ok eval=100733.2ms 0.64 tok/s cold_file=0B
+[stage2-e2e] ctx=64 cond=warm pass=0 variant=v0.9_fixed
+[stage2-e2e]   rc=ok eval=107206.9ms 0.60 tok/s cold_file=105248B
+[stage2-e2e] ctx=64 cond=warm pass=0 variant=uaim_stage1_fixed
+[stage2-e2e]   rc=ok eval=53916.3ms 1.19 tok/s cold_file=105248B
+[stage2-e2e] ctx=64 cond=warm pass=0 variant=uaim_stage1_automatic
+[stage2-e2e]   rc=ok eval=47242.0ms 1.35 tok/s cold_file=105248B
+[stage2-e2e] ctx=64 cond=warm pass=0 variant=uaim_stage2_auto
+[stage2-e2e]   rc=ok eval=42657.8ms 1.50 tok/s cold_file=105248B
+[stage2-e2e] ctx=64 cond=warm pass=1 variant=uaim_stage2_auto
+[stage2-e2e]   rc=ok eval=26896.6ms 2.38 tok/s cold_file=105248B
+[stage2-e2e] ctx=64 cond=warm pass=1 variant=uaim_stage1_automatic
+[stage2-e2e]   rc=ok eval=44026.0ms 1.45 tok/s cold_file=105248B
+[stage2-e2e] ctx=64 cond=warm pass=1 variant=uaim_stage1_fixed
+[stage2-e2e]   rc=ok eval=58894.6ms 1.09 tok/s cold_file=105248B
+[stage2-e2e] ctx=64 cond=warm pass=1 variant=v0.9_fixed
+[stage2-e2e]   rc=ok eval=57924.8ms 1.10 tok/s cold_file=105248B
+[stage2-e2e] ctx=64 cond=warm pass=1 variant=v0.8_resident
+[stage2-e2e]   rc=ok eval=48249.0ms 1.33 tok/s cold_file=0B
+[stage2-e2e] ctx=64 cond=best_effort_cold pass=0 variant=v0.8_resident
+[stage2-e2e]   rc=ok eval=32198.7ms 1.99 tok/s cold_file=0B
+[stage2-e2e] ctx=64 cond=best_effort_cold pass=0 variant=v0.9_fixed
+[stage2-e2e]   rc=ok eval=30269.7ms 2.11 tok/s cold_file=105248B
+[stage2-e2e] ctx=64 cond=best_effort_cold pass=0 variant=uaim_stage1_fixed
+[stage2-e2e]   rc=ok eval=132158.2ms 0.48 tok/s cold_file=105248B
+[stage2-e2e] ctx=64 cond=best_effort_cold pass=0 variant=uaim_stage1_automatic
+[stage2-e2e]   rc=ok eval=121966.7ms 0.52 tok/s cold_file=105248B
+[stage2-e2e] ctx=64 cond=best_effort_cold pass=0 variant=uaim_stage2_auto
+[stage2-e2e]   rc=ok eval=166749.0ms 0.38 tok/s cold_file=105248B
+wrote /home/aakaa/Projects/micromaxxer-v0.1/results/v10-uaim-stage2-bench-e2e.json
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 18min 20.254s
+             CPU time consumed: 13min 53.563s
+                   Memory peak: 1.2G (swap: 0B)

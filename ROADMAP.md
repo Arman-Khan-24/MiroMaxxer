@@ -87,6 +87,22 @@
 - [x] Focused tests in Release AVX2, forced scalar, ASan+UBSan and TSan;
       real-model gated cases; full CTest suite green; reproducible four-variant
       real-model benchmark (`results/v10-uaim-stage1-report.md`)
+- [x] UAIM Stage 2 adaptive KV backend selection and resource-aware session
+      creation (`include/mmx_resource_v10.h`, `docs/v10-uaim-stage2.md`):
+      deterministic admission planner with explicit reason codes and full
+      per-category create/evaluation-reserve/peak footprints; resident,
+      hot/cold and `AUTO` selection for latency-first, memory-first and
+      automatic preferences; opt-in `mmx_session_uaim_create_v10` with live
+      budget recheck, stale/forged plan rejection and clean failed-admission
+      teardown; unified v10 inspection plus resident/hot-cold KV provider
+      inspection; resident borrows `SessionImpl.cache` with zero cold fields;
+      cold file bytes excluded from resident/budget accounting; v0.8/v0.9 APIs
+      and Stage 2A format unchanged
+- [x] Stage 2 tests green (Release AVX2, forced scalar, ASan+UBSan, TSan;
+      real-model gated cases), full 23-entry CTest green, and five-variant
+      real-model E2E plus synthetic six-attention-layer KV matrix benchmark
+      (`results/v10-uaim-stage2-report.md`,
+      `results/v10-uaim-stage2-bench.json`)
 
 ### Still open
 - [ ] `WeightResidencyManager`: model tensor placement, future expert
@@ -101,18 +117,22 @@
 - [ ] `ResourceScheduler`: general multi-session scheduling, I/O scheduling
       and prefetch decisions; Stage 1 provides budgeted deterministic
       admission/inspection only (plus existing `MemoryBudget`)
-- [ ] UAIM Stage 2: Stage 1 gate returned **GO (conditional)** (see
-      `results/v10-uaim-stage1-report.md` §7); latent candidates are
-      recurrent/weight provider contracts only if measured needed, MoE /
-      expert cache on an actual sparse model, async cold I/O
+- [ ] UAIM Stage 3 (conditional GO, scoped to cold-tier/long-context
+      execution efficiency; see `results/v10-uaim-stage2-report.md` §6):
+      synchronous cold-block reread cost measured in Stage 2 is the next
+      target (e.g. explicitly scoped cold I/O overlap, direct cold-attention
+      work or hot/cache policy tuning), with controlled cold-conditioned HDD
+      measurements; keep weight/recurrent/MoE/expert-cache/general scheduler
+      expansion out of scope unless a measured need appears
 - [ ] Blood control-plane surface over the native ABI
 - [ ] Controlled cold-conditioned long-context HDD measurements and further
       cold-tier I/O tuning on the actual 5400 RPM HDD; do not assume NVMe
       or GPU performance from reference projects
 
 Interface contracts for Milestone 8 are declared in
-`include/mmx_resource_v08.h` (future callbacks) and
-`include/mmx_resource_v09.h` (UAIM Stage 1 KV-first plane).
+`include/mmx_resource_v08.h` (future callbacks), `include/mmx_resource_v09.h`
+(UAIM Stage 1 KV-first plane) and `include/mmx_resource_v10.h` (UAIM Stage 2
+adaptive KV backend selection and session admission).
 Architecture notes and the context-128 KV bottleneck gate are in
 `docs/v08-resource-architecture.md` and
 `docs/v09-uaim-resource-plane.md`.

@@ -1,0 +1,34 @@
+Safety gate: MemAvailable=2020672 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798879072-1897510.service
+Test project /tmp/mmx-v10-build
+      Start  1: v02-correctness
+ 1/11 Test  #1: v02-correctness ..................   Passed    0.44 sec
+      Start  2: v03-correctness
+ 2/11 Test  #2: v03-correctness ..................   Passed    4.42 sec
+      Start  3: v04-correctness
+ 3/11 Test  #3: v04-correctness ..................   Passed   11.49 sec
+      Start  4: v05-kernels-correctness
+ 4/11 Test  #4: v05-kernels-correctness ..........   Passed    0.76 sec
+      Start  5: v05-recurrent-correctness
+ 5/11 Test  #5: v05-recurrent-correctness ........   Passed   26.97 sec
+      Start  6: v05-attention-correctness
+ 6/11 Test  #6: v05-attention-correctness ........   Passed    7.71 sec
+      Start  7: v05-pipeline-correctness
+ 7/11 Test  #7: v05-pipeline-correctness .........   Passed   26.08 sec
+      Start  8: v06-q6k-correctness
+ 8/11 Test  #8: v06-q6k-correctness ..............   Passed    8.24 sec
+      Start  9: v06-model-correctness
+ 9/11 Test  #9: v06-model-correctness ............   Passed    4.37 sec
+      Start 10: v06-recurrent-full-correctness
+10/11 Test #10: v06-recurrent-full-correctness ...   Passed   33.33 sec
+      Start 11: v06-attention-full-correctness
+11/11 Test #11: v06-attention-full-correctness ...   Passed   16.51 sec
+
+100% tests passed out of 11
+
+Total Test time (real) = 140.32 sec
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 2min 23.582s
+             CPU time consumed: 2min 11.792s
+                   Memory peak: 586.8M (swap: 0B)
