@@ -36,6 +36,8 @@ add_library(mmx-tensor SHARED
     src/kv_codec_train.cpp
     src/kv_cold_store.cpp
     src/kv_cold_attention.cpp
+    src/kv_hot_cold.cpp
+    src/uaim_resource.cpp
     src/layer_attention_v08.cpp
     src/tokenizer_v07.cpp
     src/generate_v07.cpp
@@ -61,6 +63,10 @@ target_compile_options(mmx-q6k-bench-v06 PRIVATE -O2 -Wall -Wextra -Wpedantic)
 add_library(mmx-int8-dump-v09 SHARED tests/helper_int8_v09.cpp)
 target_include_directories(mmx-int8-dump-v09 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_options(mmx-int8-dump-v09 PRIVATE -O2 -Wall -Wextra -Wpedantic)
+add_library(mmx-test-v09 SHARED tests/helper_v09.cpp)
+target_include_directories(mmx-test-v09 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(mmx-test-v09 PRIVATE mmx-tensor)
+target_compile_options(mmx-test-v09 PRIVATE -O2 -Wall -Wextra -Wpedantic)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 configure_file(python/mmx_gguf.py ${CMAKE_BINARY_DIR}/mmx-gguf-inspect COPYONLY)
@@ -86,3 +92,5 @@ add_test(NAME v08-session-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOUR
 add_test(NAME v08-shared-codec-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_shared_codec_v08.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so)
 add_test(NAME v09-cold-store-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_cold_store_v09.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-int8-dump-v09.so)
 add_test(NAME v09-cold-attention-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_cold_attention_v09.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-int8-dump-v09.so)
+add_test(NAME v09-hot-cold-session-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_hot_cold_v09.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so ${CMAKE_BINARY_DIR}/libmmx-test-v09.so)
+add_test(NAME v10-uaim-resource-correctness COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_resource_v09.py ${CMAKE_BINARY_DIR}/libmmx-tensor.so ${CMAKE_BINARY_DIR}/libmmx-oracle-recurrent-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-attention-v05.so ${CMAKE_BINARY_DIR}/libmmx-oracle-v06.so ${CMAKE_BINARY_DIR}/libmmx-test-v09.so)

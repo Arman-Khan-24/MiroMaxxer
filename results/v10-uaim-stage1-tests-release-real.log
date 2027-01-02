@@ -1,0 +1,30 @@
+Safety gate: MemAvailable=1454496 KiB; MemoryMax=1024M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798836553-1163587.service; invocation ID: f54cc3cd95b94d1ca3688e8b8b27face
+test_01_resource_contract_validation (__main__.T01ResourceContractTests.test_01_resource_contract_validation) ... ok
+test_02_single_ownership_destruction (__main__.T02OwnershipTests.test_02_single_ownership_destruction) ... ok
+test_03_inspection_consistency (__main__.T03InspectionConsistencyTests.test_03_inspection_consistency) ... ok
+test_03b_invalid_inspect_inputs (__main__.T03InspectionConsistencyTests.test_03b_invalid_inspect_inputs) ... ok
+test_04_fixed_admission (__main__.T04FixedAdmissionTests.test_04_fixed_admission) ... ok
+test_05_automatic_admission (__main__.T05AutomaticAdmissionTests.test_05_automatic_admission) ... ok
+test_06_insufficient_total_budget (__main__.T06TotalBudgetTests.test_06_insufficient_total_budget) ... ok
+test_07_insufficient_category_budget (__main__.T07CategoryBudgetTests.test_07_insufficient_category_budget) ... ok
+test_08_overflow_checked_arithmetic (__main__.T08OverflowTests.test_08_overflow_checked_arithmetic) ... ok
+test_09_invalid_geometry (__main__.T09InvalidGeometryTests.test_09_invalid_geometry) ... ok
+test_10_undo_peak_accounting (__main__.T10UndoAccountingTests.test_10_undo_peak_accounting) ... ok
+test_11_cold_storage_excluded_from_resident_ram (__main__.T11ColdExclusionTests.test_11_cold_storage_excluded_from_resident_ram) ... ok
+test_12_no_double_counting (__main__.T12NoDoubleCountingTests.test_12_no_double_counting) ... ok
+test_13_repeated_create_inspect_destroy (__main__.T13RepeatedLifecycleTests.test_13_repeated_create_inspect_destroy) ... ok
+test_14_poisoned_session_reporting (__main__.T14PoisonedSessionTests.test_14_poisoned_session_reporting) ... ok
+test_15_api_compatibility_v08_v09 (__main__.T15CompatibilityTests.test_15_api_compatibility_v08_v09) ... ok
+test_16_deterministic_automatic_config (__main__.T16DeterministicTests.test_16_deterministic_automatic_config) ... ok
+test_17_failed_admission_no_leaks (__main__.T17FailedAdmissionTests.test_17_failed_admission_no_leaks) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 155.816s
+
+OK
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 2min 36.593s
+             CPU time consumed: 2min 299ms
+                   Memory peak: 813.1M (swap: 0B)

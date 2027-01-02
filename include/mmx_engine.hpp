@@ -43,6 +43,18 @@ inline bool cancel_requested(const int32_t* flag) {
 }
 
 // Thread-safe budget accountant shared by streams and kernels.
+// Snapshot extension for UAIM admission/inspection (additive, no layout or C
+// ABI change): exposes the immutable configured limits alongside usage.
+struct BudgetLimitsSnapshot {
+    uint64_t total_limit{0};
+    uint64_t category_limit[kBudgetCategoryCount]{};
+    uint64_t current[kBudgetCategoryCount]{};
+    uint64_t peak[kBudgetCategoryCount]{};
+    uint64_t total_current{0};
+    uint64_t total_peak{0};
+    uint64_t rejected{0};
+};
+
 class MemoryBudget {
 public:
     explicit MemoryBudget(const mmx_budget_config& cfg);
@@ -53,6 +65,8 @@ public:
     void note_rejected();
     mmx_budget_stats stats() const;
     mmx_budget_stats_v04 stats_v04() const;
+    // Consistent mutex-protected snapshot of limits + current/peak/rejected.
+    BudgetLimitsSnapshot snapshot() const;
 
 private:
     mutable std::mutex mutex_;

@@ -28,6 +28,13 @@ constexpr float kAttnScale = 0.0625f;
 
 inline uint64_t align64(uint64_t x) { return (x + 63u) & ~uint64_t(63u); }
 
+/* Deterministic admission footprint for an INT8 KV cache (same arithmetic as
+ * mmx_kv_cache_create: aligned data, metadata struct, aligned score scratch).
+ * Pure; no allocation and no budget access. */
+int kv_cache_plan_int8_footprint(uint64_t capacity, uint64_t* data_bytes,
+                                 uint64_t* meta_bytes,
+                                 uint64_t* scratch_bytes);
+
 // Shared cross-layer codec (KVBits-style).
 struct Codec {
     uint32_t m{0};

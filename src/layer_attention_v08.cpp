@@ -3,6 +3,8 @@
 // the selected backend and attended directly without a full float copy.
 #include "mmx_attention_v08.h"
 #include "mmx_kv_cache.h"
+#include "attention_v09_internal.hpp"
+#include "kv_hot_cold_internal.hpp"
 #include "mmx_recurrent_v06.h"
 #include "mmx_qwen35_math_v05.hpp"
 #include "mmx_v06_io.hpp"
@@ -89,9 +91,9 @@ int validate(const mmx_attention_v08_params& pp, const float* x,
 
 } // namespace
 
-extern "C" int mmx_qwen35_attention_v08_run(const mmx_attention_v08_params* pp,
-    const float* x, float* block_out, float* new_k, float* new_v,
-    void* budget, mmx_qwen35_block_stats* stats) {
+static int attention_run_impl(const mmx_attention_v08_params* pp,
+    void* hot_cold, const float* x, float* block_out, float* new_k,
+    float* new_v, void* budget, mmx_qwen35_block_stats* stats) {
     mmx_qwen35_block_stats st{};
     const uint64_t start = mmx::now_ns();
     int rc = MMX_E_INVALID;
@@ -215,10 +217,17 @@ extern "C" int mmx_qwen35_attention_v08_run(const mmx_attention_v08_params* pp,
         }
         st.phase_ns[2] = now_ns() - t;
         t = now_ns();
-        rc = mmx_kv_cache_attention(static_cast<mmx_kv_cache*>(pp->cache),
-                                    pp->attn_layer, a.q_rope, p.past_length,
-                                    new_k, new_v, P, a.attn_context,
-                                    p.cancel_flag);
+        if (hot_cold) {
+            rc = mmx_hot_cold_attention(static_cast<mmx_hot_cold*>(hot_cold),
+                                        pp->attn_layer, a.q_rope,
+                                        p.past_length, new_k, new_v, P,
+                                        a.attn_context, p.cancel_flag);
+        } else {
+            rc = mmx_kv_cache_attention(static_cast<mmx_kv_cache*>(pp->cache),
+                                        pp->attn_layer, a.q_rope,
+                                        p.past_length, new_k, new_v, P,
+                                        a.attn_context, p.cancel_flag);
+        }
         if (rc == MMX_OK) {
             for (uint64_t i = 0; i < H * P; ++i) {
                 a.gate_sigmoid[i] = 1.0f / (1.0f + std::exp(-a.gate[i]));
@@ -274,4 +283,18 @@ extern "C" int mmx_qwen35_attention_v08_run(const mmx_attention_v08_params* pp,
     }
     if (stats) *stats = st;
     return rc;
+}
+
+extern "C" int mmx_qwen35_attention_v08_run(const mmx_attention_v08_params* pp,
+    const float* x, float* block_out, float* new_k, float* new_v,
+    void* budget, mmx_qwen35_block_stats* stats) {
+    return attention_run_impl(pp, nullptr, x, block_out, new_k, new_v,
+                              budget, stats);
+}
+
+extern "C" int mmx_qwen35_attention_v09_run(const mmx_attention_v08_params* pp,
+    void* hot_cold, const float* x, float* block_out, float* new_k,
+    float* new_v, void* budget, mmx_qwen35_block_stats* stats) {
+    return attention_run_impl(pp, hot_cold, x, block_out, new_k, new_v,
+                              budget, stats);
 }

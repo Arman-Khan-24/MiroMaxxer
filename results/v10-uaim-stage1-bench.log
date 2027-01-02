@@ -1,0 +1,32 @@
+Safety gate: MemAvailable=1789292 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798862624-1534369.service
+[uaim-bench] ctx=64 cond=warm pass=0 variant=v0.8_resident
+[uaim-bench]   rc=ok eval=89690.2ms 0.71 tok/s cold_file=0B
+[uaim-bench] ctx=64 cond=warm pass=0 variant=v0.9_fixed
+[uaim-bench]   rc=ok eval=113707.4ms 0.56 tok/s cold_file=105248B
+[uaim-bench] ctx=64 cond=warm pass=0 variant=uaim_fixed
+[uaim-bench]   rc=ok eval=132495.2ms 0.48 tok/s cold_file=105248B
+[uaim-bench] ctx=64 cond=warm pass=0 variant=uaim_automatic
+[uaim-bench]   rc=ok eval=111333.1ms 0.57 tok/s cold_file=105248B
+[uaim-bench] ctx=64 cond=warm pass=1 variant=v0.8_resident
+[uaim-bench]   rc=ok eval=78255.6ms 0.82 tok/s cold_file=0B
+[uaim-bench] ctx=64 cond=warm pass=1 variant=v0.9_fixed
+[uaim-bench]   rc=ok eval=75870.6ms 0.84 tok/s cold_file=105248B
+[uaim-bench] ctx=64 cond=warm pass=1 variant=uaim_fixed
+[uaim-bench]   rc=ok eval=72036.0ms 0.89 tok/s cold_file=105248B
+[uaim-bench] ctx=64 cond=warm pass=1 variant=uaim_automatic
+[uaim-bench]   rc=ok eval=75689.1ms 0.85 tok/s cold_file=105248B
+[uaim-bench] ctx=64 cond=best_effort_cold pass=0 variant=v0.8_resident
+[uaim-bench]   rc=ok eval=73790.1ms 0.87 tok/s cold_file=0B
+[uaim-bench] ctx=64 cond=best_effort_cold pass=0 variant=v0.9_fixed
+[uaim-bench]   rc=ok eval=73358.9ms 0.87 tok/s cold_file=105248B
+[uaim-bench] ctx=64 cond=best_effort_cold pass=0 variant=uaim_fixed
+[uaim-bench]   rc=ok eval=73895.8ms 0.87 tok/s cold_file=105248B
+[uaim-bench] ctx=64 cond=best_effort_cold pass=0 variant=uaim_automatic
+[uaim-bench]   rc=ok eval=77652.2ms 0.82 tok/s cold_file=105248B
+wrote results/v10-uaim-stage1-bench.json
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 17min 41.958s
+             CPU time consumed: 11min 13.575s
+                   Memory peak: 927.2M (swap: 0B)

@@ -79,24 +79,50 @@ float get_f32(const uint8_t* p) {
     return f;
 }
 
-const std::array<uint64_t, 256>& crc_table() {
-    static const std::array<uint64_t, 256> table = [] {
-        std::array<uint64_t, 256> t{};
+const std::array<std::array<uint64_t, 256>, 8>& crc_tables() {
+    static const std::array<std::array<uint64_t, 256>, 8> tables = [] {
+        std::array<std::array<uint64_t, 256>, 8> t{};
         constexpr uint64_t poly = 0xC96C5795D7870F42ULL; // CRC-64/XZ
         for (uint32_t i = 0; i < 256; ++i) {
             uint64_t c = i;
             for (int k = 0; k < 8; ++k)
                 c = (c & 1u) ? ((c >> 1) ^ poly) : (c >> 1);
-            t[i] = c;
+            t[0][i] = c;
+        }
+        for (uint32_t k = 1; k < 8; ++k) {
+            for (uint32_t i = 0; i < 256; ++i) {
+                const uint64_t c = t[k - 1][i];
+                t[k][i] = (c >> 8) ^ t[0][c & 0xFFu];
+            }
         }
         return t;
     }();
-    return table;
+    return tables;
+}
+inline uint64_t load_le64(const uint8_t* p) {
+    uint64_t v = 0;
+    for (int i = 0; i < 8; ++i) v |= uint64_t(p[i]) << (8 * i);
+    return v;
 }
 uint64_t crc64_update(uint64_t state, const uint8_t* data, size_t n) {
-    const auto& t = crc_table();
-    for (size_t i = 0; i < n; ++i)
-        state = t[uint8_t(state ^ data[i])] ^ (state >> 8);
+    const auto& t = crc_tables();
+    size_t i = 0;
+    // Slicing-by-8 keeps the exact CRC-64/XZ polynomial/init/final semantics
+    // of the byte-at-a-time loop (bit-identical output).
+    while (n - i >= 8) {
+        state ^= load_le64(data + i);
+        state = t[7][(state) & 0xFFu] ^
+                t[6][(state >> 8) & 0xFFu] ^
+                t[5][(state >> 16) & 0xFFu] ^
+                t[4][(state >> 24) & 0xFFu] ^
+                t[3][(state >> 32) & 0xFFu] ^
+                t[2][(state >> 40) & 0xFFu] ^
+                t[1][(state >> 48) & 0xFFu] ^
+                t[0][(state >> 56) & 0xFFu];
+        i += 8;
+    }
+    for (; i < n; ++i)
+        state = t[0][uint8_t(state ^ data[i])] ^ (state >> 8);
     return state;
 }
 constexpr uint64_t kCrcInit = 0xFFFFFFFFFFFFFFFFULL;
@@ -116,12 +142,51 @@ struct FaultRuntime {
     bool short_done{false};
 };
 FaultRuntime g_fault;
+int32_t g_reset_fault_countdown{-1};
 
 ssize_t raw_pread(int fd, void* buf, size_t n, uint64_t off) {
     return ::pread(fd, buf, n, static_cast<off_t>(off));
 }
 ssize_t raw_pwrite(int fd, const void* buf, size_t n, uint64_t off) {
     return ::pwrite(fd, buf, n, static_cast<off_t>(off));
+}
+
+int faulted_ftruncate(int fd, uint64_t len) {
+    if (len > uint64_t(std::numeric_limits<off_t>::max())) return MMX_E_RANGE;
+    if (g_reset_fault_countdown >= 0) {
+        if (g_reset_fault_countdown == 0) {
+            g_reset_fault_countdown = -1;
+            errno = EIO;
+            return MMX_E_IO;
+        }
+        --g_reset_fault_countdown;
+    }
+    if (g_fault.enabled && g_fault.cfg.op == MMX_IO_FAULT_OP_FTRUNCATE) {
+        if (g_fault.cfg.skip > 0) {
+            --g_fault.cfg.skip;
+        } else {
+            const uint32_t repeat = g_fault.cfg.repeat;
+            const bool apply = (repeat == 0) || (g_fault.affected < repeat);
+            if (apply) {
+                ++g_fault.affected;
+                const int err_no =
+                    g_fault.cfg.err_no > 0 ? g_fault.cfg.err_no : EIO;
+                if (g_fault.cfg.mode == MMX_IO_FAULT_MODE_EINTR) {
+                    errno = EINTR;
+                } else {
+                    errno = err_no;
+                }
+                return MMX_E_IO;
+            }
+        }
+    }
+    for (;;) {
+        if (::ftruncate(fd, static_cast<off_t>(len)) == 0) return MMX_OK;
+        if (errno == EINTR && !(g_fault.enabled &&
+                                g_fault.cfg.op == MMX_IO_FAULT_OP_FTRUNCATE))
+            continue;
+        return MMX_E_IO;
+    }
 }
 
 ssize_t faulted_io(uint32_t op, int fd, void* buf, size_t n, uint64_t off) {
@@ -345,6 +410,21 @@ struct mmx_cold_store {
     uint64_t io_ns{0};
     uint64_t write_calls{0};
     uint64_t read_calls{0};
+
+    // Stage 2B2 internal savepoint/reset bookkeeping (not persisted).
+    bool savepoint_active{false};
+    uint64_t sp_file_size{0};
+    uint64_t sp_generation{0};
+    uint64_t sp_committed_token_end{0};
+    uint64_t sp_last_marker_offset{0};
+    uint64_t sp_append_off{0};
+    uint64_t sp_next_record_id{1};
+    uint32_t sp_committed_count{0};
+    uint64_t sp_marker_bytes_committed{0};
+    uint64_t marker_bytes_committed{0};
+    uint64_t bytes_truncated{0};
+    uint64_t savepoint_aborts{0};
+    uint64_t reset_count{0};
 };
 
 namespace {
@@ -846,9 +926,155 @@ int cold_store_next_block(const mmx_cold_store* store, uint32_t layer,
     return MMX_OK;
 }
 
+int cold_store_savepoint_begin(mmx_cold_store* store) {
+    if (!store) return MMX_E_INVALID;
+    if (store->savepoint_active || store->tx_active) return MMX_E_STATE;
+    store->sp_file_size = store->append_off;
+    store->sp_generation = store->generation;
+    store->sp_committed_token_end = store->committed_token_end;
+    store->sp_last_marker_offset = store->last_marker_offset;
+    store->sp_append_off = store->append_off;
+    store->sp_next_record_id = store->next_record_id;
+    store->sp_committed_count = store->committed_count;
+    store->sp_marker_bytes_committed = store->marker_bytes_committed;
+    store->savepoint_active = true;
+    return MMX_OK;
+}
+
+int cold_store_savepoint_commit(mmx_cold_store* store) {
+    if (!store) return MMX_E_INVALID;
+    if (!store->savepoint_active) return MMX_E_STATE;
+    if (store->tx_active) return MMX_E_STATE;
+    store->savepoint_active = false;
+    return MMX_OK;
+}
+
+int cold_store_savepoint_abort(mmx_cold_store* store) {
+    if (!store) return MMX_E_INVALID;
+    if (!store->savepoint_active) return MMX_E_STATE;
+    if (store->tx_active) {
+        store->pending_count = 0;
+        store->tx_active = false;
+    }
+    const uint64_t old_append_off = store->append_off;
+    const uint32_t old_committed_count = store->committed_count;
+    struct stat st{};
+    uint64_t actual_size = old_append_off;
+    if (::fstat(store->fd, &st) == 0 && st.st_size >= 0)
+        actual_size = uint64_t(st.st_size);
+    int rc = faulted_ftruncate(store->fd, store->sp_file_size);
+    if (rc != MMX_OK) return rc;
+    for (uint32_t i = store->sp_committed_count; i < old_committed_count; ++i)
+        store->committed[i] = ColdDesc{};
+    store->committed_count = store->sp_committed_count;
+    store->pending_count = 0;
+    store->tx_active = false;
+    store->generation = store->sp_generation;
+    store->committed_token_end = store->sp_committed_token_end;
+    store->last_marker_offset = store->sp_last_marker_offset;
+    store->append_off = store->sp_append_off;
+    store->next_record_id = store->sp_next_record_id;
+    store->marker_bytes_committed = store->sp_marker_bytes_committed;
+    if (actual_size > store->sp_file_size)
+        store->bytes_truncated += actual_size - store->sp_file_size;
+    store->savepoint_active = false;
+    ++store->savepoint_aborts;
+    return MMX_OK;
+}
+
+int cold_store_reset_empty(mmx_cold_store* store) {
+    if (!store) return MMX_E_INVALID;
+    if (store->tx_active || store->savepoint_active) return MMX_E_STATE;
+    struct stat st{};
+    uint64_t actual_size = store->append_off;
+    if (::fstat(store->fd, &st) == 0 && st.st_size >= 0)
+        actual_size = uint64_t(st.st_size);
+    int rc = faulted_ftruncate(store->fd, kHeaderBytes);
+    if (rc != MMX_OK) return rc;
+    if (actual_size > kHeaderBytes)
+        store->bytes_truncated += actual_size - kHeaderBytes;
+    store->committed_count = 0;
+    store->pending_count = 0;
+    store->tx_active = false;
+    store->generation = 0;
+    store->committed_token_end = 0;
+    store->last_marker_offset = 0;
+    store->append_off = kHeaderBytes;
+    store->next_record_id = 1;
+    store->marker_bytes_committed = 0;
+    ++store->reset_count;
+    return MMX_OK;
+}
+
+bool cold_store_savepoint_active(const mmx_cold_store* store) {
+    return store && store->savepoint_active;
+}
+
+uint32_t cold_store_committed_count(const mmx_cold_store* store) {
+    return store ? store->committed_count : 0;
+}
+
+uint32_t cold_store_max_blocks(const mmx_cold_store* store) {
+    return store ? store->max_blocks : 0;
+}
+
+uint64_t cold_store_append_off(const mmx_cold_store* store) {
+    return store ? store->append_off : 0;
+}
+
+int cold_store_ext_stats(const mmx_cold_store* cstore,
+                         ColdStoreExtStats* out) {
+    if (!cstore || !out) return MMX_E_INVALID;
+    mmx_cold_store* s = const_cast<mmx_cold_store*>(cstore);
+    struct stat st{};
+    if (::fstat(s->fd, &st) != 0) return MMX_E_IO;
+    *out = ColdStoreExtStats{};
+    out->committed_token_end = s->committed_token_end;
+    out->file_bytes = st.st_size >= 0 ? uint64_t(st.st_size) : 0;
+    uint64_t recbytes = 0;
+    for (uint32_t i = 0; i < s->committed_count; ++i)
+        recbytes += s->committed[i].record_length;
+    out->committed_record_bytes = recbytes;
+    out->marker_bytes_committed = s->marker_bytes_committed;
+    out->bytes_written = s->bytes_written;
+    out->bytes_read = s->bytes_read;
+    out->bytes_truncated = s->bytes_truncated;
+    out->checksum_ns = s->checksum_ns;
+    out->io_ns = s->io_ns;
+    out->write_calls = s->write_calls;
+    out->read_calls = s->read_calls;
+    out->generation = s->generation;
+    out->savepoint_aborts = s->savepoint_aborts;
+    out->reset_count = s->reset_count;
+    out->meta_bytes = s->meta_bytes;
+    out->scratch_bytes = s->scratch_bytes;
+    out->committed_blocks = s->committed_count;
+    out->pending_blocks = s->pending_count;
+    out->max_blocks = s->max_blocks;
+    out->block_tokens = s->block_tokens;
+    out->tx_active = s->tx_active ? 1u : 0u;
+    out->savepoint_active = s->savepoint_active ? 1u : 0u;
+    return MMX_OK;
+}
+
+uint64_t cold_store_crc64(const void* data, size_t n) {
+    return crc64_bytes(static_cast<const uint8_t*>(data), n);
+}
+
+int cold_store_plan_footprint(uint32_t max_blocks, uint32_t block_tokens,
+                              uint64_t* meta_bytes, uint64_t* scratch_bytes) {
+    if (!meta_bytes || !scratch_bytes) return MMX_E_INVALID;
+    return compute_layout(max_blocks, block_tokens, meta_bytes, scratch_bytes);
+}
+
 } // namespace mmx
 
 extern "C" {
+
+int mmx_cold_store_reset_fault_set(int32_t countdown) {
+    g_reset_fault_countdown = countdown < 0 ? -1 : countdown;
+    return MMX_OK;
+}
 
 int mmx_cold_store_fault_set(const mmx_io_fault* cfg) {
     if (!cfg) {
@@ -856,7 +1082,8 @@ int mmx_cold_store_fault_set(const mmx_io_fault* cfg) {
         return MMX_OK;
     }
     if (cfg->op != MMX_IO_FAULT_OP_PREAD &&
-        cfg->op != MMX_IO_FAULT_OP_PWRITE)
+        cfg->op != MMX_IO_FAULT_OP_PWRITE &&
+        cfg->op != MMX_IO_FAULT_OP_FTRUNCATE)
         return MMX_E_INVALID;
     if (cfg->mode < MMX_IO_FAULT_MODE_ERROR ||
         cfg->mode > MMX_IO_FAULT_MODE_SHORT_SET_CANCEL)
@@ -1222,6 +1449,7 @@ int mmx_cold_store_commit_tx(mmx_cold_store* store) {
     store->generation = generation;
     store->last_marker_offset = marker_off;
     store->append_off = marker_off + marker_len;
+    store->marker_bytes_committed += marker_len;
     store->tx_active = false;
     return MMX_OK;
 }

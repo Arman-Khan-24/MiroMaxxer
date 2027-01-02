@@ -728,3 +728,30 @@ int mmx_kv_cache_inspect(const mmx_kv_cache* cache, mmx_kv_inspect* out) {
 }
 
 } // extern "C"
+
+namespace mmx {
+namespace kv {
+
+int kv_cache_plan_int8_footprint(uint64_t capacity, uint64_t* data_bytes,
+                                 uint64_t* meta_bytes,
+                                 uint64_t* scratch_bytes) {
+    if (!data_bytes || !meta_bytes || !scratch_bytes || capacity == 0 ||
+        capacity > 262144)
+        return MMX_E_INVALID;
+    const uint64_t elems = kLayers * capacity * kW;
+    if (elems > UINT64_MAX / 4) return MMX_E_RANGE;
+    const uint64_t code_part = align64(elems);
+    const uint64_t scale_part = align64(kLayers * capacity * 2 * sizeof(float));
+    if (code_part > UINT64_MAX - code_part) return MMX_E_RANGE;
+    const uint64_t codes = code_part + code_part;
+    if (codes > UINT64_MAX - scale_part) return MMX_E_RANGE;
+    const uint64_t d = codes + scale_part;
+    if (d > UINT64_MAX - scale_part) return MMX_E_RANGE;
+    *data_bytes = d + scale_part;
+    *meta_bytes = sizeof(mmx_kv_cache);
+    *scratch_bytes = align64(capacity * sizeof(float));
+    return MMX_OK;
+}
+
+} // namespace kv
+} // namespace mmx

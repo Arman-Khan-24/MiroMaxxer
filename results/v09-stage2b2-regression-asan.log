@@ -1,0 +1,53 @@
+Safety gate: MemAvailable=1741480 KiB; MemoryMax=1024M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798833894-1048144.service
+test_bytes_per_token_int8_int4 (__main__.KVBackendTests.test_bytes_per_token_int8_int4) ... ok
+test_create_validation_and_budget_accounting (__main__.KVBackendTests.test_create_validation_and_budget_accounting) ... ok
+test_exact_attention_matches_independent_oracle (__main__.KVBackendTests.test_exact_attention_matches_independent_oracle) ... ok
+test_int4_group_and_per_head_layouts (__main__.KVBackendTests.test_int4_group_and_per_head_layouts) ... ok
+test_int8_attention_error_and_scalar_avx2_agreement (__main__.KVBackendTests.test_int8_attention_error_and_scalar_avx2_agreement) ... ok
+test_shared_all_exact_window_matches_exact_backend (__main__.KVBackendTests.test_shared_all_exact_window_matches_exact_backend) ... ok
+test_shared_codec_train_window_exact_and_rollback (__main__.KVBackendTests.test_shared_codec_train_window_exact_and_rollback) ... ok
+test_shared_transaction_injected_encoder_error_atomicity (__main__.KVBackendTests.test_shared_transaction_injected_encoder_error_atomicity)
+Stage 2A preflight: a genuine codec encoder error (MMX_E_IO from ... ok
+test_shared_transaction_partial_failure_atomicity (__main__.KVBackendTests.test_shared_transaction_partial_failure_atomicity)
+A failed/cancelled append inside a shared transaction must not ... ok
+test_transaction_rollback_cancel_each_backend (__main__.KVBackendTests.test_transaction_rollback_cancel_each_backend) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 6.416s
+
+OK
+test_bounded_scratch_metadata_and_block_sizes (__main__.ColdStoreTests.test_bounded_scratch_metadata_and_block_sizes) ... ok
+test_create_open_int8_byte_exact_and_budget (__main__.ColdStoreTests.test_create_open_int8_byte_exact_and_budget) ... ok
+test_file_format_fields_layout_and_marker (__main__.ColdStoreTests.test_file_format_fields_layout_and_marker) ... ok
+test_invalid_args_overflow_budget_and_exclusive_writer (__main__.ColdStoreTests.test_invalid_args_overflow_budget_and_exclusive_writer) ... ok
+test_io_faults_short_eintr_error_and_cancel (__main__.ColdStoreTests.test_io_faults_short_eintr_error_and_cancel) ... ok
+test_transaction_visibility_rollback_commit_reopen_unreachable (__main__.ColdStoreTests.test_transaction_visibility_rollback_commit_reopen_unreachable) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.323s
+
+OK
+test_adversarial_score_magnitudes_stable (__main__.ColdAttentionTests.test_adversarial_score_magnitudes_stable) ... ok
+test_all_layers_and_query_heads (__main__.ColdAttentionTests.test_all_layers_and_query_heads) ... ok
+test_block_size_mismatch_and_hot_cache_validation (__main__.ColdAttentionTests.test_block_size_mismatch_and_hot_cache_validation) ... ok
+test_block_tokens_bounds_and_budget_accounting (__main__.ColdAttentionTests.test_block_tokens_bounds_and_budget_accounting) ... ok
+test_cancellation_before_and_during_reads (__main__.ColdAttentionTests.test_cancellation_before_and_during_reads) ... ok
+test_cold_attention_matches_oracle_varied_configs (__main__.ColdAttentionTests.test_cold_attention_matches_oracle_varied_configs) ... ok
+test_enumeration_sorted_filters_pending_capacity_cancel (__main__.ColdAttentionTests.test_enumeration_sorted_filters_pending_capacity_cancel) ... ok
+test_io_faults_corruption_and_recovery_preserve_output (__main__.ColdAttentionTests.test_io_faults_corruption_and_recovery_preserve_output) ... ok
+test_local_only_and_minimal_history (__main__.ColdAttentionTests.test_local_only_and_minimal_history) ... ok
+test_malformed_descriptors_open_rejection_and_attention_gap (__main__.ColdAttentionTests.test_malformed_descriptors_open_rejection_and_attention_gap)
+Store open rejects overlapping/inconsistent committed descriptors ... ok
+test_missing_overlapping_and_straddling_prefix_rejected (__main__.ColdAttentionTests.test_missing_overlapping_and_straddling_prefix_rejected) ... ok
+test_scalar_and_avx2_agreement (__main__.ColdAttentionTests.test_scalar_and_avx2_agreement) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 4.338s
+
+OK
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 13.801s
+             CPU time consumed: 12.849s
+                   Memory peak: 400.6M (swap: 0B)

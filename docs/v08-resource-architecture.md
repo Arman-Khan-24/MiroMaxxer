@@ -20,6 +20,25 @@ inference and memory-execution layer.
 | `RecurrentStateManager` | Recurrent/convolution state storage and separate state-compression policy | Not implemented. Recurrent states remain separate from the KV cache (`kRecurrentConvState`), preserving all v0.5–v0.7 behavior. |
 | `ResourceScheduler` | Physical budgets, I/O scheduling, prefetch decisions, telemetry, cross-manager coordination | Seed exists as `MemoryBudget` (nine categories) and the inspection counters. Future contracts are defined in `include/mmx_resource_v08.h`; no scheduler is registered by v0.8. |
 
+### Update after v0.9 Stage 2B2 and UAIM Stage 1
+
+- The KV cold tier is now implemented natively: Stage 2A adds a synchronous
+  file-backed INT8 cold-block store, Stage 2B1 adds streaming cold attention,
+  and Stage 2B2 wires an opt-in hot/cold session (`mmx_session_v09_*`) where
+  `SessionImpl` owns the bounded hot INT8 cache and the coordinator owns the
+  cold store, cold-attention context and lazy undo records. See
+  `results/v09-stage2b2-report.md`.
+- UAIM Stage 1 adds the KV-first unified resource plane contract, deterministic
+  fixed/automatic admission planner, opt-in admitted create path and unified
+  inspection in `include/mmx_resource_v09.h`; it wraps the existing Stage 2B2
+  coordinator without duplicating eviction, cold-store or attention logic.
+  See [docs/v09-uaim-resource-plane.md](v09-uaim-resource-plane.md) and
+  `results/v10-uaim-stage1-report.md`.
+- `WeightResidencyManager`, recurrent-state management/compression, MoE/expert
+  caching, asynchronous I/O/prefetch, a general scheduler and Blood integration
+  remain unimplemented. Recurrent and weight resource types are declared-only
+  in the UAIM contract (`implemented == 0`).
+
 ## External architecture references and licensing
 
 Only architecture ideas were studied; no external source files, kernels, or

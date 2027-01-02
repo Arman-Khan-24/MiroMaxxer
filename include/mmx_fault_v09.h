@@ -21,6 +21,7 @@ int mmx_kv_codec_inject_encode_error(int32_t countdown);
 /* Cold-store synchronous I/O fault hook. */
 #define MMX_IO_FAULT_OP_PREAD 1u
 #define MMX_IO_FAULT_OP_PWRITE 2u
+#define MMX_IO_FAULT_OP_FTRUNCATE 3u /* test-only reset/savepoint abort failure */
 
 #define MMX_IO_FAULT_MODE_ERROR 1u            /* -1 / err_no */
 #define MMX_IO_FAULT_MODE_SHORT 2u            /* real partial transfer */
@@ -40,6 +41,13 @@ typedef struct {
 
 /* Install or clear (cfg == NULL) the process-wide I/O fault hook. */
 int mmx_cold_store_fault_set(const mmx_io_fault* cfg);
+
+/* Independent test-only reset/ftruncate failure countdown for exercising
+ * reset/rollback cleanup failure paths alongside pread/pwrite faults.
+ * countdown < 0 disables; countdown == 0 fires on the next ftruncate call
+ * (returns EIO once and disables); countdown > 0 allows that many ftruncate
+ * calls before firing. Independent of mmx_cold_store_fault_set. */
+int mmx_cold_store_reset_fault_set(int32_t countdown);
 
 #ifdef __cplusplus
 }

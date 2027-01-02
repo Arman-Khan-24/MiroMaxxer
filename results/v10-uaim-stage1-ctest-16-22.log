@@ -1,0 +1,19 @@
+Test project /tmp/mmx-v09-build
+    Start 16: v08-kv-backend-correctness
+1/7 Test #16: v08-kv-backend-correctness .........   Passed    3.57 sec
+    Start 17: v08-session-correctness
+2/7 Test #17: v08-session-correctness ............   Passed  229.69 sec
+    Start 18: v08-shared-codec-correctness
+3/7 Test #18: v08-shared-codec-correctness .......   Passed  152.41 sec
+    Start 19: v09-cold-store-correctness
+4/7 Test #19: v09-cold-store-correctness .........   Passed    2.00 sec
+    Start 20: v09-cold-attention-correctness
+5/7 Test #20: v09-cold-attention-correctness .....   Passed    2.71 sec
+    Start 21: v09-hot-cold-session-correctness
+6/7 Test #21: v09-hot-cold-session-correctness ...   Passed    8.08 sec
+    Start 22: v10-uaim-resource-correctness
+7/7 Test #22: v10-uaim-resource-correctness ......   Passed    1.04 sec
+
+100% tests passed out of 7
+
+Total Test time (real) = 399.79 sec

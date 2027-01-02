@@ -1,0 +1,43 @@
+Safety gate: MemAvailable=1428424 KiB; MemoryMax=900M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798831595-813530.service
+[tierA] B16_E64_H256_ctx128: C=0 K=0 marker=0B rec=0B P1 warm=1.265ms cold=1.250ms P16/tok warm=1.393ms cold=1.346ms
+[tierA] B64_E128_H256_ctx128: C=0 K=0 marker=0B rec=0B P1 warm=2.158ms cold=1.286ms P16/tok warm=1.376ms cold=1.340ms
+[tierA] B64_E256_H512_ctx128: C=0 K=0 marker=0B rec=0B P1 warm=1.698ms cold=1.205ms P16/tok warm=1.347ms cold=1.376ms
+[tierA] B64_E256_H1024_ctx128: C=0 K=0 marker=0B rec=0B P1 warm=1.160ms cold=1.239ms P16/tok warm=1.395ms cold=1.465ms
+[tierA] B64_E512_H1024_ctx128: C=0 K=0 marker=0B rec=0B P1 warm=1.190ms cold=1.303ms P16/tok warm=1.422ms cold=1.422ms
+[tierA] B256_E256_H512_ctx128: C=0 K=0 marker=0B rec=0B P1 warm=1.163ms cold=1.214ms P16/tok warm=1.423ms cold=1.391ms
+[tierA] B256_E512_H1024_ctx128: C=0 K=0 marker=0B rec=0B P1 warm=1.169ms cold=1.227ms P16/tok warm=1.376ms cold=1.399ms
+[tierA] B16_E64_H256_ctx512: C=256 K=4 marker=15616B rec=1611264B P1 warm=6.758ms cold=13.386ms P16/tok warm=5.705ms cold=5.907ms
+[tierA] B64_E128_H256_ctx512: C=256 K=2 marker=2432B rec=1600896B P1 warm=6.663ms cold=10.652ms P16/tok warm=5.949ms cold=5.858ms
+[tierA] B64_E256_H512_ctx512: C=0 K=0 marker=0B rec=0B P1 warm=5.174ms cold=5.598ms P16/tok warm=5.729ms cold=5.566ms
+[tierA] B64_E256_H1024_ctx512: C=0 K=0 marker=0B rec=0B P1 warm=4.634ms cold=4.649ms P16/tok warm=5.102ms cold=4.991ms
+[tierA] B64_E512_H1024_ctx512: C=0 K=0 marker=0B rec=0B P1 warm=4.792ms cold=4.721ms P16/tok warm=5.029ms cold=5.023ms
+[tierA] B256_E256_H512_ctx512: C=0 K=0 marker=0B rec=0B P1 warm=5.192ms cold=5.270ms P16/tok warm=5.530ms cold=5.613ms
+[tierA] B256_E512_H1024_ctx512: C=0 K=0 marker=0B rec=0B P1 warm=4.769ms cold=4.764ms P16/tok warm=4.998ms cold=5.053ms
+[tierA] B16_E64_H256_ctx1024: C=768 K=12 marker=120576B rec=4833792B P1 warm=15.080ms cold=132.536ms P16/tok warm=11.223ms cold=17.000ms
+[tierA] B64_E128_H256_ctx1024: C=768 K=6 marker=16512B rec=4802688B P1 warm=16.116ms cold=143.137ms P16/tok warm=11.166ms cold=16.759ms
+[tierA] B64_E256_H512_ctx1024: C=512 K=2 marker=4736B rec=3201792B P1 warm=13.073ms cold=19.704ms P16/tok warm=11.276ms cold=12.727ms
+[tierA] B64_E256_H1024_ctx1024: C=0 K=0 marker=0B rec=0B P1 warm=10.080ms cold=10.957ms P16/tok warm=10.764ms cold=11.001ms
+[tierA] B64_E512_H1024_ctx1024: C=0 K=0 marker=0B rec=0B P1 warm=10.469ms cold=11.431ms P16/tok warm=11.216ms cold=11.079ms
+[tierA] B256_E256_H512_ctx1024: C=512 K=2 marker=1280B rec=3196608B P1 warm=15.765ms cold=23.935ms P16/tok warm=11.275ms cold=15.352ms
+[tierA] B256_E512_H1024_ctx1024: C=0 K=0 marker=0B rec=0B P1 warm=12.500ms cold=11.356ms P16/tok warm=10.959ms cold=10.903ms
+[tierA] B16_E64_H256_ctx2048: C=1792 K=28 marker=625408B rec=11278848B P1 warm=34.928ms cold=298.386ms P16/tok warm=22.490ms cold=36.563ms
+[tierA] B64_E128_H256_ctx2048: C=1792 K=14 marker=81536B rec=11206272B P1 warm=32.227ms cold=274.094ms P16/tok warm=21.802ms cold=34.843ms
+[tierA] B64_E256_H512_ctx2048: C=1536 K=6 marker=32640B rec=9605376B P1 warm=31.180ms cold=173.904ms P16/tok warm=22.156ms cold=27.996ms
+[tierA] B64_E256_H1024_ctx2048: C=1024 K=4 marker=15616B rec=6403584B P1 warm=30.252ms cold=128.815ms P16/tok warm=24.597ms cold=26.674ms
+[tierA] B64_E512_H1024_ctx2048: C=1024 K=2 marker=9344B rec=6403584B P1 warm=29.325ms cold=100.944ms P16/tok warm=21.936ms cold=24.940ms
+[tierA] B256_E256_H512_ctx2048: C=1536 K=6 marker=8448B rec=9589824B P1 warm=31.959ms cold=339.696ms P16/tok warm=22.785ms cold=34.611ms
+[tierA] B256_E512_H1024_ctx2048: C=1024 K=2 marker=2432B rec=6393216B P1 warm=29.095ms cold=125.798ms P16/tok warm=22.548ms cold=24.774ms
+[tierA] B16_E64_H256_ctx4096: C=3840 K=60 marker=2814720B rec=24168960B P1 warm=74.867ms cold=676.609ms P16/tok warm=45.745ms cold=69.861ms
+[tierA] B64_E128_H256_ctx4096: C=3840 K=30 marker=359040B rec=24013440B P1 warm=67.617ms cold=638.910ms P16/tok warm=45.176ms cold=67.815ms
+[tierA] B64_E256_H512_ctx4096: C=3584 K=14 marker=162176B rec=22412544B P1 warm=65.188ms cold=319.020ms P16/tok warm=45.010ms cold=53.634ms
+[tierA] B64_E256_H1024_ctx4096: C=3072 K=12 marker=120576B rec=19210752B P1 warm=62.974ms cold=289.421ms P16/tok warm=45.088ms cold=53.118ms
+[tierA] B64_E512_H1024_ctx4096: C=3072 K=6 marker=64896B rec=19210752B P1 warm=61.753ms cold=282.320ms P16/tok warm=44.850ms cold=54.249ms
+[tierA] B256_E256_H512_ctx4096: C=3584 K=14 marker=41216B rec=22376256B P1 warm=67.383ms cold=763.888ms P16/tok warm=44.387ms cold=73.885ms
+[tierA] B256_E512_H1024_ctx4096: C=3072 K=6 marker=16512B rec=19179648B P1 warm=62.621ms cold=332.616ms P16/tok warm=44.951ms cold=51.398ms
+wrote results/v09-stage2b2-bench-tierA-hdd.json
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 2min 51.528s
+             CPU time consumed: 2min 12.614s
+                   Memory peak: 55.9M (swap: 0B)

@@ -1,0 +1,13 @@
+Test project /tmp/mmx-v09-build
+    Start 12: v06-session-correctness
+1/4 Test #12: v06-session-correctness ..........   Passed  219.51 sec
+    Start 13: v07-tokenizer-correctness
+2/4 Test #13: v07-tokenizer-correctness ........   Passed    6.50 sec
+    Start 14: v07-generate-correctness
+3/4 Test #14: v07-generate-correctness .........   Passed  399.94 sec
+    Start 15: v07-fullgraph-correctness
+4/4 Test #15: v07-fullgraph-correctness ........   Passed  660.82 sec
+
+100% tests passed out of 4
+
+Total Test time (real) = 1287.18 sec

@@ -1,0 +1,27 @@
+Safety gate: MemAvailable=1416660 KiB; MemoryMax=768M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798831506-812429.service
+test_batched_cold_attention_v09 (__main__.SupportingTests.test_batched_cold_attention_v09) ... ok
+test_budget_accounting_and_lazy_undo (__main__.SupportingTests.test_budget_accounting_and_lazy_undo) ... ok
+test_cold_store_corruption_and_recovery (__main__.SupportingTests.test_cold_store_corruption_and_recovery) ... ok
+test_cold_store_savepoint_reset_crc_internal (__main__.SupportingTests.test_cold_store_savepoint_reset_crc_internal) ... ok
+test_transaction_fault_cancel_isolation (__main__.SupportingTests.test_transaction_fault_cancel_isolation) ... ok
+test_T1_session_create_destroy_loop_real_model_metadata (__main__.T1OwnershipTests.test_T1_session_create_destroy_loop_real_model_metadata) ... ok
+test_T1_single_ownership_destruction_loop_and_failed_create (__main__.T1OwnershipTests.test_T1_single_ownership_destruction_loop_and_failed_create) ... ok
+test_T2_first_demotion_boundary (__main__.T2FirstDemotionTests.test_T2_first_demotion_boundary) ... ok
+test_T3_global_rope_positions_across_demotions (__main__.T3GlobalPositionTests.test_T3_global_rope_positions_across_demotions) ... ok
+test_T3_session_logits_vs_v08_real_model (__main__.T3GlobalPositionTests.test_T3_session_logits_vs_v08_real_model) ... skipped 'set MMX_V09_REAL_SESSION=1 for real-model session'
+test_T4_hot_local_append_offsets (__main__.T4HotLocalAppendTests.test_T4_hot_local_append_offsets) ... ok
+test_T5_rollback_after_multiple_demotions (__main__.T5RollbackTests.test_T5_rollback_after_multiple_demotions) ... ok
+test_T5_transaction_abort_undo_across_multiple_demotions (__main__.T5RollbackTests.test_T5_transaction_abort_undo_across_multiple_demotions) ... ok
+test_T6_reset_failure_synthetic_and_poison_contract (__main__.T6ResetFailureTests.test_T6_reset_failure_synthetic_and_poison_contract) ... ok
+test_T7_invalid_configuration_rejection (__main__.T7ConfigValidationTests.test_T7_invalid_configuration_rejection) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 8.234s
+
+OK (skipped=1)
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 10.056s
+             CPU time consumed: 8.316s
+                   Memory peak: 112.9M (swap: 0B)

@@ -67,19 +67,52 @@
 - [x] Real-model codec artifact training and evaluation (`results/v08-codec-train.json`, `results/v08_codec_m64.bin`)
 
 ## Milestone 8 — unified resource plane (after v0.8)
+
+### KV-first steps landed (v0.9 Stage 2A/2B1/2B2, v10 UAIM Stage 1)
+- [x] Native synchronous INT8 cold-block store (`mmx_cold_store_*`, Stage 2A):
+      explicit path, CRC-64 records, commit markers, fault/cancel rollback
+- [x] Streaming/batched cold-block attention (`mmx_cold_attention_*`, Stage
+      2B1/2B2): online softmax over committed blocks + hot tail, bounded
+      scratch, P<=16 chunked decode
+- [x] Opt-in hot/cold KV session (`mmx_session_v09_*`, Stage 2B2): bounded
+      hot INT8 cache (`H`), synchronous `B`-block demotion in `E`-token
+      batches, lazy undo, savepoint reset/rollback, poisoning, inspection;
+      v0.8 resident path remains the default/fallback
+- [x] UAIM Stage 1 KV-first unified resource plane (`include/mmx_resource_v09.h`):
+      resource contract/validation, deterministic fixed/automatic admission
+      planner over real `MemoryBudget` limits and current usage, opt-in
+      `mmx_session_v09_create_admitted`, KV provider inspection and unified
+      side-effect-free resource snapshot; cold file bytes excluded from RAM
+      and budget accounting
+- [x] Focused tests in Release AVX2, forced scalar, ASan+UBSan and TSan;
+      real-model gated cases; full CTest suite green; reproducible four-variant
+      real-model benchmark (`results/v10-uaim-stage1-report.md`)
+
+### Still open
 - [ ] `WeightResidencyManager`: model tensor placement, future expert
       residency, prefetch/eviction, HDD/RAM coordination
-- [ ] `KVMemoryManager`: hot exact/compressed working set, cold file-backed
-      block tier with async prefetch and direct compressed attention
+- [ ] `KVMemoryManager` remaining work: asynchronous prefetch, `io_uring` /
+      `O_DIRECT`, scheduler-driven eviction policy across sessions, direct
+      compressed cold attention (cold tier is currently synchronous Stage 2A
+      INT8 blocks read by the hot/cold coordinator)
 - [ ] `RecurrentStateManager`: recurrent/convolution state storage and
-      separate state-compression policy
-- [ ] `ResourceScheduler`: physical budgets, I/O scheduling, prefetch
-      decisions, telemetry, and coordination across all managers
+      separate state-compression policy (declared unimplemented in
+      `mmx_resource_v09.h`)
+- [ ] `ResourceScheduler`: general multi-session scheduling, I/O scheduling
+      and prefetch decisions; Stage 1 provides budgeted deterministic
+      admission/inspection only (plus existing `MemoryBudget`)
+- [ ] UAIM Stage 2: Stage 1 gate returned **GO (conditional)** (see
+      `results/v10-uaim-stage1-report.md` §7); latent candidates are
+      recurrent/weight provider contracts only if measured needed, MoE /
+      expert cache on an actual sparse model, async cold I/O
 - [ ] Blood control-plane surface over the native ABI
-- [ ] Measure cold-tier I/O on the actual 5400 RPM HDD; do not assume NVMe
+- [ ] Controlled cold-conditioned long-context HDD measurements and further
+      cold-tier I/O tuning on the actual 5400 RPM HDD; do not assume NVMe
       or GPU performance from reference projects
 
 Interface contracts for Milestone 8 are declared in
-`include/mmx_resource_v08.h`; no manager implementation is claimed yet.
+`include/mmx_resource_v08.h` (future callbacks) and
+`include/mmx_resource_v09.h` (UAIM Stage 1 KV-first plane).
 Architecture notes and the context-128 KV bottleneck gate are in
-`docs/v08-resource-architecture.md`.
+`docs/v08-resource-architecture.md` and
+`docs/v09-uaim-resource-plane.md`.

@@ -62,7 +62,7 @@ The project is built around three commitments:
 - **Independent verification.** Every layer, state update, logit, and generation path is checked against test-only double-precision oracles written from the GGUF bytes. No llama.cpp or ggml code is linked, called, or used as an oracle.
 - **Honest performance.** This is correctness and memory discipline first on hardware that has neither spare RAM nor a GPU. On the recorded test laptop one full weight pass is tens of seconds, not milliseconds.
 
-The repository contains the complete native 24-block full-model forward engine (v0.6), the native tokenizer, sampler, and autoregressive generation runtime (v0.7), compressed resident KV-cache backends (v0.8), and a disk-backed INT8 cold-block KV store with streaming attention over committed cold blocks (v0.9 Stage 1/2A/2B1).
+The repository contains the complete native 24-block full-model forward engine (v0.6), the native tokenizer, sampler, and autoregressive generation runtime (v0.7), compressed resident KV-cache backends (v0.8), a disk-backed INT8 cold-block KV store with streaming attention over committed cold blocks (v0.9 Stage 1/2A/2B1), an opt-in hot/cold KV session with bounded hot cache, synchronous demotion and transactional rollback (v0.9 Stage 2B2), and the KV-first UAIM Stage 1 resource plane with deterministic budget-checked admission and unified inspection (v10).
 
 ## Final goal
 
@@ -130,6 +130,16 @@ Concretely, the end state is:
       Single-token decode attends committed cold INT8 blocks one at a time through a blockwise online softmax, then folds the resident hot INT8 tail and local row — bounded scratch, cancellation-safe, no eviction or prefetch yet. Stage 1 also adds deterministic encoder preflight fault injection for transaction rollback proofs.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Opt-in hot/cold KV session (v0.9 Stage 2B2)</strong><br/>
+      <code>mmx_session_v09_create</code> bounds resident INT8 KV to <code>H</code> tokens and demotes complete <code>B</code>-token blocks synchronously into the Stage 2A cold store in <code>E</code>-token batches; chunked attention reads committed cold blocks plus hot rows, with lazy undo, savepoint rollback, poisoning and telemetry. The v0.8 resident path remains the default and fallback.
+    </td>
+    <td width="50%" valign="top">
+      <strong>KV-first UAIM resource plane (v10 Stage 1)</strong><br/>
+      <code>include/mmx_resource_v09.h</code> adds a resource contract, deterministic fixed/automatic admission planner over real <code>MemoryBudget</code> limits, opt-in <code>mmx_session_v09_create_admitted</code>, KV provider inspection and a side-effect-free unified resource snapshot. Cold file bytes are excluded from resident RAM and budget accounting; no eviction or cold-store logic is duplicated.
+    </td>
+  </tr>
 </table>
 
 ## The runtime
@@ -156,7 +166,11 @@ v0.8 adds a native KV-cache abstraction with exact, symmetric INT8, experimental
 
 ### 06 · Store cold KV blocks and attend across them
 
-v0.9 Stage 2A adds a native synchronous INT8 cold-block KV store: explicit-path append-only files with a superblock, CRC-64-protected records, transactional commit markers, committed-only visibility, and a single block-sized scratch buffer accounted under `MemoryBudget`. Stage 2B1 adds streaming cold-block attention: a single-token decode walks committed cold blocks in `(layer, start_token)` order, materializes one block at a time, reuses the exact v0.8 INT8 codes/scales/masking and dot kernels, runs a double-precision blockwise online softmax, then folds the resident hot INT8 tail and the local K/V row. Scratch is constant per `block_tokens` (41,344 / 91,264 / 290,944 B at 16 / 64 / 256 tokens). Enumeration validates committed descriptors, rejects gaps/overlaps/straddles, and is metadata-only. This stage is read-path only: there is no eviction, hot/cold migration, background prefetch, async I/O, or scheduler, and the v0.8 resident path remains the reference and fallback. See [Stage 2A report](results/v09-stage2a-report.md), [Stage 2B1 report](results/v09-stage2b1-report.md), and the [consolidated v0.9 report](results/v09-stage2b1-consolidated-report.md).
+v0.9 Stage 2A adds a native synchronous INT8 cold-block KV store: explicit-path append-only files with a superblock, CRC-64-protected records, transactional commit markers, committed-only visibility, and a single block-sized scratch buffer accounted under `MemoryBudget`. Stage 2B1 adds streaming cold-block attention: a single-token decode walks committed cold blocks in `(layer, start_token)` order, materializes one block at a time, reuses the exact v0.8 INT8 codes/scales/masking and dot kernels, runs a double-precision blockwise online softmax, then folds the resident hot INT8 tail and the local K/V row. Scratch is constant per `block_tokens` (41,344 / 91,264 / 290,944 B at 16 / 64 / 256 tokens). Enumeration validates committed descriptors, rejects gaps/overlaps/straddles, and is metadata-only. Stage 2B2 wires these primitives into an opt-in hot/cold session (`mmx_session_v09_create`): `SessionImpl` owns the bounded hot INT8 cache, the coordinator owns the cold store, cold-attention context and lazy undo records, and `H`/`B`/`E` geometry is validated against the real `MemoryBudget`. Complete `B`-token blocks are demoted synchronously in `E`-token batches, eval transactions are atomic with savepoint/rollback, and the v0.8 resident path remains the reference and fallback. There is still no background prefetch, async I/O, `io_uring`, `O_DIRECT`, general scheduler, or dynamic hot-cache resize. See [Stage 2A report](results/v09-stage2a-report.md), [Stage 2B1 report](results/v09-stage2b1-report.md), [Stage 2B2 report](results/v09-stage2b2-report.md), and the [consolidated v0.9 report](results/v09-stage2b1-consolidated-report.md).
+
+### 07 · Admit sessions against the real budget and inspect unified resources
+
+UAIM Stage 1 (`include/mmx_resource_v09.h`) wraps the Stage 2B2 hot/cold session in a KV resource provider without duplicating eviction, cold-store or attention logic. `mmx_uaim_admission_plan` / `mmx_uaim_admission_plan_with_budget` deterministically predict the exact per-category `MemoryBudget` reservations from geometry and current budget usage: fixed policy preserves the requested `H` or rejects, while automatic policy selects the largest valid `H` that fits after `reserve_bytes`. `mmx_session_v09_create_admitted` consumes a fresh matching plan and rejects stale or infeasible plans without leaving allocations, open files, locks or a cold file behind; the existing `mmx_session_v09_create` is unchanged. `mmx_uaim_kv_provider_inspect` and `mmx_session_v09_resource_inspect` report resource contract/ownership, geometry, hot/cold bytes, undo peak, cold-file bytes (excluded from resident RAM/budget), telemetry, poison state and budget reconciliation without side effects. Recurrent and weight resource types are declared unimplemented; MoE/expert caching, weight residency, recurrent migration/compression, async I/O and a general scheduler remain out of scope. See [UAIM resource plane](docs/v09-uaim-resource-plane.md) and the [UAIM Stage 1 report](results/v10-uaim-stage1-report.md).
 
 <div align="right">
 
@@ -177,6 +191,8 @@ v0.9 Stage 2A adds a native synchronous INT8 cold-block KV store: explicit-path 
 | Measure the real bottleneck | Single controlled full-graph benchmark that records per-block time, logical bytes, tile counts, cache residency, RSS, cgroup memory, and I/O vs compute time. | [Benchmark script](scripts/run_v06_fullgraph_bench.py) · [Results JSON](results/v06-fullgraph-benchmarks.json) |
 | Persist cold KV without unbounded RAM | Synchronous append-only INT8 cold-block store: CRC-64 records, committed-only reads, transactional markers, one block buffer, metadata/scratch independent of context length. | [Cold store ABI](include/mmx_kv_cold_store.h) · [Implementation](src/kv_cold_store.cpp) · [Tests](tests/test_cold_store_v09.py) · [Stage 2A report](results/v09-stage2a-report.md) |
 | Stream cold attention safely | Single-token decode over committed blocks with blockwise double precision online softmax, exact v0.8 INT8 layout/kernels, resident hot tail, bounded scratch, cancellation and corruption isolation. | [Cold attention ABI](include/mmx_kv_cold_attention.h) · [Implementation](src/kv_cold_attention.cpp) · [Tests](tests/test_cold_attention_v09.py) · [Stage 2B1 report](results/v09-stage2b1-report.md) |
+| Bound resident KV with hot/cold demotion | Opt-in hot/cold session with `H` hot INT8 rows, synchronous `B`-block demotion in `E`-token batches, transactional eval with lazy undo and savepoint rollback, bounded cold scratch, poisoning and telemetry. | [Session ABI](include/mmx_session_v09.h) · [Coordinator](src/kv_hot_cold.cpp) · [Tests](tests/test_hot_cold_v09.py) · [Stage 2B2 report](results/v09-stage2b2-report.md) |
+| Admit KV sessions deterministically | UAIM Stage 1 resource contract, fixed/automatic planner over real `MemoryBudget` limits, opt-in admitted create, KV provider inspection and unified side-effect-free resource snapshot with cold-file exclusion. | [UAIM ABI](include/mmx_resource_v09.h) · [Planner](src/uaim_resource.cpp) · [Tests](tests/test_resource_v09.py) · [UAIM report](results/v10-uaim-stage1-report.md) |
 
 These are implementation details readers can inspect in the repository. The performance numbers below are measured on one specific 4 GB laptop; they are not a claim about other hardware.
 
@@ -330,6 +346,17 @@ Raw data: `results/v08-micro-final.json` (final build; earlier `results/v08-micr
 
 At smaller contexts HDD cold medians scale with bytes read: 1.12/1.27/1.17 ms at 128, 3.63/4.44/4.48 ms at 512, 6.26/7.41/8.27 ms at 1024, 12.29/14.62/15.56 ms at 2048 (block 16/64/256). On tmpfs cold and warm are indistinguishable. Every decode rereads and re-CRCs every cold block; on the real HDD at context 4096 that reread dominates latency (~2.4–2.9× warm median). The cold numbers are conditioned under background desktop load with advisory cache eviction, so they are indications, not quiesced-disk guarantees. Correctness against the resident v0.8 INT8 oracle stayed at `max_abs` 1.04e-7–1.64e-7 (adversarial 9.54e-7) over contexts up to 4096, far inside the declared 1.5e-5 / 3e-6 / 0.9999999 bounds. Raw data: `results/v09-stage2b1-bench-tmpfs-final.json`, `results/v09-stage2b1-bench-hdd-final.json`. Full detail: [Stage 2B1 report](results/v09-stage2b1-report.md).
 
+**UAIM Stage 1 four-variant real-model benchmark** (`scripts/bench_uaim_v10.py`, serialized under `scripts/v06-safe-run.sh` with `MemoryMax=1280M`, context 64, identical deterministic 64-token sequences, `B=16`, `E=16`, `H=48`, `P=16`, two eval calls 56+8 tokens, cold files on `/home/aakaa` `/dev/sda2` ext4 rotational=1 HDD and removed after each run; 2 warm passes + 1 best-effort cold pass per variant with alternating order; cold is advisory `fsync` + `POSIX_FADV_DONTNEED`, not quiesced-disk guarantees). All 12 runs completed without error and produced logits within `max_abs = 2.86e-06`, `rms = 3.92e-07`, `rel_rms = 3.80e-10` of the v0.8 resident reference; all runs recorded `budget_rejected_reservations = 0` and budget returned to the 65,536 B model baseline after session destroy.
+
+| Variant | Admission (H) | Warm eval range ms (2 passes) | Warm tok/s range | Warm P2 cold/attn ms | Best-effort cold eval ms | Cold tok/s | Cold P2 cold/attn ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| v0.8 resident INT8 | legacy resident, H=64 | 78,255.6–89,690.2 | 0.714–0.818 | 7.165–7.302 | 73,790.1 | 0.867 | 5.163 |
+| v0.9 fixed hot/cold | legacy create, H=48 | 75,870.6–113,707.4 | 0.563–0.844 | 7.051–141.293 | 73,358.9 | 0.872 | 142.649 |
+| UAIM fixed | admitted, H=48 | 72,036.0–132,495.2 | 0.483–0.888 | 6.662–7.050 | 73,895.8 | 0.866 | 156.269 |
+| UAIM automatic | admitted, chosen H=48 (6 candidates) | 75,689.1–111,333.1 | 0.575–0.846 | 6.076–6.663 | 77,652.2 | 0.824 | 357.692 |
+
+UAIM fixed and automatic selected the same `H=48` geometry and produced identical working-set/budget snapshots: `session_managed_resident_bytes = 21,340,651` (breakdown `[0, 0, 437,120, 9,323, 0, 0, 20,201,472, 299,520, 393,216]` matching the create delta byte-for-byte), hot KV data 399,360 B (resident v0.8) vs 299,520 B (`H=48`), `cold_file_bytes = 105,248` excluded from resident RAM/budget, phase-2 cold read 100,704 B in 6 calls, `budget_total_peak = 50,852,022` B (v0.8 50,510,774 B), rejected reservations 0. Phase-2 cold attention showed the HDD stall in some passes (142–358 ms vs ~6–7 ms cached); order/page-cache effects dominated warm timings (first pass 89–132 s vs 72–78 s in pass 1). `reserve_bytes = 33,554,432` supplied eval headroom (shadow recurrent state, hidden/logits scratch), since an exact create-footprint budget admits create but fails the first eval with `MMX_E_BUDGET`. Full tables, snapshots, cgroup/process memory bounds, limits and GO/NO-GO: [UAIM Stage 1 report](results/v10-uaim-stage1-report.md); raw JSON `results/v10-uaim-stage1-bench.json`.
+
 ### Verification results
 
 | Suite | Result | Time |
@@ -338,6 +365,11 @@ At smaller contexts HDD cold medians scale with bytes read: 1.12/1.27/1.17 ms at
 | v0.9 Stage 2B1 cold-attention suite (Release AVX2 / scalar / ASan+UBSan / TSan) | 12/12 each, zero sanitizer errors | 2.6 / 2.7 / 4.5 / 5.2 s |
 | v0.8 synthetic KV backend suite re-run under v0.9 (Release / scalar / ASan+UBSan / TSan) | 10/10 each | — |
 | Release CTest v0.9 entries 19–20 (`v09-cold-store-correctness`, `v09-cold-attention-correctness`) | Passed (cold attention 2.6 s) | — |
+| v0.9 Stage 2B2 hot/cold session suite (Release / scalar / ASan+UBSan / TSan) | 15/15 each (1 real-model skipped in non-real modes), zero sanitizer errors; real-model release 15/15 | 8.2 / 8.2 / 15.4 / 23.1 / 279.9 s |
+| v10 UAIM Stage 1 suite (Release / forced scalar / ASan+UBSan / TSan) | 18/18 each (3 real-model cases skipped in non-real modes), zero sanitizer diagnostics | 0.64 / 0.38 / 2.93 / 9.65 s |
+| v10 UAIM Stage 1 real-model suite (Release, `MMX_V10_REAL_SESSION=1`) | 18/18 passed (all 17 required cases + invalid-inspect case) | 155.82 s |
+| Release CTest UAIM entry 22 (`v10-uaim-resource-correctness`) | Passed; UAIM exact footprint/automatic-plan checks also passed | 1.04 s |
+| Release CTest full suite after UAIM (22 entries, serialized; ranges 1–11 / 12–15 / 16–22) | 22/22 passed (range 16–22 rerun green after a 1,780 s wrapper timeout on the earlier combined invocation; no test failed or changed) | 372.87 / 1,287.18 / 399.79 s |
 | v0.8 synthetic KV backend suite (Release AVX2 / scalar / ASan+UBSan / UBSan / TSan, final build) | 8/8 each, zero sanitizer errors | 2.48 / 2.78 / 6.51 / 4.58 / 10.50 s |
 | v0.8 real session test (Release AVX2 / forced scalar, final build) | 3/3 each | 262.93 s / 225.31 s |
 | v0.8 real shared codec test (Release AVX2 / forced scalar / Release ASan+UBSan, final build) | 1/1 each, zero sanitizer diagnostics | 97.74 s / 118.80 s / 294.65 s |
@@ -373,14 +405,18 @@ flowchart TD
     BUDGET -.-> STREAM[TileStream: pread, staging ring, 2 workers]
     BUDGET -.-> COLD[INT8 cold-block store on explicit file path]
     COLD --> ATT[v0.9 streaming cold-block attention: online softmax, hot INT8 tail]
-    SESS -.-> ATT
+    HC[v0.9 Stage 2B2 hot/cold session: H hot INT8 + B/E demotion] --> COLD
+    HC --> ATT
+    SESS -.-> HC
+    UAIM[UAIM Stage 1: planner + admitted create + resource inspect] -.-> HC
+    UAIM -.-> BUDGET
     LAYERS --> STREAM
     STREAM --> GGUF
     GEN --> ABI[libmmx-tensor.so C ABI]
     ABI -. future .-> BLOOD[Blood control plane]
 ```
 
-Model validation happens once at open and produces a descriptor plan with exact tensor storage. The session owns persistent recurrent state and attention KV cache, reserved through `MemoryBudget`. Evaluation reserves a shadow recurrent state, stages KV appends, streams layer weights through `TileStream`, and commits atomically. The v0.7 workspace preallocates the shadow state, hidden ping-pong buffers, logits and sampler arrays once; generation reuses them without per-token heap allocation, and the sampler reads the logits view in place. v0.9 adds an explicit-path cold store for committed INT8 KV blocks and streaming cold-block attention over them; it is separate from the resident session path (no eviction or migration yet) and the v0.8 resident path remains the fallback. The public C ABI in `libmmx-tensor.so` is the boundary intended for future external control planes; the engine itself does not depend on Blood.
+Model validation happens once at open and produces a descriptor plan with exact tensor storage. The session owns persistent recurrent state and attention KV cache, reserved through `MemoryBudget`. Evaluation reserves a shadow recurrent state, stages KV appends, streams layer weights through `TileStream`, and commits atomically. The v0.7 workspace preallocates the shadow state, hidden ping-pong buffers, logits and sampler arrays once; generation reuses them without per-token heap allocation, and the sampler reads the logits view in place. v0.9 adds an explicit-path cold store for committed INT8 KV blocks, streaming cold-block attention, and an opt-in hot/cold session that bounds resident INT8 KV to `H` tokens and demotes complete blocks to the cold file; the v0.8 resident path remains the reference and fallback. v10 UAIM Stage 1 wraps that session with a deterministic budget-checked admission planner and unified resource inspection; `MemoryBudget` remains the sole accounting authority and cold file bytes never count as resident RAM. The public C ABI in `libmmx-tensor.so` is the boundary intended for future external control planes; the engine itself does not depend on Blood.
 
 <details>
 <summary><strong>Repository structure</strong></summary>
@@ -399,7 +435,9 @@ micromaxxer-v0.1/
 │   ├── mmx_session_v08.h          # v0.8 session/capture/training ABI
 │   ├── mmx_fault_v09.h            # v0.9 test-only fault injection header
 │   ├── mmx_kv_cold_store.h        # v0.9 Stage 2A/2B1 cold-block store ABI
-│   ├── mmx_kv_cold_attention.h    # v0.9 Stage 2B1 streaming cold attention ABI
+│   ├── mmx_kv_cold_attention.h    # v0.9 Stage 2B1/2B2 cold attention ABI
+│   ├── mmx_session_v09.h          # v0.9 Stage 2B2 hot/cold session ABI
+│   ├── mmx_resource_v09.h         # v10 UAIM Stage 1 resource contract/planner ABI
 │   ├── mmx_resource_v08.h         # Future tier/scheduler interface contracts
 │   └── mmx_unicode_v07.hpp        # Generated Unicode category/whitespace table
 ├── src/                          # Native C++20 engine
@@ -417,14 +455,20 @@ micromaxxer-v0.1/
 │   ├── layer_attention_v08.cpp    # Cache-backed attention block runner
 │   ├── kv_cold_store.cpp          # v0.9 Stage 2A/2B1 cold store + enumeration
 │   ├── kv_cold_store_internal.hpp # Cold store internal cursor/validation API
-│   └── kv_cold_attention.cpp      # v0.9 Stage 2B1 streaming cold attention
+│   ├── kv_cold_attention.cpp      # v0.9 Stage 2B1/2B2 streaming cold attention
+│   ├── kv_hot_cold.cpp            # v0.9 Stage 2B2 hot/cold coordinator
+│   ├── uaim_resource.cpp          # v10 UAIM Stage 1 planner/validation
+│   └── session_v06.cpp            # also v0.9 hot/cold + UAIM admitted session paths
 ├── tests/                        # Python test suites + independent C++ oracles
 │   ├── oracle_*.cpp               # Test-only double-precision references
 │   ├── helper_int8_v09.cpp        # Test helper deciding INT8 KV blocks
+│   ├── helper_v09.cpp             # Test helper exposing hot/cold internals
 │   ├── v06_common.py              # ctypes harness, budget helpers, full oracle path
 │   ├── v09_common.py              # v0.9 ctypes bindings, CRC-64, block fixtures
+│   ├── v09_session_common.py      # Stage 2B2 session bindings/helpers
+│   ├── v10_uaim_common.py         # UAIM Stage 1 bindings/helpers
 │   ├── ref_tokenizer_v07.py       # Independent tokenizer reference
-│   └── test_*.py                  # v0.2–v0.9 suites
+│   └── test_*.py                  # v0.2–v0.9 + UAIM suites
 ├── scripts/                      # Benchmarks, safe runner, Unicode table generator
 ├── results/                      # Recorded logs, benchmark JSON, architecture reports
 ├── docs/                         # Research notes and README assets
@@ -545,6 +589,37 @@ MMX_TEST_MEMORY_MAX=900M ./scripts/v06-safe-run.sh \
 
 For a real rotational-disk measurement, pass a disposable work directory on the HDD (never the model directory); the benchmark creates and removes its own temp subdirectory and reports the backing filesystem/device/rotational flag. `scripts/bench_cold_store_v09.py build-v06/libmmx-tensor.so [out.json] [runs]` runs the Stage 2A storage microbenchmark.
 
+Focused v0.9 Stage 2B2 and UAIM Stage 1 suites and benchmark (builds include `libmmx-test-v09.so`):
+
+```bash
+MMX_TEST_MEMORY_MAX=768M ./scripts/v06-safe-run.sh \
+  python3 tests/test_hot_cold_v09.py build-v06/libmmx-tensor.so \
+  build-v06/libmmx-oracle-recurrent-v05.so \
+  build-v06/libmmx-oracle-attention-v05.so build-v06/libmmx-oracle-v06.so \
+  build-v06/libmmx-test-v09.so
+MMX_TEST_MEMORY_MAX=1536M ./scripts/v06-safe-run.sh \
+  env MMX_V09_REAL_SESSION=1 python3 tests/test_hot_cold_v09.py \
+  build-v06/libmmx-tensor.so build-v06/libmmx-oracle-recurrent-v05.so \
+  build-v06/libmmx-oracle-attention-v05.so build-v06/libmmx-oracle-v06.so \
+  build-v06/libmmx-test-v09.so
+MMX_TEST_MEMORY_MAX=1280M ./scripts/v06-safe-run.sh \
+  python3 tests/test_resource_v09.py build-v06/libmmx-tensor.so \
+  build-v06/libmmx-oracle-recurrent-v05.so \
+  build-v06/libmmx-oracle-attention-v05.so build-v06/libmmx-oracle-v06.so \
+  build-v06/libmmx-test-v09.so
+MMX_TEST_MEMORY_MAX=1536M ./scripts/v06-safe-run.sh \
+  env MMX_V10_REAL_SESSION=1 python3 tests/test_resource_v09.py \
+  build-v06/libmmx-tensor.so build-v06/libmmx-oracle-recurrent-v05.so \
+  build-v06/libmmx-oracle-attention-v05.so build-v06/libmmx-oracle-v06.so \
+  build-v06/libmmx-test-v09.so
+MMX_TEST_MEMORY_MAX=1280M ./scripts/v06-safe-run.sh \
+  python3 scripts/bench_uaim_v10.py --lib build-v06/libmmx-tensor.so \
+  --helper build-v06/libmmx-test-v09.so \
+  --work-dir /home/aakaa --out results/v10-uaim-stage1-bench.json \
+  --contexts 64 --B 16 --E 16 --H 48 --reserve-bytes 33554432 \
+  --warm-runs 2 --cold-runs 1
+```
+
 <details>
 <summary><strong>Optional: Debug ASan + UBSan build</strong></summary>
 
@@ -574,7 +649,7 @@ MMX_FORCE_SCALAR=1 ctest --test-dir build-v06 -R "v06-(q6k|model|recurrent-full|
 python3 scripts/run_v06_fullgraph_bench.py
 ```
 
-The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/tensor/block foundations, v0.5 AVX2 kernels plus attention/pipeline, v0.6 Stage 1 Q6_K operations and Stage 2 full 24-block forward execution, v0.7 native tokenizer + sampler + autoregressive generation + allocation-free eval workspace + full-graph verification (all 248,320 logits, 1/2/4/8/16 tokens, continuation, chunking, rollback/cancel, AVX2 vs forced scalar) + storage/cache telemetry matrix, v0.8 exact/INT8/INT4/shared compressed KV-cache backends, and v0.9 Stage 1 encoder-fault injection, Stage 2A native cold-block INT8 store, and Stage 2B1 streaming cold-block INT8 attention with committed-block enumeration. Recorded evidence: [v0.6 Stage 2 report](results/v06-stage2-report.md), [v0.7 Task 1 report](results/v07-task1-verification.md), [v0.7 memory report](results/v07-memory-report.md), [v0.8 final report](results/v08-final-report.md), [v0.9 Stage 2A report](results/v09-stage2a-report.md), [v0.9 Stage 2B1 report](results/v09-stage2b1-report.md), and [v0.9 consolidated report](results/v09-stage2b1-consolidated-report.md).
+The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/tensor/block foundations, v0.5 AVX2 kernels plus attention/pipeline, v0.6 Stage 1 Q6_K operations and Stage 2 full 24-block forward execution, v0.7 native tokenizer + sampler + autoregressive generation + allocation-free eval workspace + full-graph verification (all 248,320 logits, 1/2/4/8/16 tokens, continuation, chunking, rollback/cancel, AVX2 vs forced scalar) + storage/cache telemetry matrix, v0.8 exact/INT8/INT4/shared compressed KV-cache backends, v0.9 Stage 1 encoder-fault injection, Stage 2A native cold-block INT8 store, Stage 2B1 streaming cold-block INT8 attention with committed-block enumeration, and Stage 2B2 opt-in hot/cold KV session, plus v10 UAIM Stage 1 KV-first resource plane (contract, deterministic admission planner, admitted create, unified inspection). Recorded evidence: [v0.6 Stage 2 report](results/v06-stage2-report.md), [v0.7 Task 1 report](results/v07-task1-verification.md), [v0.7 memory report](results/v07-memory-report.md), [v0.8 final report](results/v08-final-report.md), [v0.9 Stage 2A report](results/v09-stage2a-report.md), [v0.9 Stage 2B1 report](results/v09-stage2b1-report.md), [v0.9 Stage 2B2 report](results/v09-stage2b2-report.md), [v0.9 consolidated report](results/v09-stage2b1-consolidated-report.md), and [v10 UAIM Stage 1 report](results/v10-uaim-stage1-report.md).
 
 <details>
 <summary><strong>Validation boundaries</strong></summary>
@@ -603,6 +678,10 @@ The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/
 | [v0.9 Stage 2A report](results/v09-stage2a-report.md) | Native synchronous INT8 cold-block store: format, API, fault/CRC tests, storage accounting, tmpfs benchmark |
 | [v0.9 Stage 2B1 report](results/v09-stage2b1-report.md) | Committed-block enumeration, streaming online-softmax attention, correctness/tolerance matrix, tmpfs + real-HDD benchmarks, Stage 2B2 go/no-go |
 | [v0.9 consolidated report](results/v09-stage2b1-consolidated-report.md) | Parts A–H: workstreams A/B/C status, CPU prototypes, performance, memory, UAIM proposal, MoE readiness, integration plan, next actions |
+| [v0.9 Stage 2B2 report](results/v09-stage2b2-report.md) | Opt-in hot/cold KV session: ownership, eviction transaction, undo/rollback, focused tests, Tier A/B benchmarks |
+| [v0.9 Stage 2B2 design](results/v09-stage2b2-design.md) | Stage 2B2 hot/cold cache design and acceptance gates |
+| [UAIM resource plane](docs/v09-uaim-resource-plane.md) | UAIM Stage 1 resource contract, ownership, deterministic admission planner, accounting and inspection |
+| [v10 UAIM Stage 1 report](results/v10-uaim-stage1-report.md) | Test matrix, CTest/regression results, four-variant real-model benchmark, budget reconciliation, limits and Stage 2 GO/NO-GO |
 | [v0.6 full inference design](results/v06-full-inference-design.md) | Execution graph, contracts, and memory plan |
 | [External research audit](docs/external-research-integration-v06.md) | Evidence-tagged review of related projects and integration constraints |
 | [Source headers](include/) | Public C ABIs for tensor streaming, sessions, workspace eval, tokenizer, generator |
@@ -616,9 +695,9 @@ The current repository state covers: v0.1 streaming prototype, v0.2–v0.4 GGUF/
 - **Memory accounting:** the managed `MemoryBudget` excludes Python/interpreter overhead, thread stacks, caller buffers, and OS page cache. Page cache faulted from the model file is charged to the cgroup and can force reclaim; the recorded v0.6 run hit its 768 MiB cgroup cap through page cache without OOM.
 - **Generation surface:** v0.7 provides the native tokenizer, sampler, and generator through a C ABI and Python tests. There is no polished CLI/chat UI, server, or streaming chat protocol yet. Context capacity is configured on the session; long-context generation has not been benchmarked.
 - **v0.7 verification scope:** full-graph verification covers the recorded Qwen3.5 2B Q4_0 layout with the fixed 16-token prefix set; longer contexts and other layouts are not yet verified.
-- **v0.9 cold tier is read-path only:** the cold store and streaming cold attention are implemented and tested, but there is no eviction, hot/cold migration, background prefetch, asynchronous I/O, `io_uring`, `O_DIRECT`, weight streaming, scheduler, or session-ownership change. The resident v0.8 path remains the reference and fallback.
-- **v0.9 cold tier has no RAM-savings or tokens/sec claim:** cold attention rereads and re-CRCs committed blocks each decode; the measured HDD cold cost at context 4096 is ~55–65 ms median per layer (conditioned under background load), and no eviction/RAM release is measured. Real-HDD cold numbers are advisory-fadvise conditioned, not quiesced-disk guarantees.
-- **No sparse/MoE, ternary, training, or Blood integration yet:** those are later roadmap milestones, not current features. The v0.9 UAIM/MoE workstream is research only (working definition "Unified Attention–Inference Memory plane", MoE verdict not ready); no UAIM or MoE code is in the tree.
+- **v0.9 Stage 2B2 hot/cold session scope:** eviction is synchronous and session-local with bounded hot cache `H`, complete `B`-token block demotion in `E`-token batches, and lazy undo records. There is no dynamic hot-cache resize, background prefetch, asynchronous I/O, `io_uring`, `O_DIRECT`, cross-session eviction scheduler, weight streaming change, or Blood integration. The resident v0.8 path remains the reference and fallback.
+- **v0.9 Stage 2B2 / v10 UAIM Stage 1 performance and memory:** cold attention rereads and re-CRCs committed blocks each decode; the measured Stage 2B2 HDD cold cost at context 4096 is ~55–65 ms median per layer for single-token decode (conditioned under background load). UAIM Stage 1 admission makes hot/cold geometry explicit, budget-checked, deterministic and inspectable but does not itself speed up cold attention; see the [Stage 2B2 report](results/v09-stage2b2-report.md) and [UAIM Stage 1 report](results/v10-uaim-stage1-report.md) for measured working-set and e2e numbers. Real-HDD cold numbers are advisory-fadvise conditioned, not quiesced-disk guarantees.
+- **UAIM Stage 1 scope:** the KV resource provider, planner, admitted create and unified inspection are implemented and tested; recurrent and weight resource types are declared only (`implemented == 0`). There is no MoE/expert cache, `WeightResidencyManager`, recurrent-state migration or compression, general scheduler, async cold I/O, new KV compression, Stage 2A format change, or Blood integration. Cold file bytes are excluded from resident RAM and `MemoryBudget`; actual process RSS and cgroup file cache still reflect OS page-cache behavior and are measured separately.
 
 ## FAQ
 

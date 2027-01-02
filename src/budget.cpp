@@ -92,6 +92,21 @@ mmx_budget_stats_v04 MemoryBudget::stats_v04() const {
     return out;
 }
 
+BudgetLimitsSnapshot MemoryBudget::snapshot() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    BudgetLimitsSnapshot out{};
+    out.total_limit = total_limit_;
+    for (int i = 0; i < kBudgetCategoryCount; ++i) {
+        out.category_limit[i] = category_limit_[i];
+        out.current[i] = current_[i];
+        out.peak[i] = peak_[i];
+    }
+    out.total_current = total_current_;
+    out.total_peak = total_peak_;
+    out.rejected = rejected_;
+    return out;
+}
+
 int reserve_category(MemoryBudget& budget, int category, uint64_t bytes) {
     if (category < 0 || category >= kBudgetCategoryCount) return MMX_E_INVALID;
     return budget.reserve(static_cast<Category>(category), bytes);

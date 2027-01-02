@@ -1,0 +1,10 @@
+Safety gate: MemAvailable=1438236 KiB; MemoryMax=1280M; swap disabled; MemoryLow=none; MemoryMin=none
+Running as unit: mmx-v06-1798831781-815530.service
+[tierB] ctx=128 hotcold wall=111202.0ms 1.15 tok/s C=96 K=3 cold_file=613120B
+[tierB] ctx=128 resident wall=114329.9ms 1.12 tok/s
+wrote results/v09-stage2b2-bench-tierB-hdd.json
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 3min 47.596s
+             CPU time consumed: 3min 9.690s
+                   Memory peak: 622.9M (swap: 0B)
